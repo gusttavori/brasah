@@ -1,0 +1,235 @@
+/* ============================================================
+   LEARN SECTION
+   ============================================================ */
+.learn {
+  padding: 120px 5%; 
+  position: relative;
+  z-index: 5;
+  background-color: transparent; /* Deixa o fundo global escuro agir */
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.learn-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   LADO ESQUERDO (TEXTOS E LISTA)
+   ============================================================ */
+.learn-text { 
+  flex: 1;
+  max-width: 550px; 
+}
+
+/* Reutilizando a Pílula (Eyebrow) */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #c952ff;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+  background: rgba(201, 82, 255, 0.1);
+  padding: 6px 16px;
+  border-radius: 50px;
+  border: 1px solid rgba(201, 82, 255, 0.2);
+}
+
+.learn-text h2 { 
+  font-size: 42px; 
+  font-weight: 800; 
+  margin-bottom: 24px; 
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+.learn-description { 
+  font-size: 18px; 
+  color: #a1a1aa; 
+  line-height: 1.6; 
+  margin-bottom: 40px; 
+}
+
+/* Lista de Habilidades com Ícones */
+.skill-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 40px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skill-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 16px;
+  color: #d1d1d1;
+  line-height: 1.5;
+}
+
+.skill-list li strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.check-icon {
+  color: #c952ff;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ============================================================
+   LADO DIREITO (CARD DE VÍDEO PREMIUM)
+   ============================================================ */
+.learn-video {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.video-card-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+}
+
+/* O brilho roxo emanando por trás da foto */
+.video-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  height: 90%;
+  background: #b026ff;
+  filter: blur(60px);
+  opacity: 0.3;
+  z-index: 0;
+  border-radius: 30px;
+}
+
+.video-card {
+  position: relative;
+  z-index: 1;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+  transform: perspective(1000px) rotateY(-5deg); /* Leve efeito 3D (Opcional, mas fica chique) */
+  transition: all 0.5s ease;
+}
+
+.video-card:hover {
+  transform: perspective(1000px) rotateY(0deg) translateY(-10px);
+  border-color: rgba(176, 38, 255, 0.4);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(176, 38, 255, 0.2);
+}
+
+.video-card img { 
+  width: 100%; 
+  aspect-ratio: 4/5; 
+  object-fit: cover; 
+  display: block; 
+  transition: transform 0.7s ease;
+}
+
+.video-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Película escurecedora por cima da imagem para destacar o Play */
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(3, 3, 3, 0.8) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* Botão de Play de Alta Conversão */
+.play-button {
+  position: absolute;
+  top: 50%; 
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px; 
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(176, 38, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  color: #ffffff; 
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* O triângulo do play fica sutilmente alinhado à direita para não parecer torto */
+.play-button svg {
+  margin-left: 4px; 
+}
+
+.play-button:hover {
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  border-color: transparent;
+  transform: translate(-50%, -50%) scale(1.15);
+  box-shadow: 0 0 30px rgba(255, 15, 123, 0.5);
+}
+
+/* ============================================================
+   RESPONSIVIDADE (MOBILE E TABLET)
+   ============================================================ */
+@media (max-width: 968px) {
+  .learn-container { 
+    flex-direction: column;
+    gap: 60px; 
+  }
+  
+  .learn-text { 
+    max-width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .learn-text h2 {
+    font-size: 36px;
+  }
+
+  .skill-list {
+    text-align: left;
+    max-width: 400px; /* Mantém a lista fácil de ler no centro */
+  }
+
+  .video-card {
+    transform: none; /* Remove efeito 3D no mobile para não parecer quebrado */
+  }
+
+  .video-card:hover {
+    transform: translateY(-5px);
+  }
+}

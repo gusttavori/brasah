@@ -1,0 +1,261 @@
+/* ============================================================
+   CARROSSEL SECTION
+   ============================================================ */
+.holo-container {
+  background-color: transparent; /* Fundo global age livremente */
+  padding: 120px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+  color: #ffffff;
+}
+
+.holo-content-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Header Padronizado */
+.section-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.holo-main-title {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+/* Reutilizando classes globais */
+.text-gradient {
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+/* ============================================================
+   PALCO 3D (O CARROSSEL EM SI)
+   ============================================================ */
+.holo-stage {
+  width: 100%;
+  height: 550px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 2000px;
+  position: relative;
+}
+
+.holo-card-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.holo-item {
+  position: absolute;
+  width: 380px;
+  height: 500px;
+  left: calc(50% - 190px);
+  transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.holo-item-front {
+  transform: translate3d(0, 0, 200px);
+  opacity: 1;
+  z-index: 10;
+}
+
+.holo-item-back {
+  opacity: 0.3; /* Mais apagado para destacar o da frente */
+  z-index: 5;
+}
+
+.holo-item-back.holo-left {
+  transform: translate3d(-100%, 0, -200px) rotateY(25deg) scale(0.85);
+}
+
+.holo-item-back.holo-right {
+  transform: translate3d(100%, 0, -200px) rotateY(-25deg) scale(0.85);
+}
+
+.holo-item-hidden {
+  opacity: 0;
+  transform: translate3d(0, 0, -500px) scale(0.5);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ============================================================
+   DESIGN DO CARTÃO (CARD)
+   ============================================================ */
+.holo-card {
+  background-color: #080808;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.holo-item-front .holo-card {
+  border: 1px solid rgba(176, 38, 255, 0.5);
+  box-shadow: 0 0 40px rgba(176, 38, 255, 0.2), 0 20px 50px rgba(0,0,0,0.8);
+}
+
+.holo-card-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+}
+
+/* O Overlay do Cartão Frontal */
+.holo-data-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  transform: translateZ(20px);
+}
+
+.holo-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(176, 38, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(176, 38, 255, 0.1) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.holo-scanline {
+  position: absolute;
+  width: 100%;
+  height: 100px;
+  background: linear-gradient(to bottom, transparent, rgba(176, 38, 255, 0.15), transparent);
+  animation: scanline 4s linear infinite;
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(500%); }
+}
+
+/* Textos dentro do Card */
+.holo-card-content {
+  position: absolute;
+  bottom: 0;
+  padding: 40px 30px;
+  background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
+  width: 100%;
+  box-sizing: border-box;
+  transform: translateZ(40px);
+}
+
+.holo-modulo-id {
+  color: #c952ff;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.holo-modulo-id span {
+  font-size: 20px;
+  color: white;
+}
+
+.holo-modulo-title {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 8px 0;
+  letter-spacing: -0.5px;
+}
+
+.holo-modulo-desc {
+  font-size: 15px;
+  color: #a1a1aa;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   BOTÕES DE NAVEGAÇÃO
+   ============================================================ */
+.holo-nav-btn {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a1a1aa;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 100;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+}
+
+.holo-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.nav-left { left: 5%; }
+.nav-right { right: 5%; }
+
+/* ============================================================
+   TEXTO INFERIOR E BOTÃO FINAL
+   ============================================================ */
+.holo-footer-text {
+  text-align: center;
+  margin-top: 80px;
+  max-width: 700px;
+}
+
+.holo-footer-text h2 {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+}
+
+.holo-footer-text p {
+  font-size: 18px;
+  color: #a1a1aa;
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.btn-carrossel {
+  margin: 0 auto;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .holo-item { width: 300px; height: 420px; left: calc(50% - 150px); }
+  .holo-item-back { opacity: 0; pointer-events: none; } /* Oculta os laterais para evitar quebra no mobile */
+  .nav-left { left: 10px; }
+  .nav-right { right: 10px; }
+  .holo-main-title { font-size: 32px; }
+  .holo-footer-text h2 { font-size: 26px; }
+}

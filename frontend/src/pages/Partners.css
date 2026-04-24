@@ -1,0 +1,94 @@
+/* CONTAINER PRINCIPAL */
+.partners-container {
+  width: 100%;
+  overflow: hidden;
+  background-color: #05000f; /* Fundo alinhado com o site futurista */
+  border-top: 1px solid rgba(168, 85, 247, 0.15); /* Borda roxa sutil */
+  border-bottom: 1px solid rgba(168, 85, 247, 0.15);
+  padding: 16px 0;
+  position: relative;
+  display: flex;
+}
+
+/* FADE NAS LATERAIS (Oculta os cortes bruscos) */
+.partners-container::before,
+.partners-container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 150px; /* Largura do esfumaçado */
+  height: 100%;
+  z-index: 2;
+  pointer-events: none; /* Deixa o mouse interagir com o que está embaixo */
+}
+
+.partners-container::before {
+  left: 0;
+  background: linear-gradient(to right, #05000f 10%, transparent);
+}
+
+.partners-container::after {
+  right: 0;
+  background: linear-gradient(to left, #05000f 10%, transparent);
+}
+
+/* TRILHO DA ANIMAÇÃO */
+.partners-track {
+  display: flex;
+  width: max-content;
+  animation: scrollPartners 20s linear infinite;
+}
+
+/* PAUSA A ANIMAÇÃO NO HOVER (Excelente para a experiência do usuário) */
+.partners-container:hover .partners-track {
+  animation-play-state: paused;
+}
+
+/* LISTA DOS PARCEIROS (Flex com Gap garante o espaçamento perfeito) */
+.partners-list {
+  display: flex;
+  align-items: center;
+  gap: 40px; /* Distância exata entre todos os elementos */
+  padding-right: 40px; /* Essencial para emendar com a segunda lista perfeitamente */
+}
+
+/* ITEM DE TEXTO */
+.partner-item {
+  color: rgba(255, 255, 255, 0.6);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  
+  transition: all 0.3s ease;
+}
+
+/* HOVER NO TEXTO (Efeito Neon) */
+.partner-item:hover {
+  color: #00f0ff; /* Ciano Brilhante */
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+  transform: scale(1.05);
+}
+
+/* PONTOS SEPARADORES */
+.dot {
+  color: #a855f7; /* Roxo */
+  opacity: 0.4;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+}
+
+/* ANIMAÇÃO DE LOOP INFINITO */
+@keyframes scrollPartners {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    /* Como o trilho tem 2 blocos idênticos, transladar -50% o faz recomeçar sem pular um pixel sequer */
+    transform: translateX(-50%); 
+  }
+}

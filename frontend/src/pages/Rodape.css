@@ -1,0 +1,190 @@
+/* ============================================================
+   RODAPÉ (FOOTER) SECTION
+   ============================================================ */
+.rodape-container {
+  position: relative;
+  background-color: transparent; /* Funde-se com o fundo global do site */
+  color: #ffffff;
+  padding: 80px 5% 40px 5%;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  z-index: 5;
+}
+
+/* Brilho neon sutil na borda superior */
+.rodape-glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(176, 38, 255, 0.4), transparent);
+  box-shadow: 0 0 30px rgba(176, 38, 255, 0.6);
+}
+
+.rodape-conteudo {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   LAYOUT SUPERIOR (GRID)
+   ============================================================ */
+.rodape-superior {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr; /* A marca ocupa mais espaço */
+  gap: 60px;
+  margin-bottom: 60px;
+}
+
+/* Identidade Visual (Logo Text) */
+.rodape-marca .logo-text {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+
+.rodape-marca .logo-highlight {
+  color: #c952ff;
+}
+
+.rodape-descricao {
+  font-size: 15px;
+  color: #a1a1aa;
+  line-height: 1.6;
+  max-width: 340px;
+}
+
+/* Colunas de Links */
+.rodape-coluna h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.rodape-coluna ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rodape-coluna ul li a {
+  color: #a1a1aa;
+  text-decoration: none;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.rodape-coluna ul li a:hover {
+  color: #c952ff;
+  transform: translateX(6px); /* Efeito de deslizar pro lado */
+}
+
+/* ============================================================
+   ÍCONES DE REDES SOCIAIS
+   ============================================================ */
+.rodape-icones {
+  display: flex;
+  gap: 16px;
+}
+
+.social-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.social-icon:hover {
+  background: rgba(176, 38, 255, 0.2);
+  border-color: rgba(176, 38, 255, 0.4);
+  color: #ff0f7b;
+  transform: translateY(-5px); /* Efeito de "pulo" no hover */
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   INFERIOR E DIVISOR
+   ============================================================ */
+.rodape-divisor {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  margin-bottom: 30px;
+}
+
+.rodape-inferior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #71717a;
+}
+
+.rodape-inferior strong {
+  color: #e4e4e7;
+}
+
+.rodape-creditos {
+  font-size: 13px;
+}
+
+.dev-name {
+  font-weight: 800;
+  color: #c952ff;
+  letter-spacing: 1px;
+  transition: color 0.3s ease;
+}
+
+.dev-name:hover {
+  color: #ff0f7b;
+}
+
+/* ============================================================
+   RESPONSIVIDADE (MOBILE)
+   ============================================================ */
+@media (max-width: 768px) {
+  .rodape-container {
+    padding: 60px 20px 30px 20px;
+  }
+
+  .rodape-superior {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    text-align: center;
+  }
+
+  .rodape-descricao {
+    margin: 0 auto;
+  }
+
+  .rodape-icones {
+    justify-content: center;
+  }
+
+  .rodape-coluna ul li a:hover {
+    transform: none; /* Tira o efeito de deslizar no mobile */
+    color: #ff0f7b;
+  }
+
+  .rodape-inferior {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+}

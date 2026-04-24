@@ -1,0 +1,29 @@
+/* CLASSE PARA A LANDING PAGE, LOGIN E ÁREAS DE CONVERSÃO */
+.futuristic-bg {
+  position: relative;
+  background: radial-gradient(circle at top, var(--bg-glow), var(--bg-deep) 80%);
+  overflow: hidden;
+  width: 100%;
+  min-height: 100vh; /* Garante que cubra a tela */
+}
+
+/* A GRADE TECNOLÓGICA */
+.futuristic-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 90%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 90%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Garante que o conteúdo fique acima da grade */
+.futuristic-bg > * {
+  position: relative;
+  z-index: 2;
+}

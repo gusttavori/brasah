@@ -1,0 +1,330 @@
+.adminLayout {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  background-color: var(--dark-bg);
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  background-color: var(--dark-surface);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.logoBox {
+  padding: 2rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logoBox span {
+  color: var(--neon-purple);
+  text-shadow: 0 0 10px var(--neon-purple-glow);
+  margin-left: 5px;
+}
+
+.navMenu {
+  flex: 1;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.navItem {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  text-align: left;
+  padding: 1rem 1.5rem;
+  font-size: 1.05rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.navItem:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+  color: var(--text-primary);
+}
+
+.navItem.active {
+  background-color: rgba(176, 38, 255, 0.1);
+  color: var(--neon-purple);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--neon-purple);
+}
+
+/* Main Canvas */
+.mainCanvas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topBar {
+  padding: 1.5rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background-color: var(--dark-bg);
+}
+
+.breadcrumb {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.adminProfile {
+  background-color: var(--dark-surface);
+  padding: 0.5rem 1.2rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  border: 1px solid rgba(176, 38, 255, 0.3);
+}
+
+.canvasContent {
+  flex: 1;
+  padding: 2.5rem;
+  overflow-y: auto;
+}
+
+/* Panel Contents */
+.panelContent {
+  animation: fadeIn 0.4s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 1200px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panelTitle {
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+/* Metrics Grid */
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.metricCard {
+  background-color: var(--dark-surface);
+  padding: 1.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.metricLabel {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metricValue {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.metricTrend {
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.trendUp { color: #2ecc71; }
+.trendDown { color: #ff4757; }
+
+/* Action Buttons & Inputs */
+.primaryActionBtn {
+  background-color: var(--neon-purple);
+  color: #fff;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  box-shadow: 0 0 15px var(--neon-purple-glow);
+  transition: transform 0.2s;
+}
+
+.primaryActionBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px var(--neon-purple);
+}
+
+.secondaryActionBtn {
+  background: transparent;
+  border: 1px dashed var(--text-secondary);
+  color: var(--text-secondary);
+  padding: 0.8rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.2s;
+  width: fit-content;
+}
+
+.secondaryActionBtn:hover {
+  border-color: var(--neon-purple);
+  color: var(--neon-purple);
+}
+
+.searchInput, .courseSelect {
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.8rem 1.5rem;
+  color: var(--text-primary);
+  border-radius: 6px;
+  outline: none;
+  min-width: 300px;
+}
+
+.searchInput:focus, .courseSelect:focus {
+  border-color: var(--neon-purple);
+}
+
+/* Data Table */
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--dark-surface);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.dataTable th, .dataTable td {
+  padding: 1.2rem 1.5rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dataTable th {
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.statusActive {
+  background-color: rgba(46, 204, 113, 0.15);
+  color: #2ecc71;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.statusDraft {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.actionLink {
+  background: none;
+  border: none;
+  color: var(--neon-purple);
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.actionLink:hover { text-decoration: underline; }
+
+.actionDanger {
+  background: none;
+  border: none;
+  color: #ff4757;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.actionDanger:hover { text-decoration: underline; }
+
+/* Lessons Hierarchy */
+.lessonsHierachy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.moduleGroup {
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.moduleHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background-color: var(--dark-surface);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.moduleHeader h4 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.adminLessonList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.adminLessonList li {
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+}
+
+.adminLessonList li:last-child {
+  border-bottom: none;
+}
+
+.adminLessonList li:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+  color: var(--text-primary);
+}

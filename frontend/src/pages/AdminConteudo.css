@@ -1,0 +1,358 @@
+/* ============================================================
+   VARIÁVEIS DE TEMA (Admin)
+   ============================================================ */
+.admin-container.dark-mode {
+  --bg-color: #030303;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --card-border: rgba(255, 255, 255, 0.05);
+  --hover-bg: rgba(255, 255, 255, 0.05);
+  --active-bg: rgba(176, 38, 255, 0.15);
+  --border-color: rgba(255, 255, 255, 0.1);
+}
+
+.admin-container.light-mode {
+  --bg-color: #f4f4f5;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --card-bg: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.08);
+  --hover-bg: rgba(0, 0, 0, 0.03);
+  --active-bg: rgba(176, 38, 255, 0.1);
+  --border-color: rgba(0, 0, 0, 0.1);
+}
+
+.admin-container {
+  width: 100vw;
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  display: flex;
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* ============================================================
+   SIDEBAR DO ADMIN
+   ============================================================ */
+.admin-sidebar {
+  width: 260px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--card-border);
+  border-radius: 0; /* Tira o arredondamento da lateral esquerda */
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.admin-sidebar-header {
+  padding: 32px 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.admin-nav {
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  transition: all 0.3s;
+}
+
+.admin-nav-item:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.admin-nav-item.active {
+  background: var(--active-bg);
+  color: #c952ff;
+  font-weight: 600;
+}
+
+.admin-sidebar-footer {
+  padding: 24px 16px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-admin-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.btn-admin-action:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.btn-admin-action.logout:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444; /* Vermelho erro/saída */
+}
+
+/* ============================================================
+   ÁREA PRINCIPAL (CONTEÚDO)
+   ============================================================ */
+.admin-main {
+  flex: 1;
+  padding: 40px 5%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.admin-title {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: -1px;
+}
+
+.admin-subtitle {
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+/* ============================================================
+   CONSTRUTOR DE CURRÍCULO (MÓDULOS E AULAS)
+   ============================================================ */
+.curriculum-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.admin-module-card {
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.admin-module-card.open {
+  border-color: rgba(176, 38, 255, 0.4);
+}
+
+.admin-module-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--hover-bg);
+  border-bottom: 1px solid transparent;
+}
+
+.admin-module-card.open .admin-module-header {
+  border-bottom-color: var(--border-color);
+}
+
+.module-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drag-handle {
+  color: var(--text-secondary);
+  cursor: grab;
+  opacity: 0.5;
+}
+.drag-handle:hover { opacity: 1; color: var(--text-primary); }
+
+.btn-toggle-module {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.module-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Ações (Editar/Excluir) */
+.module-header-actions, .lesson-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-action-small {
+  background: var(--bg-color);
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-action-small.edit:hover {
+  color: #c952ff;
+  border-color: #c952ff;
+}
+
+.btn-action-small.delete:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* Conteúdo do Módulo */
+.admin-module-content {
+  display: none;
+  padding: 16px 20px;
+}
+
+.admin-module-content.show {
+  display: block;
+}
+
+.lessons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-lesson-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.lesson-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drag-handle-small {
+  color: var(--text-secondary);
+  cursor: grab;
+  opacity: 0.4;
+}
+
+.lesson-icon {
+  color: #c952ff;
+}
+
+.lesson-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lesson-duration-badge {
+  font-size: 12px;
+  padding: 2px 8px;
+  background: var(--hover-bg);
+  border-radius: 50px;
+  color: var(--text-secondary);
+}
+
+/* Botão de Adicionar Aula */
+.add-lesson-area {
+  padding-top: 8px;
+}
+
+.btn-add-lesson {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: transparent;
+  border: 1px dashed var(--text-secondary);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-add-lesson:hover {
+  border-color: #c952ff;
+  color: #c952ff;
+  background: rgba(176, 38, 255, 0.05);
+}
+
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 768px) {
+  .admin-container {
+    flex-direction: column;
+  }
+  
+  .admin-sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    border-right: none;
+    border-bottom: 1px solid var(--card-border);
+  }
+  
+  .admin-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  
+  .admin-nav-item {
+    white-space: nowrap;
+  }
+  
+  .admin-sidebar-footer {
+    flex-direction: row;
+  }
+}

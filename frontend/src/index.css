@@ -1,0 +1,29 @@
+:root {
+  --neon-purple: #b026ff;
+  --neon-purple-glow: rgba(176, 38, 255, 0.5);
+  --bg-deep: #0a0014; /* Escureci um pouco mais para dar foco aos vídeos depois */
+  --bg-glow: #2a005c;
+  --text-primary: #ffffff;
+  --font-family: 'Inter', system-ui, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  /* Fundo sólido, profundo e sem distrações para o site todo */
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}

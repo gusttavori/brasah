@@ -1,0 +1,162 @@
+/* ============================================================
+   HERO SECTION (Forçando a tela cheia e centralização)
+   ============================================================ */
+.hero {
+  position: relative;
+  width: 100vw; /* Força ocupar 100% da largura da tela */
+  height: 100vh;
+  min-height: 700px;
+  background-color: #030303;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Força tudo para o meio */
+  justify-content: center; /* Centraliza verticalmente */
+  overflow: hidden;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw; /* Truque para escapar de containers com largura máxima do Vite */
+  margin-right: -50vw;
+}
+
+.hero-glow {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(176, 38, 255, 0.15) 0%, rgba(3, 3, 3, 0) 70%);
+  filter: blur(40px);
+  z-index: 0;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 90%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 90%);
+  z-index: 0;
+}
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%; /* Força os elementos para as bordas */
+  display: flex;
+  justify-content: space-between !important;
+  align-items: center;
+  padding: 24px 8% !important; /* Espaçamento lateral seguro */
+  box-sizing: border-box !important;
+  z-index: 20;
+  background: rgba(3, 3, 3, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-text { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+.logo-highlight { color: #c952ff; }
+
+.nav-buttons {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.btn-login {
+  background: transparent; border: none; color: #a0a0a0;
+  cursor: pointer; font-size: 15px; font-weight: 500;
+  transition: 0.3s;
+}
+.btn-login:hover { color: #ffffff; }
+
+.btn-register {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 10px 24px; border-radius: 8px;
+  color: white; cursor: pointer; font-size: 14px; font-weight: 600;
+}
+
+/* ============================================================
+   CONTEÚDO PRINCIPAL
+   ============================================================ */
+.hero-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center; /* Força o texto pro meio */
+  width: 100%;
+  max-width: 800px;
+  padding: 0 20px;
+  margin-top: 80px;
+}
+
+.badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(201, 82, 255, 0.1); border: 1px solid rgba(201, 82, 255, 0.2);
+  padding: 6px 16px; border-radius: 50px; font-size: 13px; font-weight: 500;
+  color: #e59cff; margin-bottom: 24px;
+}
+
+.badge-dot { width: 8px; height: 8px; background-color: #c952ff; border-radius: 50%; box-shadow: 0 0 10px #c952ff; }
+
+.hero-content h1 {
+  font-size: 60px; font-weight: 800; margin-bottom: 24px; line-height: 1.1; letter-spacing: -2px;
+}
+
+/* Gradiente robusto */
+.text-gradient {
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  display: inline-block;
+}
+
+.hero-content p {
+  font-size: 18px; color: #a1a1aa; margin-bottom: 40px; line-height: 1.6; max-width: 600px;
+}
+
+/* ============================================================
+   BOTÕES (Trava de tamanho)
+   ============================================================ */
+.cta-group {
+  display: flex; gap: 16px; align-items: center; justify-content: center;
+}
+
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: #ffffff; color: #000000;
+  padding: 0 32px; height: 56px; border: none; border-radius: 12px;
+  font-size: 16px; cursor: pointer; font-weight: 700;
+  white-space: nowrap; /* Impede quebra de linha */
+}
+
+.btn-secondary {
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; color: #ffffff;
+  padding: 0 32px; height: 56px; border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px; font-size: 16px; cursor: pointer; font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.8s forwards; }
