@@ -1,14 +1,13 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ChevronDown, ChevronUp, PlayCircle, CheckCircle2, Circle, Sun, Moon, LogOut } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext"; // <-- Importando o Hook Global
 import "./CursoDetalhes.css";
 
-// Dados simulados
+// Dados simulados apenas para o curso
 const dadosCurso = {
   nome: "Desenvolvimento Web Completo",
   progresso: 45,
-  aluno: "Gustavo",
-  avatarUrl: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=300",
   modulos: [
     {
       id: 1,
@@ -49,13 +48,16 @@ const dadosCurso = {
 
 export default function CursoDetalhes() {
   const navigate = useNavigate();
-  const [temaEscuro, setTemaEscuro] = useState(true);
   
-  // Estado para controlar qual módulo está aberto no Acordeão (inicia com o módulo 2 aberto)
+  // Puxando do Contexto Global
+  const { usuario, temaEscuro, toggleTema, logout } = useAuth();
+  
   const [moduloAberto, setModuloAberto] = useState(2);
 
-  const toggleTema = () => setTemaEscuro(!temaEscuro);
-  const handleLogout = () => navigate("/");
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   const toggleModulo = (id) => {
     setModuloAberto(moduloAberto === id ? null : id);
@@ -78,9 +80,9 @@ export default function CursoDetalhes() {
           <button onClick={toggleTema} className="btn-theme-toggle" title="Alternar Tema">
             {temaEscuro ? <Sun size={20} /> : <Moon size={20} />}
           </button>
-          <img src={dadosCurso.avatarUrl} alt={dadosCurso.aluno} className="profile-avatar" />
+          <img src={usuario?.avatarUrl} alt={usuario?.nome} className="profile-avatar" />
           <div className="profile-info">
-            <span className="profile-name">{dadosCurso.aluno}</span>
+            <span className="profile-name">{usuario?.nome}</span>
             <button onClick={handleLogout} className="btn-icon" title="Sair">
               <LogOut size={16} />
             </button>
@@ -90,7 +92,6 @@ export default function CursoDetalhes() {
 
       <main className="course-details-main fade-in-up">
         
-        {/* CABEÇALHO DO CURSO */}
         <div className="course-header-section">
           <button className="btn-back-dashboard" onClick={() => navigate("/dashboard")}>
             <ArrowLeft size={18} />
@@ -115,7 +116,6 @@ export default function CursoDetalhes() {
           </div>
         </div>
 
-        {/* LISTA DE MÓDULOS (ACORDEÃO) */}
         <div className="modules-section">
           <h2 className="modules-section-title">Conteúdo do Curso</h2>
           
@@ -125,8 +125,6 @@ export default function CursoDetalhes() {
               
               return (
                 <div key={modulo.id} className={`accordion-item glass-card ${estaAberto ? 'open' : ''}`}>
-                  
-                  {/* HEADER DO MÓDULO (Clicável) */}
                   <button className="accordion-header" onClick={() => toggleModulo(modulo.id)}>
                     <div className="module-header-info">
                       <h3>{modulo.titulo}</h3>
@@ -139,7 +137,6 @@ export default function CursoDetalhes() {
                     </div>
                   </button>
 
-                  {/* CONTEÚDO DO MÓDULO (Aulas) */}
                   <div className={`accordion-content ${estaAberto ? 'show' : ''}`}>
                     <ul className="lesson-list">
                       {modulo.aulas.map((aula) => (
@@ -166,7 +163,6 @@ export default function CursoDetalhes() {
                       ))}
                     </ul>
                   </div>
-                  
                 </div>
               );
             })}

@@ -1,0 +1,41 @@
+.success-state { 
+    text-align: center; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 16px; 
+}
+
+.success-icon { 
+    color: #10b981; 
+    margin-bottom: 8px; 
+}
+
+.btn-secondary-outline { 
+    background: transparent; 
+    border: 1px solid var(--card-border); 
+    color: var(--text-secondary); 
+    padding: 12px; border-radius: 8px; 
+    cursor: pointer; 
+    transition: 0.3s; 
+    margin-top: 16px; 
+}
+
+.btn-secondary-outline:hover { 
+    color: white; 
+    border-color: white; 
+}
+
+.btn-back-login { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    color: var(--text-secondary); 
+    text-decoration: none; 
+    font-size: 14px; 
+    transition: 0.3s; 
+}
+
+.btn-back-login:hover { 
+    color: #c952ff; 
+}

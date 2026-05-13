@@ -8,13 +8,13 @@ datasource db {
 
 model User {
   id             String           @id @default(uuid())
+  nome           String?
   email          String           @unique
   password       String
   role           Role             @default(STUDENT)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
-  
-  // Relations
+  avatarUrl      String?          @db.Text
   coursesCreated Course[]         @relation("Author")
   enrollments    Enrollment[]
   progress       LessonProgress[]
@@ -29,38 +29,56 @@ enum Role {
 }
 
 model Course {
-  id          String       @id @default(uuid())
+  id          String   @id @default(uuid())
   title       String
   description String?
-  price       Float?       @default(0.0)
+  price       Float?   @default(0.0)
   authorId    String
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  thumbnail   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  // Relations
   author      User         @relation("Author", fields: [authorId], references: [id])
-  lessons     Lesson[]
+  modules     Module[]     // Relacionamento com os Módulos
+  lessons     Lesson[]     // Relacionamento direto mantido para facilitar queries gerais
   enrollments Enrollment[]
 
   @@index([authorId])
 }
 
+model Module {
+  id        String   @id @default(uuid())
+  title     String
+  order     Int      @default(0)
+  courseId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+
+  @@index([courseId])
+}
+
 model Lesson {
-  id          String           @id @default(uuid())
+  id          String   @id @default(uuid())
   title       String
   description String?
-  content     String?          @db.Text
+  content     String?  @db.Text
   videoUrl    String?
-  order       Int              @default(0)
+  duration    String?  // <-- CORRIGIDO: Agora é String para aceitar formatos como "51:27"
+  order       Int      @default(0)
   courseId    String
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  moduleId    String   // Vinculação com o Módulo
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  // Relations
   course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress    LessonProgress[]
 
   @@index([courseId])
+  @@index([moduleId])
   @@index([courseId, order])
 }
 
@@ -72,9 +90,8 @@ model Enrollment {
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
 
-  // Relations
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
   @@index([userId])
@@ -96,9 +113,8 @@ model LessonProgress {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  // Relations
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lesson      Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([userId, lessonId])
   @@index([userId])

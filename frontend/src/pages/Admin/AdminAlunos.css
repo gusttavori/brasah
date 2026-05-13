@@ -1,0 +1,180 @@
+/* ============================================================
+   BARRA DE FERRAMENTAS (SEARCH & FILTER)
+   ============================================================ */
+.admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+}
+
+.search-box-admin {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon-admin {
+  position: absolute;
+  left: 16px;
+  color: var(--text-secondary);
+}
+
+.search-box-admin input {
+  width: 100%;
+  padding: 12px 16px 12px 48px;
+  border-radius: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.search-box-admin input:focus {
+  outline: none;
+  border-color: #c952ff;
+  box-shadow: 0 0 0 3px rgba(176, 38, 255, 0.1);
+}
+
+.btn-filter-admin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-filter-admin:hover {
+  background: var(--hover-bg);
+  border-color: #c952ff;
+}
+
+/* ============================================================
+   ESTILIZAÇÃO DA TABELA
+   ============================================================ */
+.students-table-container {
+  border-radius: 16px;
+  padding: 0;
+}
+
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.students-table th {
+  padding: 20px;
+  background: var(--hover-bg);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--card-border);
+}
+
+.students-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 14px;
+}
+
+.students-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Aluno Column */
+.td-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar-small {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #b026ff, #ff0f7b);
+  border-radius: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.user-name-table { font-weight: 600; }
+
+/* Status Badges */
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-badge.ativo { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.status-badge.bloqueado { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+/* Progress Mini */
+.progress-mini-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 120px;
+}
+
+.progress-mini-bar {
+  height: 6px;
+  background: #c952ff;
+  border-radius: 10px;
+}
+
+.progress-mini-wrapper span { font-size: 12px; color: var(--text-secondary); }
+
+/* Actions */
+.actions-group {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-table-action {
+  background: var(--bg-color);
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-table-action:hover {
+  color: #c952ff;
+  border-color: #c952ff;
+  background: var(--hover-bg);
+}
+
+.btn-table-action.block:hover { color: #ef4444; border-color: #ef4444; }
+.btn-table-action.unblock:hover { color: #10b981; border-color: #10b981; }
+
+/* Responsividade */
+@media (max-width: 900px) {
+  .td-email, .td-course, .td-progress { display: none; }
+}

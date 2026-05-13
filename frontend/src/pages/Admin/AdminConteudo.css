@@ -44,7 +44,7 @@
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--card-border);
-  border-radius: 0; /* Tira o arredondamento da lateral esquerda */
+  border-radius: 0;
   background: var(--card-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -119,7 +119,7 @@
 
 .btn-admin-action.logout:hover {
   background: rgba(239, 68, 68, 0.1);
-  color: #ef4444; /* Vermelho erro/saída */
+  color: #ef4444;
 }
 
 /* ============================================================
@@ -128,7 +128,7 @@
 .admin-main {
   flex: 1;
   padding: 40px 5%;
-  max-width: 1000px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
@@ -136,7 +136,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
   gap: 20px;
 }
@@ -145,12 +145,297 @@
   font-size: 32px;
   font-weight: 800;
   margin-bottom: 8px;
+  margin-top: 48px;
   letter-spacing: -1px;
 }
 
 .admin-subtitle {
   color: var(--text-secondary);
   font-size: 16px;
+}
+
+/* ============================================================
+   ESTADOS DE CARREGAMENTO E VAZIO
+   ============================================================ */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 0;
+  color: var(--text-secondary);
+  gap: 16px;
+}
+
+.spinner-icon {
+  animation: spin 1s linear infinite;
+  color: #c952ff;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.empty-catalog {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  border: 1px dashed var(--border-color);
+  border-radius: 16px;
+  background: transparent;
+}
+
+.empty-icon {
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.empty-catalog h3 {
+  font-size: 20px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.empty-catalog p {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   GRID DE CURSOS (VITRINE)
+   ============================================================ */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.course-admin-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.course-admin-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+  border-color: rgba(176, 38, 255, 0.3);
+}
+
+.course-thumb {
+  width: 100%;
+  height: 160px;
+  background: var(--hover-bg);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.course-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.course-admin-card:hover .course-thumb img {
+  transform: scale(1.05);
+}
+
+.thumb-placeholder {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.course-info {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.course-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.course-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+.course-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.btn-action-small {
+  flex: 1;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--hover-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-action-small:hover {
+  background: var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-action-small.delete:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* ============================================================
+   MODAL PREMIUM DE CRIAÇÃO (Adaptável ao Tema)
+   ============================================================ */
+.premium-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.premium-modal-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--bg-color);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 32px;
+  position: relative;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+
+.btn-close-modal {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.btn-close-modal:hover {
+  color: var(--text-primary);
+}
+
+.modal-header h2 {
+  font-size: 24px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.modal-header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.modal-form .input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-form .input-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.modal-form .input-group input,
+.modal-form .input-group textarea {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 14px;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.modal-form .input-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.modal-form .input-group input:focus,
+.modal-form .input-group textarea:focus {
+  outline: none;
+  border-color: #c952ff;
+  background: var(--hover-bg);
+  box-shadow: 0 0 15px rgba(176, 38, 255, 0.15);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.btn-secondary {
+  padding: 12px 24px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
 }
 
 /* ============================================================
@@ -214,37 +499,11 @@
   font-weight: 700;
 }
 
-/* Ações (Editar/Excluir) */
 .module-header-actions, .lesson-actions {
   display: flex;
   gap: 8px;
 }
 
-.btn-action-small {
-  background: var(--bg-color);
-  border: 1px solid var(--card-border);
-  color: var(--text-secondary);
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-action-small.edit:hover {
-  color: #c952ff;
-  border-color: #c952ff;
-}
-
-.btn-action-small.delete:hover {
-  color: #ef4444;
-  border-color: #ef4444;
-}
-
-/* Conteúdo do Módulo */
 .admin-module-content {
   display: none;
   padding: 16px 20px;
@@ -300,7 +559,6 @@
   color: var(--text-secondary);
 }
 
-/* Botão de Adicionar Aula */
 .add-lesson-area {
   padding-top: 8px;
 }

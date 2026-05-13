@@ -1,115 +1,145 @@
-import prisma from '../prisma.js';
+import { prisma } from '../config/prisma.js';
+import { catchAsync } from '../utils/catchAsync.js';
 
-export const createLesson = async (req, res) => {
-  try {
-    const { title, content, courseId } = req.body;
+// 1. Criar Módulo
+export const createModule = catchAsync(async (req, res) => {
+  const { title, courseId } = req.body;
+  const module = await prisma.module.create({
+    data: { title, courseId }
+  });
+  res.status(201).json(module);
+});
 
-    const course = await prisma.course.findUnique({ where: { id: courseId } });
-
-    if (!course) {
-      return res.status(404).json({ error: 'Course not found' });
+// 2. Criar Aula
+export const createLesson = catchAsync(async (req, res) => {
+  const { title, videoUrl, duration, moduleId, courseId } = req.body;
+  const lesson = await prisma.lesson.create({
+    data: {
+      title,
+      videoUrl,
+      duration,
+      moduleId,
+      courseId,
+      order: 0
     }
+  });
+  res.status(201).json(lesson);
+});
 
-    if (course.authorId !== req.userId && req.userRole !== 'ADMIN') {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
+// 3. Buscar Conteúdo do Curso (Módulos + Aulas + Nome do Curso + PROGRESSO)
+export const getCourseContent = catchAsync(async (req, res) => {
+  const { courseId } = req.params;
+  const userId = req.userId; // Pega o aluno logado
 
-    const lesson = await prisma.lesson.create({
-      data: {
-        title,
-        content,
-        courseId,
-      },
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { title: true }
+  });
+
+  const content = await prisma.module.findMany({
+    where: { courseId },
+    include: {
+      lessons: { orderBy: { order: 'asc' } }
+    },
+    orderBy: { order: 'asc' } 
+  });
+
+  // Busca quais aulas ESSE aluno logado já concluiu
+  let userProgressIds = [];
+  if (userId) {
+    const progress = await prisma.lessonProgress.findMany({
+      where: { userId, completed: true }
     });
-
-    return res.status(201).json(lesson);
-  } catch (err) {
-    return res.status(400).json({ error: 'Failed to create lesson' });
+    userProgressIds = progress.map(p => p.lessonId);
   }
-};
 
-export const getLessons = async (req, res) => {
-  try {
-    const { courseId } = req.params;
+  // Injeta a propriedade "concluida: true/false" em cada aula
+  const formattedModules = content.map(module => ({
+    ...module,
+    lessons: module.lessons.map(lesson => ({
+      ...lesson,
+      concluida: userProgressIds.includes(lesson.id)
+    }))
+  }));
 
-    const lessons = await prisma.lesson.findMany({
-      where: { courseId },
+  res.status(200).json({
+    cursoNome: course ? course.title : "Curso Sem Nome",
+    modulos: formattedModules
+  });
+});
+
+// 4. Marcar/Desmarcar Aula como Concluída (Toggle Inteligente)
+export const completeLesson = catchAsync(async (req, res) => {
+  const { lessonId } = req.params;
+  const userId = req.userId;
+
+  const existingProgress = await prisma.lessonProgress.findUnique({
+    where: { userId_lessonId: { userId, lessonId } }
+  });
+
+  let newStatus;
+
+  if (existingProgress) {
+    // Se já existia, inverte o status
+    newStatus = !existingProgress.completed;
+    await prisma.lessonProgress.update({
+      where: { userId_lessonId: { userId, lessonId } },
+      data: { completed: newStatus, completedAt: newStatus ? new Date() : null }
     });
-
-    return res.json(lessons);
-  } catch (err) {
-    return res.status(400).json({ error: 'Failed to list lessons' });
+  } else {
+    // Se não existia, cria marcando como concluída
+    newStatus = true;
+    await prisma.lessonProgress.create({
+      data: { userId, lessonId, completed: true, completedAt: new Date() }
+    });
   }
-};
+  
+  // Retorna o novo status para o frontend atualizar a tela
+  res.status(200).json({ message: "Progresso atualizado", concluida: newStatus });
+});
 
-export const getLessonById = async (req, res) => {
-  try {
-    const { id } = req.params;
+// ==========================================
+// FUNÇÕES: FASE 1 (EDITAR E EXCLUIR)
+// ==========================================
 
-    const lesson = await prisma.lesson.findUnique({
-      where: { id },
-    });
+// 5. Editar Módulo
+export const updateModule = catchAsync(async (req, res) => {
+  const { moduleId } = req.params;
+  const { title } = req.body;
+  
+  const updatedModule = await prisma.module.update({
+    where: { id: moduleId },
+    data: { title }
+  });
+  res.status(200).json(updatedModule);
+});
 
-    if (!lesson) {
-      return res.status(404).json({ error: 'Lesson not found' });
-    }
+// 6. Excluir Módulo
+export const deleteModule = catchAsync(async (req, res) => {
+  const { moduleId } = req.params;
+  await prisma.module.delete({
+    where: { id: moduleId }
+  });
+  res.status(204).send();
+});
 
-    return res.json(lesson);
-  } catch (err) {
-    return res.status(400).json({ error: 'Failed to get lesson' });
-  }
-};
+// 7. Editar Aula
+export const updateLesson = catchAsync(async (req, res) => {
+  const { lessonId } = req.params;
+  const { title, videoUrl, duration } = req.body;
+  
+  const updatedLesson = await prisma.lesson.update({
+    where: { id: lessonId },
+    data: { title, videoUrl, duration }
+  });
+  res.status(200).json(updatedLesson);
+});
 
-export const updateLesson = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { title, content } = req.body;
-
-    const lesson = await prisma.lesson.findUnique({ 
-      where: { id },
-      include: { course: true } 
-    });
-
-    if (!lesson) {
-      return res.status(404).json({ error: 'Lesson not found' });
-    }
-
-    if (lesson.course.authorId !== req.userId && req.userRole !== 'ADMIN') {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
-
-    const updatedLesson = await prisma.lesson.update({
-      where: { id },
-      data: { title, content },
-    });
-
-    return res.json(updatedLesson);
-  } catch (err) {
-    return res.status(400).json({ error: 'Failed to update lesson' });
-  }
-};
-
-export const deleteLesson = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const lesson = await prisma.lesson.findUnique({ 
-      where: { id },
-      include: { course: true }
-    });
-
-    if (!lesson) {
-      return res.status(404).json({ error: 'Lesson not found' });
-    }
-
-    if (lesson.course.authorId !== req.userId && req.userRole !== 'ADMIN') {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
-
-    await prisma.lesson.delete({ where: { id } });
-
-    return res.json({ message: 'Lesson deleted successfully' });
-  } catch (err) {
-    return res.status(400).json({ error: 'Failed to delete lesson' });
-  }
-};
+// 8. Excluir Aula
+export const deleteLesson = catchAsync(async (req, res) => {
+  const { lessonId } = req.params;
+  await prisma.lesson.delete({
+    where: { id: lessonId }
+  });
+  res.status(204).send();
+});

@@ -1,9 +1,10 @@
 import { Router } from 'express';
-import { handleKiwifyPayment } from '../controllers/webhook.controller.js';
+import { kiwifyWebhook } from '../controllers/webhook.controller.js';
 
 const router = Router();
 
-// Endpoint matching the configured webhook in Kiwify
-router.post('/kiwify', handleKiwifyPayment);
+// POST /webhooks/kiwify/:courseId
+// Não usamos middleware "authenticate" porque quem faz o POST é a Kiwify, não o front-end logado.
+router.post('/kiwify/:courseId', kiwifyWebhook);
 
 export default router;

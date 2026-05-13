@@ -1,85 +1,61 @@
+import * as authService from '../services/auth.service.js';
+import { catchAsync } from '../utils/catchAsync.js';
+import { prisma } from '../config/prisma.js';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import prisma from '../prisma.js';
 
-const generateToken = (params = {}) => {
-  return jwt.sign(params, process.env.JWT_SECRET || 'secret', {
-    expiresIn: 86400,
-  });
-};
+export const register = catchAsync(async (req, res) => {
+  const result = await authService.registerUser(req.body);
+  res.status(201).json(result);
+});
 
-export const register = async (req, res) => {
+export const login = catchAsync(async (req, res) => {
+  const result = await authService.loginUser(req.body);
+  res.status(200).json(result);
+});
+
+export const getMe = catchAsync(async (req, res) => {
+  const user = await authService.getUserProfile(req.userId);
+  res.status(200).json(user);
+});
+
+// FUNÇÃO ATUALIZADA: Agora salva a foto (avatarUrl)
+export const updateProfile = catchAsync(async (req, res) => {
   try {
-    const { email, password, role } = req.body;
+    const userId = req.userId;
+    const { nome, password, avatarUrl } = req.body;
 
-    if (await prisma.user.findUnique({ where: { email } })) {
-      return res.status(400).json({ error: 'User already exists' });
+    const updateData = {};
+    
+    if (nome) updateData.nome = nome; 
+
+    // ✅ CORREÇÃO: Salva a foto no banco se ela for enviada
+    if (avatarUrl) {
+      updateData.avatarUrl = avatarUrl;
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hash = await bcrypt.hash(password, salt);
+    if (password && password.trim() !== "") {
+      const salt = await bcrypt.genSalt(10);
+      updateData.password = await bcrypt.hash(password, salt);
+    }
 
-    const user = await prisma.user.create({
-      data: {
-        email,
-        password: hash,
-        role: role || 'STUDENT',
-      },
+    if (Object.keys(updateData).length === 0) {
+      return res.status(200).json({ message: "Nenhuma alteração foi feita." });
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: updateData,
+      // ✅ CORREÇÃO: Pede para o banco devolver a foto nova também
+      select: { id: true, nome: true, email: true, role: true, avatarUrl: true } 
     });
 
-    user.password = undefined;
-
-    return res.json({
-      user,
-      token: generateToken({ id: user.id, role: user.role }),
+    res.status(200).json({
+      message: "Perfil atualizado com sucesso!",
+      user: updatedUser
     });
-  } catch (err) {
-    return res.status(400).json({ error: 'Registration failed' });
+
+  } catch (error) {
+    console.error("❌ ERRO NO UPDATE PROFILE:", error);
+    res.status(500).json({ error: "Erro interno ao atualizar o perfil." });
   }
-};
-
-export const login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    const user = await prisma.user.findUnique({ where: { email } });
-
-    if (!user) {
-      return res.status(400).json({ error: 'User not found' });
-    }
-
-    if (!(await bcrypt.compare(password, user.password))) {
-      return res.status(400).json({ error: 'Invalid password' });
-    }
-
-    user.password = undefined;
-
-    return res.json({
-      user,
-      token: generateToken({ id: user.id, role: user.role }),
-    });
-  } catch (err) {
-    return res.status(400).json({ error: 'Login failed' });
-  }
-};
-
-export const getMe = async (req, res) => {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.userId },
-      include: {
-        enrollments: true,
-        progress: true
-      }
-    });
-
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    user.password = undefined;
-    return res.json(user);
-  } catch (err) {
-    return res.status(400).json({ error: 'Failed to fetch user profile' });
-  }
-};
+});

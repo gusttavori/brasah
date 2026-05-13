@@ -17,16 +17,121 @@
 
 /* Padrão Claro (Clean UI) */
 .dashboard-aluno-container.light-mode {
-  --bg-color: #f4f4f5; /* Fundo cinza bem clarinho */
-  --text-primary: #18181b; /* Quase preto para alto contraste */
+  --bg-color: #f4f4f5; 
+  --text-primary: #18181b; 
   --text-secondary: #52525b;
-  --card-bg: #ffffff; /* Cards brancos */
+  --card-bg: #ffffff; 
   --card-border: rgba(0, 0, 0, 0.08);
   --nav-bg: rgba(255, 255, 255, 0.7);
   --icon-bg: rgba(176, 38, 255, 0.1);
   --progress-bg: rgba(0, 0, 0, 0.05);
   --hover-border: rgba(176, 38, 255, 0.4);
 }
+
+/* ============================================================
+   MELHORIAS VISUAIS GLOBAIS & UX
+   ============================================================ */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, p, span {
+  word-wrap: break-word;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button {
+  transition: all 0.2s ease;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fade-in-up {
+  animation: fadeUp 0.6s ease forwards;
+  opacity: 0;
+}
+
+@keyframes fadeUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   BOTÕES E ESTADOS VAZIOS (EMPTY STATES)
+   ============================================================ */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  height: 52px;
+  font-size: 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: 0 4px 15px rgba(176, 38, 255, 0.3);
+  text-decoration: none;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.1);
+  box-shadow: 0 8px 25px rgba(176, 38, 255, 0.5);
+}
+
+.btn-primary:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.empty-state-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 20px;
+  gap: 16px;
+}
+
+.empty-state-wrapper h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.empty-state-wrapper p {
+  color: var(--text-secondary);
+  font-size: 16px;
+  margin: 0;
+}
+
 
 /* ============================================================
    DASHBOARD ALUNO CONTAINER E LAYOUT
@@ -42,6 +147,7 @@
   overflow-x: hidden;
   box-sizing: border-box;
   transition: background-color 0.4s ease, color 0.4s ease;
+  scroll-behavior: smooth;
 }
 
 /* ============================================================
@@ -71,13 +177,12 @@
   align-items: center;
 }
 
-/* Links da Navbar */
 .nav-student-link {
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 15px;
   font-weight: 500;
-  position: relative; /* Para a barrinha embaixo */
+  position: relative; 
   transition: color 0.3s ease;
 }
 
@@ -97,10 +202,17 @@
 }
 
 .nav-student-link:hover::after {
-  width: 100%; /* Barrinha desliza no hover */
+  width: 100%; 
 }
 
-/* Ícone de Logout e Tema */
+.nav-student-link.active { color: #c952ff; font-weight: 600; }
+
+.navbar-student-profile {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
 .btn-theme-toggle, .btn-icon {
   background: transparent;
   border: none;
@@ -111,41 +223,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: color 0.3s, transform 0.2s, background 0.3s;
 }
 
 .btn-theme-toggle:hover {
   background: rgba(201, 82, 255, 0.1);
   color: #c952ff;
-  transform: rotate(15deg); /* Dá um charme ao trocar tema */
+  transform: rotate(15deg) scale(1.1);
 }
 
 .btn-icon:hover {
   background: rgba(255, 15, 123, 0.1);
   color: #ff0f7b;
-}
-.nav-student-link.active { color: #c952ff; font-weight: 600; }
-
-.navbar-student-profile {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-/* Botões da Navbar (Tema e Sair) */
-.btn-theme-toggle, .btn-icon {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.3s, transform 0.2s;
-}
-
-.btn-theme-toggle:hover, .btn-icon:hover { 
-  color: #c952ff; 
   transform: scale(1.1);
 }
 
@@ -194,7 +283,7 @@
 }
 
 /* ============================================================
-   3. GRID DE ESTATÍSTICAS (GLASS CARDS)
+   3. GRID DE ESTATÍSTICAS
    ============================================================ */
 .stats-grid-dashboard {
   display: grid;
@@ -216,11 +305,13 @@
   border: 1px solid var(--card-border);
   border-radius: 16px;
   box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: transform 0.3s ease, background-color 0.4s ease, border-color 0.4s ease;
 }
 
 .stat-card-dashboard:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px) scale(1.01);
   border-color: #c952ff;
 }
 
@@ -277,7 +368,6 @@
   transition: background-color 0.4s ease;
 }
 
-/* Máscara de Gradiente da Borda */
 .continue-watching-card-dashboard::before {
   content: "";
   position: absolute;
@@ -357,18 +447,14 @@
   color: white;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1); /* Transição suave "spring" */
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1); 
   box-shadow: 0 4px 15px rgba(176, 38, 255, 0.3);
 }
 
 .btn-continue-dashboard:hover {
-  transform: translateY(-3px) scale(1.02); /* Sobe e cresce levemente */
-  filter: brightness(1.1); /* Dá um "glow" no gradiente */
-  box-shadow: 0 8px 25px rgba(176, 38, 255, 0.5); /* Sombra mais forte no hover */
-}
-
-.btn-continue-dashboard:active {
-  transform: translateY(-1px) scale(0.98); /* Efeito de clique físico */
+  transform: translateY(-3px) scale(1.02); 
+  filter: brightness(1.1); 
+  box-shadow: 0 8px 25px rgba(176, 38, 255, 0.5); 
 }
 
 /* ============================================================
@@ -403,11 +489,13 @@
   border: 1px solid var(--card-border);
   border-radius: 16px;
   overflow: hidden;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: all 0.3s ease;
 }
 
 .student-course-card-dashboard:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px) scale(1.01);
   border-color: var(--hover-border);
   box-shadow: 0 15px 30px -10px rgba(0,0,0,0.1);
 }
@@ -454,38 +542,108 @@
   background: #c952ff;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(201, 82, 255, 0.3);
+  filter: brightness(1.1);
 }
+
 /* ============================================================
-   RESPONSIVIDADE (MOBILE E TABLET)
+   COMPONENTES DE UX: SKELETON & SPINNER
    ============================================================ */
+.skeleton-header,
+.skeleton-card,
+.skeleton-banner,
+.skeleton-course {
+  background: linear-gradient(90deg, #1e1e1e 25%, #2a2a2a 50%, #1e1e1e 75%);
+  background-size: 200% 100%;
+  animation: skeleton 1.2s infinite;
+  border-radius: 10px;
+}
+
+@keyframes skeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-header { height: 40px; margin: 20px; }
+.skeleton-stats { display: flex; gap: 10px; padding: 20px; }
+.skeleton-card { height: 100px; flex: 1; }
+.skeleton-banner { height: 150px; margin: 20px; }
+.skeleton-courses { display: flex; gap: 10px; padding: 20px; }
+.skeleton-course { height: 120px; flex: 1; }
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid white;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   RESPONSIVIDADE OTIMIZADA
+   ============================================================ */
+
+/* TABLET */
 @media (max-width: 1024px) {
-  .greeting-title-dashboard { font-size: 38px; }
+  .dashboard-student-header { padding: 60px 4% 30px; }
+  .greeting-title-dashboard { font-size: 36px; }
   .stats-grid-dashboard { gap: 16px; }
   .stat-value { font-size: 30px; }
   
   .continue-watching-card-dashboard {
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: 1fr;
+    text-align: center;
     gap: 24px;
   }
   
+  .continue-watching-info { align-items: center; }
   .btn-continue-dashboard { grid-column: 1 / -1; width: 100%; }
   
   .student-courses-grid-dashboard { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* MOBILE */
 @media (max-width: 768px) {
-  .navbar-student-links { display: none; }
+  .navbar-student-dashboard { padding: 14px 16px; }
+  .navbar-student-links, .profile-name { display: none; }
   
-  .dashboard-student-header { padding-top: 60px; text-align: center; }
+  .dashboard-student-header { padding: 50px 16px 20px; text-align: center; }
+  .greeting-title-dashboard { font-size: 28px; line-height: 1.2; }
+  .sub-greeting-dashboard { font-size: 15px; }
   
-  .stats-grid-dashboard { grid-template-columns: 1fr; }
+  .stats-grid-dashboard { grid-template-columns: 1fr; padding: 0 16px; gap: 14px; }
+  .stat-card-dashboard { padding: 18px; }
+  .stat-value { font-size: 26px; }
   
-  .continue-watching-card-dashboard {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
+  .continue-watching-dashboard { padding: 0 16px; }
+  .continue-watching-card-dashboard { padding: 18px; gap: 18px; text-align: center; }
+  .continue-watching-info .course-name { font-size: 20px; }
+  .progress-bar-container { width: 100%; margin: 12px auto; }
+  .btn-continue-dashboard { height: 46px; font-size: 14px; }
   
-  .progress-bar-container { width: 80%; margin: 12px auto; }
-  
-  .student-courses-grid-dashboard { grid-template-columns: 1fr; }
+  .student-courses-section-dashboard { padding: 0 16px; }
+  .student-courses-title-dashboard { font-size: 24px; text-align: center; }
+  .student-courses-grid-dashboard { grid-template-columns: 1fr; gap: 16px; }
+  .student-course-card-footer { padding: 16px; }
+  .course-title-dashboard { font-size: 17px; }
+}
+
+/* MOBILE PEQUENO */
+@media (max-width: 480px) {
+  .greeting-title-dashboard { font-size: 24px; }
+  .stat-value { font-size: 22px; }
+  .btn-continue-dashboard { height: 42px; font-size: 13px; }
+  .btn-continue-dashboard-small { height: 38px; font-size: 12px; }
+  .continue-watching-info .course-name { font-size: 18px; }
+}
+
+/* MOBILE MUITO PEQUENO */
+@media (max-width: 360px) {
+  .greeting-title-dashboard { font-size: 20px; }
+  .stat-value { font-size: 20px; }
+  .continue-watching-info .course-name { font-size: 16px; }
 }

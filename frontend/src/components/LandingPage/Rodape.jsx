@@ -1,6 +1,6 @@
 import React from 'react';
 import { FaInstagram, FaWhatsapp, FaYoutube } from 'react-icons/fa'; // Ícones oficiais perfeitos
-import '../pages/Rodape.css'; // Confirme se o caminho está correto
+import './Rodape.css'; // Confirme se o caminho está correto
 
 const Rodape = () => {
   return (

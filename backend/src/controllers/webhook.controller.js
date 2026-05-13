@@ -1,55 +1,55 @@
-import prisma from '../prisma.js';
+import { prisma } from '../config/prisma.js';
 import bcrypt from 'bcryptjs';
+import { sendWelcomeEmail } from '../services/email.service.js';
 
-// Random password generator for newly invited users
+// Gerador de senha aleatória para novos alunos
 const generateRandomPassword = () => Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
 
-export const handleKiwifyPayment = async (req, res) => {
+export const kiwifyWebhook = async (req, res) => {
+  console.log('🔔 [WEBHOOK] Sinal recebido da Kiwify!');
+
   try {
-    // 1. Validate Request Signature
-    // Kiwify usually passes a token via query string like ?token=YOUR_WEBHOOK_SECRET
-    // The precise validation depends on your exact Kiwify settings, but here we secure it via .env
+    // 1. Pega o ID do curso que você vai colocar na URL lá na Kiwify
+    const { courseId } = req.params; 
+    const { order_status, Customer } = req.body;
+
+    // (Opcional) Validação por Token: Se você configurar a variável KIWIFY_WEBHOOK_TOKEN no seu .env
     const { token } = req.query;
-    
-    if (token !== process.env.KIWIFY_WEBHOOK_TOKEN) {
-      console.error('Unauthorized Kiwify Webhook attempted.');
+    if (process.env.KIWIFY_WEBHOOK_TOKEN && token !== process.env.KIWIFY_WEBHOOK_TOKEN) {
+      console.error('❌ Tentativa não autorizada no Webhook.');
       return res.status(401).json({ error: 'Unauthorized webhook request' });
     }
 
-    // 2. Extract Data from Payload
-    // Based on typical Kiwify payload standard structure
-    const { order_status, Customer, Product } = req.body;
-
-    // Ignore anything that isn't paid/approved immediately, returning 200 so Kiwify stops trying
+    // 2. Ignora o que não for compra aprovada (retorna 200 para a Kiwify parar de insistir)
     if (order_status !== 'paid' && order_status !== 'approved') {
+      console.log(`⚠️ Ignorado: Status do pedido é ${order_status}`);
       return res.status(200).json({ message: `Ignored status: ${order_status}` });
     }
 
     const email = Customer?.email;
-    const incomingProductId = Product?.product_id;
 
-    if (!email || !incomingProductId) {
-      return res.status(400).json({ error: 'Missing required customer email or product_id payload' });
+    if (!email) {
+      return res.status(400).json({ error: 'Faltando o email do cliente no payload' });
     }
 
-    // Note: In a real system, you must map the Kiwify product_id to your internal Course ID.
-    // For this boilerplate, we'll try to find a course where the ID matches exactly, 
-    // or you could add an "externalId" field to the Course model and search by that.
-    const course = await prisma.course.findFirst({
-      where: {
-         id: incomingProductId // Change this to your mapped field if necessary
-      }
+    // 3. Verifica se o curso existe na sua base de dados
+    const course = await prisma.course.findUnique({
+      where: { id: courseId }
     });
 
     if (!course) {
-      return res.status(404).json({ error: `Course not mapped for product ${incomingProductId}` });
+      console.error(`❌ Erro: Curso não mapeado para o ID ${courseId}`);
+      return res.status(404).json({ error: 'Course not found' });
     }
 
-    // 3. Create User if not exists
+    // 4. Cria o Usuário se ele não existir
     let user = await prisma.user.findUnique({ where: { email } });
+    let randomPassword = null;
+
     if (!user) {
+      console.log(`👤 Criando novo aluno: ${email}`);
       const salt = await bcrypt.genSalt(10);
-      const randomPassword = generateRandomPassword();
+      randomPassword = generateRandomPassword();
       const hash = await bcrypt.hash(randomPassword, salt);
 
       user = await prisma.user.create({
@@ -59,13 +59,20 @@ export const handleKiwifyPayment = async (req, res) => {
           role: 'STUDENT',
         }
       });
-      console.log(`New user created from Kiwify webhook: ${email}`);
-      // TODO: Trigger an email provider to send the 'randomPassword' to the user here.
+      
+      // DISPARO DO E-MAIL DE BOAS-VINDAS
+      try {
+        await sendWelcomeEmail(email, randomPassword, course.title);
+        console.log(`📧 E-mail de acesso enviado com sucesso para ${email}`);
+      } catch (emailError) {
+        // Nós capturamos o erro do e-mail para que a matrícula não seja cancelada
+        // caso o serviço de e-mail (Resend) dê alguma instabilidade momentânea.
+        console.error(`❌ Falha ao enviar e-mail para ${email}:`, emailError);
+      }
     }
 
-    // 4. Create Enrollment & Handle duplicate requests safely
-    // By using `upsert` and the `userId_courseId` unique constraint we defined earlier, 
-    // it perfectly handles Kiwify sending the same webhook event multiple times without crashing.
+    // 5. Cria a Matrícula (Enrollment) de forma segura
+    // O upsert garante que, se o webhook bater duas vezes, não teremos erro de duplicação.
     const enrollment = await prisma.enrollment.upsert({
       where: {
         userId_courseId: {
@@ -74,8 +81,7 @@ export const handleKiwifyPayment = async (req, res) => {
         }
       },
       update: {
-        // If they are already enrolled, make sure it's active!
-        status: 'ACTIVE',
+        status: 'ACTIVE', // Se já estava matriculado, garante que fique ativo
       },
       create: {
         userId: user.id,
@@ -84,11 +90,11 @@ export const handleKiwifyPayment = async (req, res) => {
       }
     });
 
-    console.log(`Enrollment assured for ${email} in course ${course.id}`);
+    console.log(`✅ Sucesso! Acesso liberado para ${email} no curso ${course.title}`);
     return res.status(200).json({ message: 'Success', enrollment });
 
   } catch (error) {
-    console.error('Kiwify Webhook Error:', error);
+    console.error('❌ Erro no Webhook da Kiwify:', error);
     return res.status(500).json({ error: 'Internal Server Error handling webhook' });
   }
 };

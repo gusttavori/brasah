@@ -1,23 +1,39 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Toaster } from 'react-hot-toast';
 
-// Suas seções da Landing Page
-import Hero from "./pages/Hero";
-import Problems from "./pages/Problems";
-import Learn from "./pages/Learn";
-import Partners from "./pages/Partners";
-import Carrossel from "./pages/carrossel";
-import Rodape from "./pages/Rodape";
+// Importações de Contexto e Segurança
+import { AuthProvider } from "./contexts/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-// Telas da Aplicação
-import Login from "./pages/Login";
-import DashboardAluno from "./pages/DashboardAluno";
-import Aula from "./pages/Aula"; // <-- Importação da Sala de Aula
-import CursoDetalhes from "./pages/CursoDetalhes";
-import PerfilAluno from "./pages/PerfilAluno";
-import AdminConteudo from "./pages/AdminConteudo";
+// Componentes da Landing Page
+import Hero from "./components/LandingPage/Hero";
+import Problems from "./components/LandingPage/Problems";
+import Learn from "./components/LandingPage/Learn";
+import Partners from "./components/LandingPage/Partners";
+import Carrossel from "./components/LandingPage/Carrossel";
+import Rodape from "./components/LandingPage/Rodape";
 
-// 1. Agrupamos toda a sua Landing Page em um único componente
+// Telas da Aplicação (Auth)
+import Login from "./pages/Auth/Login";
+import RecuperarSenha from "./pages/Auth/RecuperarSenha";
+
+// Telas da Aplicação (Aluno)
+import DashboardAluno from "./pages/Aluno/DashboardAluno";
+import CursoDetalhes from "./pages/Aluno/CursoDetalhes";
+import Aula from "./pages/Aluno/Aula";
+import PerfilAluno from "./pages/Aluno/PerfilAluno";
+
+// Telas da Aplicação (Admin)
+import AdminDashboard from "./pages/Admin/AdminDashboard";
+import AdminConteudo from "./pages/Admin/AdminConteudo";
+import AdminAlunos from "./pages/Admin/AdminAlunos";
+import AdminConfiguracoes from "./pages/Admin/AdminConfiguracoes";
+import AdminCursoDetalhes from "./pages/Admin/AdminCursoDetalhes";
+
+// Tela de Erro (System)
+import NotFound from "./pages/System/NotFound";
+
 function LandingPage() {
   return (
     <main>
@@ -31,29 +47,48 @@ function LandingPage() {
   );
 }
 
-// 2. O App agora é o gerenciador de rotas da aplicação inteira
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Landing Page completa */}
-        <Route path="/" element={<LandingPage />} />
-        
-        {/* Autenticação */}
-        <Route path="/login" element={<Login />} />
-        
-        {/* Plataforma do Aluno */}
-        <Route path="/dashboard" element={<DashboardAluno />} />
-        
-        {/* Sala de Aula */}
-        <Route path="/aula" element={<Aula />} /> {/* <-- Rota ativada! */}
-
-        <Route path="/curso" element={<CursoDetalhes />} />
-
-        <Route path="/perfil" element={<PerfilAluno />} />
-        
-        <Route path="/admin/conteudo" element={<AdminConteudo />} />
-      </Routes>
-    </BrowserRouter>
+    // Envolvendo o App com o Provedor de Autenticação e Tema
+    <AuthProvider>
+      {/* O Toaster fica aqui no topo para funcionar no app todo! */}
+      <Toaster position="top-right" /> 
+      
+      <BrowserRouter>
+        <Routes>
+          {/* =========================================
+              ÁREA PÚBLICA & AUTENTICAÇÃO
+              ========================================= */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+          
+          {/* =========================================
+              PLATAFORMA DO ALUNO (PROTEGIDA)
+              ========================================= */}
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardAluno /></ProtectedRoute>} />
+          <Route path="/curso" element={<ProtectedRoute><CursoDetalhes /></ProtectedRoute>} />
+          
+          {/* CORREÇÃO AQUI: A rota da aula agora recebe o :id do curso dinamicamente */}
+          <Route path="/curso/:id/aula" element={<ProtectedRoute><Aula /></ProtectedRoute>} />
+          
+          <Route path="/perfil" element={<ProtectedRoute><PerfilAluno /></ProtectedRoute>} />
+          
+          {/* =========================================
+              ÁREA DO ADMINISTRADOR (PROTEGIDA EXCLUSIVA)
+              ========================================= */}
+          <Route path="/admin/dashboard" element={<ProtectedRoute roleRequerida="ADMIN"><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin/conteudo" element={<ProtectedRoute roleRequerida="ADMIN"><AdminConteudo /></ProtectedRoute>} />
+          <Route path="/admin/alunos" element={<ProtectedRoute roleRequerida="ADMIN"><AdminAlunos /></ProtectedRoute>} />
+          <Route path="/admin/configuracoes" element={<ProtectedRoute roleRequerida="ADMIN"><AdminConfiguracoes /></ProtectedRoute>} />
+          <Route path="/admin/curso/:id" element={<ProtectedRoute roleRequerida="ADMIN"><AdminCursoDetalhes /></ProtectedRoute>} />
+          
+          {/* =========================================
+              ROTA DE SEGURANÇA (PÁGINA NÃO ENCONTRADA)
+              ========================================= */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
