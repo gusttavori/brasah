@@ -39,8 +39,21 @@ export default function DashboardAluno() {
 
   if (loading) {
     return (
-      <div className={`dashboard-aluno-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`} style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh'}}>
-        <Loader2 className="spinner-icon" size={50} color="#c952ff" />
+      <div className={`dashboard-aluno-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`}>
+        <header className="navbar-student-dashboard">
+          <div className="logo-text" style={{ fontSize: '22px', fontWeight: '900', letterSpacing: '1.5px', color: '#ffffff' }}>
+            BRASAH
+          </div>
+        </header>
+        <div style={{ padding: '40px 5%', maxWidth: '1400px', margin: '0 auto' }}>
+          <div className="skeleton-box" style={{ width: '280px', height: '40px', marginBottom: '24px' }}></div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '40px' }}>
+            <div className="skeleton-box" style={{ height: '100px' }}></div>
+            <div className="skeleton-box" style={{ height: '100px' }}></div>
+            <div className="skeleton-box" style={{ height: '100px' }}></div>
+          </div>
+          <div className="skeleton-box" style={{ width: '100%', height: '180px', borderRadius: '16px' }}></div>
+        </div>
       </div>
     );
   }
@@ -52,8 +65,8 @@ export default function DashboardAluno() {
       
       {/* 1. NAVBAR DO ALUNO */}
       <header className="navbar-student-dashboard">
-        <div className="logo-text">
-          BSH <span className="logo-highlight">FILMES</span>
+        <div className="logo-text" style={{ fontSize: '22px', fontWeight: '900', letterSpacing: '1.5px', color: '#ffffff' }}>
+          BRASAH
         </div>
 
         <nav className="navbar-student-links">
@@ -164,18 +177,47 @@ export default function DashboardAluno() {
                 const progresso = calcularProgresso(curso.aulasConcluidas, curso.totalAulas);
                 return (
                   <div key={curso.id} className="student-course-card-dashboard glass-card">
-                    <img src={curso.imagemUrl} alt={curso.nome} className="student-course-image" />
+                    <img 
+                      src={curso.imagemUrl} 
+                      alt={curso.nome} 
+                      className="student-course-image" 
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => navigate(`/curso/${curso.id}`)}
+                      title="Ver Grade Curricular"
+                    />
                     <div className="student-course-card-footer">
-                      <h3 className="course-title-dashboard">{curso.nome}</h3>
+                      <h3 
+                        className="course-title-dashboard"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => navigate(`/curso/${curso.id}`)}
+                        title="Ver Grade Curricular"
+                      >
+                        {curso.nome}
+                      </h3>
                       <span className="progress-info-dashboard">{curso.aulasConcluidas} de {curso.totalAulas} aulas concluídas</span>
                       <div className="progress-bar-container small-bar-dashboard">
                         <div className="progress-bar" style={{ width: `${progresso}%` }}></div>
                       </div>
-                      <button className="btn-primary-small btn-continue-dashboard-small" onClick={() => navigate(`/curso/${curso.id}/aula`)}>
-                        Acessar Aulas
-                      </button>
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                        <button 
+                          className="btn-primary-small btn-continue-dashboard-small" 
+                          style={{ flex: 1 }}
+                          onClick={() => navigate(`/curso/${curso.id}/aula`)}
+                        >
+                          Assistir Aula
+                        </button>
+                        <button 
+                          className="btn-primary-small"
+                          style={{ background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}
+                          onClick={() => navigate(`/curso/${curso.id}`)}
+                          title="Ver detalhes e grade completa"
+                        >
+                          Grade
+                        </button>
+                      </div>
                     </div>
                   </div>
+
                 );
               })}
             </div>

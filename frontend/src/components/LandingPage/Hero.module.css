@@ -1,40 +1,36 @@
 /* ============================================================
-   HERO SECTION (Forçando a tela cheia e centralização)
+   HERO SECTION (CSS Modules - Escopo Isolado)
    ============================================================ */
 .hero {
   position: relative;
-  width: 100vw; /* Força ocupar 100% da largura da tela */
-  height: 100vh;
-  min-height: 700px;
+  width: 100%; 
+  min-height: 100vh; 
   background-color: #030303;
   color: #ffffff;
   display: flex;
   flex-direction: column;
-  align-items: center; /* Força tudo para o meio */
-  justify-content: center; /* Centraliza verticalmente */
-  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden; 
   font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw; /* Truque para escapar de containers com largura máxima do Vite */
-  margin-right: -50vw;
+  padding: 100px 0 60px 0; 
+  box-sizing: border-box;
 }
 
-.hero-glow {
+.heroGlow {
   position: absolute;
   top: -10%;
   left: 50%;
   transform: translateX(-50%);
-  width: 800px;
+  width: 100vw;
+  max-width: 800px;
   height: 600px;
   background: radial-gradient(circle, rgba(176, 38, 255, 0.15) 0%, rgba(3, 3, 3, 0) 70%);
   filter: blur(40px);
   z-index: 0;
 }
 
-.hero-grid {
+.heroGrid {
   position: absolute;
   inset: 0;
   background-image: 
@@ -53,11 +49,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%; /* Força os elementos para as bordas */
+  width: 100%;
   display: flex;
   justify-content: space-between !important;
   align-items: center;
-  padding: 24px 8% !important; /* Espaçamento lateral seguro */
+  padding: 20px 8% !important; 
   box-sizing: border-box !important;
   z-index: 20;
   background: rgba(3, 3, 3, 0.5);
@@ -66,43 +62,47 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.logo-text { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
-.logo-highlight { color: #c952ff; }
+.logoText { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+.logoHighlight { color: #c952ff; }
 
-.nav-buttons {
+.navButtons {
   display: flex;
   gap: 20px;
   align-items: center;
 }
 
-.btn-login {
+.btnLogin {
   background: transparent; border: none; color: #a0a0a0;
   cursor: pointer; font-size: 15px; font-weight: 500;
   transition: 0.3s;
 }
-.btn-login:hover { color: #ffffff; }
+.btnLogin:hover { color: #ffffff; }
 
-.btn-register {
+.btnRegister {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 10px 24px; border-radius: 8px;
   color: white; cursor: pointer; font-size: 14px; font-weight: 600;
+  transition: all 0.3s ease;
+}
+.btnRegister:hover {
+  background: rgba(255, 255, 255, 0.15);
 }
 
 /* ============================================================
    CONTEÚDO PRINCIPAL
    ============================================================ */
-.hero-content {
+.heroContent {
   position: relative;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center; /* Força o texto pro meio */
+  text-align: center;
   width: 100%;
   max-width: 800px;
   padding: 0 20px;
-  margin-top: 80px;
+  box-sizing: border-box;
 }
 
 .badge {
@@ -112,14 +112,17 @@
   color: #e59cff; margin-bottom: 24px;
 }
 
-.badge-dot { width: 8px; height: 8px; background-color: #c952ff; border-radius: 50%; box-shadow: 0 0 10px #c952ff; }
+.badgeDot { width: 8px; height: 8px; background-color: #c952ff; border-radius: 50%; box-shadow: 0 0 10px #c952ff; }
 
-.hero-content h1 {
-  font-size: 60px; font-weight: 800; margin-bottom: 24px; line-height: 1.1; letter-spacing: -2px;
+.heroContent h1 {
+  font-size: clamp(32px, 6vw, 60px); 
+  font-weight: 800; 
+  margin-bottom: 24px; 
+  line-height: 1.1; 
+  letter-spacing: -1.5px;
 }
 
-/* Gradiente robusto */
-.text-gradient {
+.textGradient {
   background: linear-gradient(90deg, #b026ff, #ff0f7b);
   -webkit-background-clip: text;
   background-clip: text;
@@ -128,35 +131,90 @@
   display: inline-block;
 }
 
-.hero-content p {
-  font-size: 18px; color: #a1a1aa; margin-bottom: 40px; line-height: 1.6; max-width: 600px;
+.heroContent p {
+  font-size: clamp(16px, 2vw, 18px); 
+  color: #a1a1aa; 
+  margin-bottom: 40px; 
+  line-height: 1.6; 
+  max-width: 600px;
 }
 
 /* ============================================================
-   BOTÕES (Trava de tamanho)
+   BOTÕES 
    ============================================================ */
-.cta-group {
+.ctaGroup {
   display: flex; gap: 16px; align-items: center; justify-content: center;
+  width: 100%;
 }
 
-.btn-primary {
+.btnPrimary {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   background: #ffffff; color: #000000;
   padding: 0 32px; height: 56px; border: none; border-radius: 12px;
   font-size: 16px; cursor: pointer; font-weight: 700;
-  white-space: nowrap; /* Impede quebra de linha */
+  white-space: nowrap;
+  transition: transform 0.2s ease;
 }
+.btnPrimary:hover { transform: scale(1.05); }
 
-.btn-secondary {
+.btnSecondary {
   display: flex; align-items: center; justify-content: center;
   background: transparent; color: #ffffff;
   padding: 0 32px; height: 56px; border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px; font-size: 16px; cursor: pointer; font-weight: 600;
   white-space: nowrap;
+  transition: background 0.3s ease;
 }
+.btnSecondary:hover { background: rgba(255, 255, 255, 0.1); }
 
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.fade-in-up { animation: fadeInUp 0.8s forwards; }
+.fadeInUp { animation: fadeInUp 0.8s forwards; }
+
+/* ============================================================
+   MOBILE & RESPONSIVIDADE (Forçando correção no iPhone/Android)
+   ============================================================ */
+@media (max-width: 768px) {
+  .hero {
+    min-height: 100vh;
+    padding-top: 100px; 
+  }
+
+  .navbar { padding: 16px 15px !important; }
+  .logoText { font-size: 18px; }
+  .navButtons { gap: 10px; }
+  .btnLogin { font-size: 13px; }
+  
+  .btnRegister { 
+    padding: 8px 12px; 
+    font-size: 12px; 
+    white-space: nowrap !important; 
+  }
+
+  .heroContent { padding: 0 15px; }
+  
+  .heroContent h1 {
+    font-size: 32px !important; 
+    line-height: 1.2;
+    letter-spacing: -1px;
+    word-break: break-word; 
+  }
+  
+  .textGradient { font-size: 32px !important; }
+  
+  .heroContent p { font-size: 15px; padding: 0 5px; }
+
+  .ctaGroup {
+    flex-direction: column !important; 
+    width: 100%;
+    gap: 12px;
+  }
+  
+  .btnPrimary, .btnSecondary {
+    width: 100% !important; 
+    height: 52px; 
+    font-size: 15px;
+  }
+}

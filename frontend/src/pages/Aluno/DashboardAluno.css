@@ -137,7 +137,7 @@ button:disabled {
    DASHBOARD ALUNO CONTAINER E LAYOUT
    ============================================================ */
 .dashboard-aluno-container {
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -149,6 +149,7 @@ button:disabled {
   transition: background-color 0.4s ease, color 0.4s ease;
   scroll-behavior: smooth;
 }
+
 
 /* ============================================================
    1. NAVBAR DO ALUNO

@@ -7,7 +7,7 @@ export const lessonService = {
     return response.data;
   },
 
-  // --- NOVA ROTA PÚBLICA (Landing Page) ---
+  // Rota Pública (Landing Page / Vitrine)
   listarPorCursoPublico: async (courseId) => {
     const response = await api.get(`/courses/${courseId}/lessons/public`);
     return response.data;
@@ -21,6 +21,11 @@ export const lessonService = {
   
   atualizarModulo: async (moduleId, dados) => {
     const response = await api.put(`/modules/${moduleId}`, dados);
+    return response.data;
+  },
+
+  reordenarModulos: async (moduleIds) => {
+    const response = await api.put('/modules/reorder', { moduleIds });
     return response.data;
   },
 

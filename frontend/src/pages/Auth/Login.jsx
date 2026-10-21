@@ -56,6 +56,9 @@ const handleLogin = async (e) => {
 
       <div className="login-card fade-in-up">
         <header className="login-header">
+          <div className="logo-text" style={{ fontSize: '24px', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '16px', color: '#ffffff' }}>
+            BRASAH
+          </div>
           <h1>
             Acesse sua <span className="text-gradient">Conta.</span>
           </h1>

@@ -2,34 +2,35 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { 
   LayoutDashboard, Users, Video, Settings, LogOut, 
-  Sun, Moon, Plus, Edit2, Trash2, X, Loader2, Image as ImageIcon 
+  Sun, Moon, Plus, Edit2, Trash2, X, Loader2, Upload, Image as ImageIcon 
 } from "lucide-react";
-import toast from 'react-hot-toast'; // <-- IMPORTAÇÃO DO TOAST AQUI
+import toast from 'react-hot-toast'; 
 import { useAuth } from "../../contexts/AuthContext";
 import { courseService } from "../../services/courseService"; 
+import { uploadService } from "../../services/uploadService";
+import AdminSidebar from "../../components/Admin/AdminSidebar";
 import "./AdminConteudo.css";
 
 export default function AdminConteudo() {
+
   const navigate = useNavigate();
   const { temaEscuro, toggleTema, logout } = useAuth();
   
-  // Estados Reais da Aplicação
   const [cursos, setCursos] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  // Estados do Modal de Criação
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [capaUrl, setCapaUrl] = useState("");
   const [criando, setCriando] = useState(false);
+  const [uploadingCapa, setUploadingCapa] = useState(false);
 
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
 
-  // Busca os cursos no banco ao abrir a página
   useEffect(() => {
     carregarCursos();
   }, []);
@@ -38,113 +39,97 @@ export default function AdminConteudo() {
     try {
       setLoading(true);
       const data = await courseService.listarTodos();
-      setCursos(data);
+      setCursos(data || []);
     } catch (error) {
       console.error("Erro ao carregar cursos", error);
+      toast.error('Erro ao conectar com o banco de dados.');
     } finally {
       setLoading(false);
     }
   }
 
-  // Envia os dados para o backend Node.js
+  async function handleUploadThumbnail(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      return toast.error("A imagem deve ter no máximo 5MB.");
+    }
+
+    setUploadingCapa(true);
+    try {
+      const res = await uploadService.uploadFile(file);
+      setCapaUrl(res.url);
+      toast.success("Capa enviada com sucesso!");
+    } catch (err) {
+      console.error("Erro no upload da capa:", err);
+      toast.error("Falha no upload da imagem. Você também pode colar uma URL direta.");
+    } finally {
+      setUploadingCapa(false);
+    }
+  }
+
   async function handleCriarCurso(e) {
     e.preventDefault();
+    
+    if (!nome.trim()) return toast.error('O título do curso é obrigatório.');
+
     setCriando(true);
 
     try {
       await courseService.criar({ 
-        title: nome, 
-        description: descricao, 
-        thumbnail: capaUrl 
+        title: nome.trim(), 
+        description: descricao.trim(), 
+        thumbnail: capaUrl || "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=600"
       });
       
-      // Limpa o formulário, fecha o modal e recarrega a lista
       setIsModalOpen(false);
       setNome("");
       setDescricao("");
       setCapaUrl("");
       carregarCursos();
       
-      toast.success('Curso criado com sucesso!'); // <-- FEEDBACK DE SUCESSO
+      toast.success('Curso criado com sucesso! 🎬'); 
     } catch (error) {
-      toast.error('Erro ao criar curso. Tente novamente.'); // <-- FEEDBACK DE ERRO
+      toast.error(error.response?.data?.message || 'Erro ao criar curso.'); 
     } finally {
       setCriando(false);
     }
   }
 
-  // --- NOVA FUNÇÃO DE EXCLUIR ---
   async function handleExcluirCurso(courseId) {
     if (!window.confirm("CUIDADO! Tem certeza que deseja apagar este curso inteiro? Todos os módulos e aulas dele serão perdidos!")) return;
     
     try {
       await courseService.excluir(courseId);
-      // Remove o curso da tela instantaneamente sem precisar recarregar a página
       setCursos(cursos.filter(c => c.id !== courseId));
-      
-      toast.success('Curso apagado com sucesso!'); // <-- FEEDBACK DE SUCESSO
+      toast.success('Curso apagado com sucesso!'); 
     } catch (error) {
-      toast.error('Erro ao excluir curso.'); // <-- FEEDBACK DE ERRO
+      toast.error('Erro ao excluir curso.'); 
     }
   }
 
   return (
     <div className={`admin-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`}>
-      
-      {/* SIDEBAR DO ADMIN */}
-      <aside className="admin-sidebar glass-card">
-        <div className="admin-sidebar-header">
-          <div className="logo-text" style={{fontSize: '20px'}}>
-            BSH <span className="logo-highlight">ADMIN</span>
-          </div>
-        </div>
+      <AdminSidebar activeTab="conteudo" />
 
-        <nav className="admin-nav">
-          <Link to="/admin/dashboard" className="admin-nav-item">
-            <LayoutDashboard size={20} /> Dashboard
-          </Link>
-          <Link to="/admin/alunos" className="admin-nav-item">
-            <Users size={20} /> Alunos
-          </Link>
-          <Link to="/admin/conteudo" className="admin-nav-item active">
-            <Video size={20} /> Conteúdos
-          </Link>
-          <Link to="/admin/configuracoes" className="admin-nav-item">
-            <Settings size={20} /> Configurações
-          </Link>
-        </nav>
 
-        <div className="admin-sidebar-footer">
-          <button onClick={toggleTema} className="btn-admin-action" title="Alternar Tema">
-            {temaEscuro ? <Sun size={18} /> : <Moon size={18} />}
-            <span>Tema</span>
-          </button>
-          <button onClick={handleLogout} className="btn-admin-action logout" title="Sair">
-            <LogOut size={18} />
-            <span>Sair</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* ÁREA PRINCIPAL DO ADMIN */}
       <main className="admin-main fade-in-up">
-        
-        {/* CABEÇALHO DA PÁGINA */}
         <header className="admin-header">
           <div>
             <h1 className="admin-title">Gerenciador de Cursos</h1>
-            <p className="admin-subtitle">Crie e organize o catálogo de conteúdo da BSH Filmes.</p>
+            <p className="admin-subtitle">Crie e organize o catálogo de conteúdo da BRASAH.</p>
           </div>
           <button className="btn-primary" onClick={() => setIsModalOpen(true)}>
             <Plus size={18} /> Novo Curso
           </button>
         </header>
 
-        {/* VITRINE DE CURSOS REAL */}
         {loading ? (
-          <div className="loading-container">
-            <Loader2 className="spinner-icon" size={40} />
-            <p>Carregando catálogo do banco de dados...</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
+            <div className="skeleton-box" style={{ height: '320px', borderRadius: '16px' }}></div>
+            <div className="skeleton-box" style={{ height: '320px', borderRadius: '16px' }}></div>
+            <div className="skeleton-box" style={{ height: '320px', borderRadius: '16px' }}></div>
           </div>
         ) : (
           <div className="courses-grid">
@@ -156,34 +141,34 @@ export default function AdminConteudo() {
               </div>
             ) : (
               cursos.map((curso) => (
-                <div key={curso.id} className="course-admin-card glass-card">
-                  <div className="course-thumb">
-                    {curso.thumbnail ? (
-                      <img src={curso.thumbnail} alt={curso.title} />
-                    ) : (
-                      <div className="thumb-placeholder"><ImageIcon size={32} /></div>
-                    )}
+                <div key={curso.id} className="admin-course-card glass-card">
+                  <div className="course-thumbnail-area">
+                    <img 
+                      src={curso.thumbnail || "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=600"} 
+                      alt={curso.title} 
+                      className="course-thumbnail-img" 
+                    />
+                    <div className="course-overlay-badge">
+                      <span>{curso._count?.lessons || 0} aulas</span>
+                    </div>
                   </div>
-                  <div className="course-info">
-                    <h3 className="course-title">{curso.title}</h3>
-                    <p className="course-desc">
-                      {curso.description?.length > 80 
-                        ? curso.description.substring(0, 80) + '...' 
-                        : curso.description}
+                  
+                  <div className="course-card-body">
+                    <h3 className="course-title-text">{curso.title}</h3>
+                    <p className="course-desc-text">
+                      {curso.description || "Sem descrição informada para este curso."}
                     </p>
-                    <div className="course-actions">
+                    
+                    <div className="course-card-actions">
                       <button 
-                        className="btn-action-small edit" 
-                        title="Editar"
+                        className="btn-manage-curriculum"
                         onClick={() => navigate(`/admin/curso/${curso.id}`)}
                       >
-                        <Edit2 size={16} /> Editar Aulas
+                        <Edit2 size={16} /> Gerenciar Módulos
                       </button>
-                      
-                      {/* --- BOTÃO DE LIXEIRA ATUALIZADO --- */}
                       <button 
-                        className="btn-action-small delete" 
-                        title="Excluir"
+                        className="btn-delete-course"
+                        title="Excluir curso"
                         onClick={() => handleExcluirCurso(curso.id)}
                       >
                         <Trash2 size={16} />
@@ -197,62 +182,62 @@ export default function AdminConteudo() {
         )}
       </main>
 
-      {/* MODAL PREMIUM DE CRIAÇÃO */}
       {isModalOpen && (
         <div className="premium-modal-overlay">
           <div className="premium-modal-card fade-in-up">
             <button className="btn-close-modal" onClick={() => setIsModalOpen(false)}>
               <X size={20} />
             </button>
-            
             <header className="modal-header">
               <h2>Cadastrar Novo Curso</h2>
               <p>Preencha os dados básicos para gerar a vitrine.</p>
             </header>
-
             <form onSubmit={handleCriarCurso} className="modal-form">
               <div className="input-group">
                 <label>Título do Curso</label>
                 <input 
                   type="text" 
-                  placeholder="Ex: Formação Fullstack PRO" 
+                  placeholder="Ex: Formação Audiovisual Cinematográfica" 
                   value={nome} 
                   onChange={e => setNome(e.target.value)} 
                   required 
                 />
               </div>
-
               <div className="input-group">
                 <label>Descrição Curta</label>
                 <textarea 
                   placeholder="Uma breve apresentação do que o aluno vai aprender..." 
                   value={descricao} 
                   onChange={e => setDescricao(e.target.value)} 
-                  required 
-                  rows="3"
+                  rows="3" 
                 />
               </div>
-
               <div className="input-group">
-                <label>URL da Capa (Thumbnail)</label>
-                <input 
-                  type="url"
-                  placeholder="https://sua-imagem.com/capa.jpg" 
-                  value={capaUrl} 
-                  onChange={e => setCapaUrl(e.target.value)} 
-                />
+                <label>Capa do Curso (Upload ou Link)</label>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <input 
+                    type="url" 
+                    placeholder="https://sua-imagem.com/capa.jpg" 
+                    value={capaUrl} 
+                    onChange={e => setCapaUrl(e.target.value)} 
+                    style={{ flex: 1 }}
+                  />
+                  <label className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', padding: '10px 14px', borderRadius: '8px', fontSize: '13px' }}>
+                    {uploadingCapa ? <Loader2 size={16} className="spinner-icon" style={{ animation: 'spin 1s linear infinite' }} /> : <Upload size={16} />}
+                    <span>{uploadingCapa ? 'Enviando...' : 'Upload'}</span>
+                    <input type="file" accept="image/*" onChange={handleUploadThumbnail} style={{ display: 'none' }} />
+                  </label>
+                </div>
+                {capaUrl && (
+                  <div style={{ marginTop: '8px', borderRadius: '8px', overflow: 'hidden', height: '100px', width: '100%' }}>
+                    <img src={capaUrl} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </div>
+                )}
               </div>
-
               <div className="modal-footer">
-                <button type="button" className="btn-secondary" onClick={() => setIsModalOpen(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn-primary" disabled={criando}>
-                  {criando ? (
-                    <><Loader2 size={18} className="spinner-icon" /> Salvando...</>
-                  ) : (
-                    <><Plus size={18} /> Criar Curso</>
-                  )}
+                <button type="button" className="btn-secondary" onClick={() => setIsModalOpen(false)}>Cancelar</button>
+                <button type="submit" className="btn-primary" disabled={criando || uploadingCapa}>
+                  {criando ? <><Loader2 size={18} className="spinner-icon" style={{ animation: 'spin 1s linear infinite' }} /> Salvando...</> : <><Plus size={18} /> Criar Curso</>}
                 </button>
               </div>
             </form>

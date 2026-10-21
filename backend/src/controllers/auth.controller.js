@@ -18,44 +18,52 @@ export const getMe = catchAsync(async (req, res) => {
   res.status(200).json(user);
 });
 
-// FUNÇÃO ATUALIZADA: Agora salva a foto (avatarUrl)
+export const forgotPassword = catchAsync(async (req, res) => {
+  const { email } = req.body;
+  const result = await authService.requestPasswordReset(email);
+  res.status(200).json(result);
+});
+
+export const resetPassword = catchAsync(async (req, res) => {
+  const { token, password } = req.body;
+  const result = await authService.resetPasswordWithToken({ token, password });
+  res.status(200).json(result);
+});
+
 export const updateProfile = catchAsync(async (req, res) => {
-  try {
-    const userId = req.userId;
-    const { nome, password, avatarUrl } = req.body;
+  const userId = req.userId;
+  const { nome, password, avatarUrl } = req.body;
 
-    const updateData = {};
-    
-    if (nome) updateData.nome = nome; 
-
-    // ✅ CORREÇÃO: Salva a foto no banco se ela for enviada
-    if (avatarUrl) {
-      updateData.avatarUrl = avatarUrl;
-    }
-
-    if (password && password.trim() !== "") {
-      const salt = await bcrypt.genSalt(10);
-      updateData.password = await bcrypt.hash(password, salt);
-    }
-
-    if (Object.keys(updateData).length === 0) {
-      return res.status(200).json({ message: "Nenhuma alteração foi feita." });
-    }
-
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
-      data: updateData,
-      // ✅ CORREÇÃO: Pede para o banco devolver a foto nova também
-      select: { id: true, nome: true, email: true, role: true, avatarUrl: true } 
-    });
-
-    res.status(200).json({
-      message: "Perfil atualizado com sucesso!",
-      user: updatedUser
-    });
-
-  } catch (error) {
-    console.error("❌ ERRO NO UPDATE PROFILE:", error);
-    res.status(500).json({ error: "Erro interno ao atualizar o perfil." });
+  const updateData = {};
+  
+  if (nome && nome.trim()) {
+    updateData.nome = nome.trim();
   }
+
+  if (avatarUrl !== undefined) {
+    updateData.avatarUrl = avatarUrl;
+  }
+
+  if (password && password.trim() !== "") {
+    if (password.length < 6) {
+      return res.status(400).json({ error: "A nova senha deve possuir no mínimo 6 caracteres." });
+    }
+    const salt = await bcrypt.genSalt(10);
+    updateData.password = await bcrypt.hash(password, salt);
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    return res.status(200).json({ message: "Nenhuma alteração foi realizada." });
+  }
+
+  const updatedUser = await prisma.user.update({
+    where: { id: userId },
+    data: updateData,
+    select: { id: true, nome: true, email: true, role: true, avatarUrl: true, status: true } 
+  });
+
+  res.status(200).json({
+    message: "Perfil atualizado com sucesso!",
+    user: updatedUser
+  });
 });

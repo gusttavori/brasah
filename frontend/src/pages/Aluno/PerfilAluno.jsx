@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { User, Lock, Camera, LogOut, Sun, Moon, ArrowLeft, Loader2 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext"; 
 import { authService } from "../../services/authService"; 
+import { uploadService } from "../../services/uploadService";
 import toast from 'react-hot-toast'; 
 import "./PerfilAluno.css";
 
@@ -12,13 +13,14 @@ export default function PerfilAluno() {
   
   const [abaAtiva, setAbaAtiva] = useState("perfil");
   const [loading, setLoading] = useState(false);
+  const [uploadingFoto, setUploadingFoto] = useState(false);
 
   const [nome, setNome] = useState(usuario?.nome || "");
   const [senhaNova, setSenhaNova] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   
   // Estados para a Foto
-  const [fotoBase64, setFotoBase64] = useState(null);
+  const [fotoUrl, setFotoUrl] = useState(usuario?.avatarUrl || "");
   const [fotoPreview, setFotoPreview] = useState(usuario?.avatarUrl || "");
   const fileInputRef = useRef(null);
 
@@ -27,19 +29,33 @@ export default function PerfilAluno() {
     navigate("/login");
   };
 
-  const handleFotoChange = (e) => {
+  const handleFotoChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) { 
-        return toast.error("A imagem deve ter no máximo 2MB.");
+      if (file.size > 5 * 1024 * 1024) { 
+        return toast.error("A imagem deve ter no máximo 5MB.");
       }
 
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFotoPreview(reader.result);
-        setFotoBase64(reader.result); // ✅ Prepara para o envio
-      };
-      reader.readAsDataURL(file);
+      // Preview imediato
+      const localUrl = URL.createObjectURL(file);
+      setFotoPreview(localUrl);
+      setUploadingFoto(true);
+
+      try {
+        // Envia para o backend real via uploadService
+        const res = await uploadService.uploadFile(file);
+        setFotoUrl(res.url);
+        toast.success("Foto enviada com sucesso!");
+      } catch (err) {
+        console.warn("Upload de arquivo falhou, usando fallback Base64:", err);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setFotoUrl(reader.result);
+        };
+        reader.readAsDataURL(file);
+      } finally {
+        setUploadingFoto(false);
+      }
     }
   };
 
@@ -58,10 +74,9 @@ export default function PerfilAluno() {
     try {
       setLoading(true);
       
-      // ✅ CORREÇÃO: Montamos o objeto com nome e a nova foto
       const dadosParaAtualizar = { 
         nome,
-        avatarUrl: fotoBase64 || usuario?.avatarUrl // Se não mudou, manda a atual
+        avatarUrl: fotoUrl || usuario?.avatarUrl
       };
 
       if (abaAtiva === "seguranca") {
@@ -75,7 +90,6 @@ export default function PerfilAluno() {
         setTimeout(() => logout(), 2000); 
       } else {
         if (resposta.user) {
-          // ✅ CORREÇÃO: Atualiza o Contexto Global com os dados novos vindos do Banco
           atualizarUsuario({ 
             nome: resposta.user.nome,
             avatarUrl: resposta.user.avatarUrl
@@ -95,7 +109,9 @@ export default function PerfilAluno() {
   return (
     <div className={`profile-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`}>
       <header className="navbar-student-dashboard">
-        <div className="logo-text">BSH <span className="logo-highlight">FILMES</span></div>
+        <div className="logo-text" style={{ fontSize: '22px', fontWeight: '900', letterSpacing: '1.5px', color: '#ffffff' }}>
+          BRASAH
+        </div>
         <nav className="navbar-student-links">
           <Link to="/dashboard" className="nav-student-link">Início</Link>
           <Link to="/dashboard" className="nav-student-link">Cursos</Link>

@@ -5,58 +5,83 @@ const AuthContext = createContext({});
 
 export function AuthProvider({ children }) {
   // 1. Estado do Tema
-  const [temaEscuro, setTemaEscuro] = useState(true);
-  const toggleTema = () => setTemaEscuro(!temaEscuro);
+  const [temaEscuro, setTemaEscuro] = useState(() => {
+    const savedTheme = localStorage.getItem("@Brasah:theme");
+    return savedTheme !== null ? savedTheme === "dark" : true;
+  });
+
+  const toggleTema = () => {
+    setTemaEscuro((prev) => {
+      const next = !prev;
+      localStorage.setItem("@Brasah:theme", next ? "dark" : "light");
+      return next;
+    });
+  };
 
   // 2. Estado do Usuário e Carregamento inicial
   const [usuario, setUsuario] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // 3. Verifica se há sessão ativa ao abrir o app
+  // 3. Verifica se há sessão ativa ao abrir o app (com migração de chaves legadas)
   useEffect(() => {
-    const storagedUser = localStorage.getItem("@BSHFilmes:user");
-    const storagedToken = localStorage.getItem("@BSHFilmes:token");
+    const storagedUser = localStorage.getItem("@Brasah:user") || localStorage.getItem("@BSHFilmes:user");
+    const storagedToken = localStorage.getItem("@Brasah:token") || localStorage.getItem("@BSHFilmes:token");
 
     if (storagedUser && storagedToken) {
-      setUsuario(JSON.parse(storagedUser));
+      try {
+        const parsed = JSON.parse(storagedUser);
+        setUsuario(parsed);
+        // Migra para o padrão novo BRASAH
+        localStorage.setItem("@Brasah:user", storagedUser);
+        localStorage.setItem("@Brasah:token", storagedToken);
+      } catch (e) {
+        console.error("Erro ao carregar dados do usuário", e);
+      }
     }
     setLoading(false);
   }, []);
 
-  // 4. Função de Login REA (Conectada ao Node.js)
+  // 4. Função de Login
   const login = async (email, password) => {
     try {
       const response = await api.post("/auth/login", { email, password });
       const { user, token } = response.data;
 
-      // CORREÇÃO: Prioriza a avatarUrl do banco. Se não tiver, gera uma com a inicial do nome.
       const nomeFormatado = user.nome || user.email.split('@')[0];
       const userData = {
         ...user,
         nome: nomeFormatado,
-        avatarUrl: user.avatarUrl || `https://ui-avatars.com/api/?name=${nomeFormatado}&background=c952ff&color=fff`
+        avatarUrl: user.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(nomeFormatado)}&background=9333ea&color=fff`
       };
 
       setUsuario(userData);
-      localStorage.setItem("@BSHFilmes:user", JSON.stringify(userData));
-      localStorage.setItem("@BSHFilmes:token", token);
+      localStorage.setItem("@Brasah:user", JSON.stringify(userData));
+      localStorage.setItem("@Brasah:token", token);
+      
+      // Limpa chaves legadas
+      localStorage.removeItem("@BSHFilmes:user");
+      localStorage.removeItem("@BSHFilmes:token");
       
       return { success: true, user: userData };
     } catch (error) {
-      const message = error.response?.data?.message || "Erro ao conectar com o servidor.";
+      const message = error.response?.data?.error || error.response?.data?.message || "Erro ao conectar com o servidor da BRASAH.";
       return { success: false, error: message };
     }
   };
 
-  // 5. NOVA FUNÇÃO: Atualiza o usuário em tempo real na tela e no navegador
+  // 5. Atualiza o usuário em tempo real
   const atualizarUsuario = (novosDados) => {
-    const usuarioAtualizado = { ...usuario, ...novosDados };
-    setUsuario(usuarioAtualizado); // Atualiza a tela na hora
-    localStorage.setItem("@BSHFilmes:user", JSON.stringify(usuarioAtualizado)); // Salva no navegador
+    setUsuario((prev) => {
+      const atualizado = { ...prev, ...novosDados };
+      localStorage.setItem("@Brasah:user", JSON.stringify(atualizado));
+      return atualizado;
+    });
   };
 
   // 6. Função de Logout
   const logout = () => {
+    localStorage.removeItem("@Brasah:token");
+    localStorage.removeItem("@Brasah:user");
     localStorage.removeItem("@BSHFilmes:token");
     localStorage.removeItem("@BSHFilmes:user");
     setUsuario(null);

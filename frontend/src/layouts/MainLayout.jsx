@@ -7,14 +7,14 @@ const MainLayout = () => {
     <div className={styles.layoutContainer}>
       <header className={styles.header}>
         <div className={styles.logo}>
-          Filmes<span>PRO</span>
+          BRASAH
         </div>
         <nav className={styles.nav}>
-          <Link className={styles.navLink} to="/">Home</Link>
-          <Link className={styles.navLink} to="/dashboard">Dashboard</Link>
+          <Link className={styles.navLink} to="/">Início</Link>
+          <Link className={styles.navLink} to="/dashboard">Área do Aluno</Link>
         </nav>
         <div className={styles.auth}>
-          <Link className={styles.loginBtn} to="/login">Login</Link>
+          <Link className={styles.loginBtn} to="/login">Entrar</Link>
         </div>
       </header>
 
@@ -23,7 +23,7 @@ const MainLayout = () => {
       </main>
 
       <footer className={styles.footer}>
-        <p>&copy; {new Date().getFullYear()} BSH Filmes. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} BRASAH. Todos os direitos reservados.</p>
       </footer>
     </div>
   );

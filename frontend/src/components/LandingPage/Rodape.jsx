@@ -13,10 +13,10 @@ const Rodape = () => {
         {/* Seção Superior */}
         <div className="rodape-superior">
           
-          {/* Logo em Texto (Não quebra nunca) e Descrição */}
+          {/* Logo em Texto e Descrição */}
           <div className="rodape-coluna rodape-marca">
             <div className="logo-text">
-              BSH <span className="logo-highlight">FILMES</span>
+              BRASAH
             </div>
             <p className="rodape-descricao">
               A nova era da edição audiovisual. Transformando iniciantes em profissionais 
@@ -56,7 +56,7 @@ const Rodape = () => {
 
         {/* Seção Inferior */}
         <div className="rodape-inferior">
-          <p>© {new Date().getFullYear()} <strong>BSH Filmes</strong>. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} <strong>BRASAH</strong>. Todos os direitos reservados.</p>
           <p className="rodape-creditos">
             Desenvolvido por <span className="dev-name">FLXCHE</span>
           </p>

@@ -66,7 +66,10 @@
 .students-table-container {
   border-radius: 16px;
   padding: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
+
 
 .students-table {
   width: 100%;
@@ -176,5 +179,31 @@
 
 /* Responsividade */
 @media (max-width: 900px) {
-  .td-email, .td-course, .td-progress { display: none; }
+  .th-email, .td-email, 
+  .th-course, .td-course, 
+  .th-progress, .td-progress { 
+    display: none; 
+  }
 }
+
+@media (max-width: 640px) {
+  .admin-toolbar {
+    flex-direction: column;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .students-table th,
+  .students-table td {
+    padding: 12px 14px;
+  }
+
+  .user-name-table {
+    font-size: 13px;
+  }
+
+  .btn-table-action {
+    width: 30px;
+    height: 30px;
+  }
+}

@@ -1,20 +1,26 @@
 :root {
   --neon-purple: #b026ff;
   --neon-purple-glow: rgba(176, 38, 255, 0.5);
-  --bg-deep: #0a0014; /* Escureci um pouco mais para dar foco aos vídeos depois */
+  --bg-deep: #0a0014;
   --bg-glow: #2a005c;
   --text-primary: #ffffff;
   --font-family: 'Inter', system-ui, sans-serif;
 }
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  /* Fundo sólido, profundo e sem distrações para o site todo */
   background-color: var(--bg-deep);
   color: var(--text-primary);
   font-family: var(--font-family);
@@ -26,4 +32,161 @@ body {
 #root {
   position: relative;
   z-index: 1;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ============================================================
+   UTILITÁRIOS GLOBAIS BRASAH — usados em múltiplas páginas
+   ============================================================ */
+
+/* Animação de entrada */
+.fade-in-up {
+  animation: fadeUp 0.6s ease forwards;
+  opacity: 0;
+}
+
+@keyframes fadeUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ---- GLASS CARD (painel transparente com blur) ---- */
+.glass-card {
+  background: var(--card-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.06));
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ---- SKELETON LOADER ---- */
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---- BOTÃO PRIMÁRIO (gradiente roxo→rosa) ---- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 28px;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: 0 4px 15px rgba(176, 38, 255, 0.3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.1);
+  box-shadow: 0 8px 25px rgba(176, 38, 255, 0.5);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Variante menor do botão primário */
+.btn-primary-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary-small:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 12px rgba(176, 38, 255, 0.4);
+}
+
+/* ---- GRADIENTE DE TEXTO ---- */
+.text-gradient {
+  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ---- DESTAQUE DO LOGO ---- */
+.logo-highlight {
+  color: #c952ff;
+  font-weight: 900;
+}
+
+/* ---- ÍCONE COM COR GRADIENTE ---- */
+.text-gradient-icon {
+  color: #c952ff;
+}
+
+/* ---- SPINNER (ícone rotativo de carregamento) ---- */
+.spinner-icon {
+  animation: spin 1s linear infinite;
+  color: #c952ff;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ---- LOADING CONTAINER ---- */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 0;
+  gap: 16px;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 15px;
 }

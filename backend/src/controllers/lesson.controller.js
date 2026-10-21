@@ -1,40 +1,83 @@
 import { prisma } from '../config/prisma.js';
 import { catchAsync } from '../utils/catchAsync.js';
 
-// 1. Criar Módulo
+// 1. Criar Módulo (ADMIN)
 export const createModule = catchAsync(async (req, res) => {
   const { title, courseId } = req.body;
+  if (!title || !title.trim()) {
+    return res.status(400).json({ error: 'O título do módulo é obrigatório' });
+  }
+
+  // Define ordem como o próximo após os existentes
+  const count = await prisma.module.count({ where: { courseId } });
   const module = await prisma.module.create({
-    data: { title, courseId }
+    data: { 
+      title: title.trim(), 
+      courseId,
+      order: count 
+    }
   });
   res.status(201).json(module);
 });
 
-// 2. Criar Aula
+// 2. Criar Aula (ADMIN)
 export const createLesson = catchAsync(async (req, res) => {
-  const { title, videoUrl, duration, moduleId, courseId } = req.body;
+  const { title, videoUrl, duration, moduleId, courseId, description, content } = req.body;
+  if (!title || !title.trim()) {
+    return res.status(400).json({ error: 'O título da aula é obrigatório' });
+  }
+
+  const count = await prisma.lesson.count({ where: { moduleId } });
   const lesson = await prisma.lesson.create({
     data: {
-      title,
-      videoUrl,
-      duration,
+      title: title.trim(),
+      videoUrl: videoUrl || '',
+      duration: duration || '',
+      description: description || null,
+      content: content || null,
       moduleId,
       courseId,
-      order: 0
+      order: count
     }
   });
   res.status(201).json(lesson);
 });
 
-// 3. Buscar Conteúdo do Curso (Módulos + Aulas + Nome do Curso + PROGRESSO)
+// 3. Buscar Conteúdo do Curso (Módulos + Aulas + Progresso + Retomada)
 export const getCourseContent = catchAsync(async (req, res) => {
   const { courseId } = req.params;
-  const userId = req.userId; // Pega o aluno logado
+  const userId = req.userId;
+  const userRole = req.userRole;
+  const isPublicRoute = req.originalUrl.includes('/public');
 
   const course = await prisma.course.findUnique({
     where: { id: courseId },
-    select: { title: true }
+    select: { id: true, title: true, description: true, thumbnail: true }
   });
+
+  if (!course) {
+    return res.status(404).json({ error: 'Curso não encontrado' });
+  }
+
+  // Se não for rota pública, valida autorização do aluno
+  if (!isPublicRoute && userId && userRole !== 'ADMIN') {
+    const enrollment = await prisma.enrollment.findUnique({
+      where: {
+        userId_courseId: {
+          userId,
+          courseId
+        }
+      }
+    });
+
+    if (!enrollment || enrollment.status !== 'ACTIVE') {
+      return res.status(403).json({ 
+        error: 'Acesso restrito. Você ainda não possui matrícula ativa neste curso.',
+        cursoId: courseId,
+        matriculado: false
+      });
+    }
+  }
 
   const content = await prisma.module.findMany({
     where: { courseId },
@@ -44,26 +87,47 @@ export const getCourseContent = catchAsync(async (req, res) => {
     orderBy: { order: 'asc' } 
   });
 
-  // Busca quais aulas ESSE aluno logado já concluiu
-  let userProgressIds = [];
+  // Busca progresso do aluno logado
+  let progressMap = new Map();
   if (userId) {
-    const progress = await prisma.lessonProgress.findMany({
-      where: { userId, completed: true }
+    const progressList = await prisma.lessonProgress.findMany({
+      where: { userId }
     });
-    userProgressIds = progress.map(p => p.lessonId);
+    for (const prog of progressList) {
+      progressMap.set(prog.lessonId, prog);
+    }
   }
 
-  // Injeta a propriedade "concluida: true/false" em cada aula
+  // Formata os módulos com dados de conclusão e playback
   const formattedModules = content.map(module => ({
-    ...module,
-    lessons: module.lessons.map(lesson => ({
-      ...lesson,
-      concluida: userProgressIds.includes(lesson.id)
-    }))
+    id: module.id,
+    title: module.title,
+    order: module.order,
+    courseId: module.courseId,
+    lessons: module.lessons.map(lesson => {
+      const prog = progressMap.get(lesson.id);
+      return {
+        id: lesson.id,
+        title: lesson.title,
+        description: lesson.description,
+        content: lesson.content,
+        videoUrl: isPublicRoute ? null : lesson.videoUrl, // Oculta URL se for rota pública de vitrine
+        duration: lesson.duration,
+        order: lesson.order,
+        moduleId: lesson.moduleId,
+        courseId: lesson.courseId,
+        concluida: prog ? prog.completed : false,
+        lastPosition: prog ? prog.lastPosition || 0 : 0,
+        percent: prog ? prog.percent || 0 : 0
+      };
+    })
   }));
 
   res.status(200).json({
-    cursoNome: course ? course.title : "Curso Sem Nome",
+    cursoId: course.id,
+    cursoNome: course.title,
+    cursoDescricao: course.description,
+    cursoThumbnail: course.thumbnail,
     modulos: formattedModules
   });
 });
@@ -73,48 +137,138 @@ export const completeLesson = catchAsync(async (req, res) => {
   const { lessonId } = req.params;
   const userId = req.userId;
 
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    select: { id: true, courseId: true }
+  });
+
+  if (!lesson) {
+    return res.status(404).json({ error: 'Aula não encontrada' });
+  }
+
   const existingProgress = await prisma.lessonProgress.findUnique({
     where: { userId_lessonId: { userId, lessonId } }
   });
 
   let newStatus;
+  let updatedProgress;
 
   if (existingProgress) {
-    // Se já existia, inverte o status
     newStatus = !existingProgress.completed;
-    await prisma.lessonProgress.update({
+    updatedProgress = await prisma.lessonProgress.update({
       where: { userId_lessonId: { userId, lessonId } },
-      data: { completed: newStatus, completedAt: newStatus ? new Date() : null }
+      data: { 
+        completed: newStatus, 
+        completedAt: newStatus ? new Date() : null,
+        percent: newStatus ? 100 : existingProgress.percent
+      }
     });
   } else {
-    // Se não existia, cria marcando como concluída
     newStatus = true;
-    await prisma.lessonProgress.create({
-      data: { userId, lessonId, completed: true, completedAt: new Date() }
+    updatedProgress = await prisma.lessonProgress.create({
+      data: { 
+        userId, 
+        lessonId, 
+        completed: true, 
+        completedAt: new Date(),
+        percent: 100,
+        lastPosition: 0
+      }
     });
   }
   
-  // Retorna o novo status para o frontend atualizar a tela
-  res.status(200).json({ message: "Progresso atualizado", concluida: newStatus });
+  res.status(200).json({ 
+    message: "Progresso atualizado com sucesso", 
+    concluida: newStatus,
+    progress: updatedProgress
+  });
 });
 
-// ==========================================
-// FUNÇÕES: FASE 1 (EDITAR E EXCLUIR)
-// ==========================================
+// 5. Salvar Progresso de Reprodução em Tempo Real (Retomada & Percentual)
+export const updatePlaybackProgress = catchAsync(async (req, res) => {
+  const { lessonId } = req.params;
+  const userId = req.userId;
+  const { lastPosition, percent, completed } = req.body;
 
-// 5. Editar Módulo
+  const positionFloat = parseFloat(lastPosition) || 0;
+  const percentInt = Math.min(100, Math.max(0, parseInt(percent, 10) || 0));
+  const isCompleted = completed === true || percentInt >= 90;
+
+  const progress = await prisma.lessonProgress.upsert({
+    where: {
+      userId_lessonId: { userId, lessonId }
+    },
+    update: {
+      lastPosition: positionFloat,
+      percent: percentInt,
+      ...(isCompleted ? { completed: true, completedAt: new Date() } : {})
+    },
+    create: {
+      userId,
+      lessonId,
+      lastPosition: positionFloat,
+      percent: percentInt,
+      completed: isCompleted,
+      completedAt: isCompleted ? new Date() : null
+    }
+  });
+
+  res.status(200).json({
+    message: "Progresso de reprodução salvo",
+    progress
+  });
+});
+
+// 6. Consultar Progresso Específico de uma Aula
+export const getLessonProgress = catchAsync(async (req, res) => {
+  const { lessonId } = req.params;
+  const userId = req.userId;
+
+  const progress = await prisma.lessonProgress.findUnique({
+    where: {
+      userId_lessonId: { userId, lessonId }
+    }
+  });
+
+  res.status(200).json({
+    lastPosition: progress?.lastPosition || 0,
+    percent: progress?.percent || 0,
+    completed: progress?.completed || false
+  });
+});
+
+// 7. Editar Módulo (ADMIN)
 export const updateModule = catchAsync(async (req, res) => {
   const { moduleId } = req.params;
   const { title } = req.body;
   
   const updatedModule = await prisma.module.update({
     where: { id: moduleId },
-    data: { title }
+    data: { title: title.trim() }
   });
   res.status(200).json(updatedModule);
 });
 
-// 6. Excluir Módulo
+// 8. Reordenar Módulos (ADMIN)
+export const reorderModules = catchAsync(async (req, res) => {
+  const { moduleIds } = req.body; // array de IDs ordenados
+  if (!Array.isArray(moduleIds)) {
+    return res.status(400).json({ error: 'moduleIds deve ser um array de IDs' });
+  }
+
+  await prisma.$transaction(
+    moduleIds.map((id, index) => 
+      prisma.module.update({
+        where: { id },
+        data: { order: index }
+      })
+    )
+  );
+
+  res.status(200).json({ message: 'Ordem dos módulos atualizada com sucesso' });
+});
+
+// 9. Excluir Módulo (ADMIN)
 export const deleteModule = catchAsync(async (req, res) => {
   const { moduleId } = req.params;
   await prisma.module.delete({
@@ -123,19 +277,26 @@ export const deleteModule = catchAsync(async (req, res) => {
   res.status(204).send();
 });
 
-// 7. Editar Aula
+// 10. Editar Aula (ADMIN)
 export const updateLesson = catchAsync(async (req, res) => {
   const { lessonId } = req.params;
-  const { title, videoUrl, duration } = req.body;
+  const { title, videoUrl, duration, description, content } = req.body;
   
+  const data = {};
+  if (title !== undefined) data.title = title.trim();
+  if (videoUrl !== undefined) data.videoUrl = videoUrl;
+  if (duration !== undefined) data.duration = duration;
+  if (description !== undefined) data.description = description;
+  if (content !== undefined) data.content = content;
+
   const updatedLesson = await prisma.lesson.update({
     where: { id: lessonId },
-    data: { title, videoUrl, duration }
+    data
   });
   res.status(200).json(updatedLesson);
 });
 
-// 8. Excluir Aula
+// 11. Excluir Aula (ADMIN)
 export const deleteLesson = catchAsync(async (req, res) => {
   const { lessonId } = req.params;
   await prisma.lesson.delete({

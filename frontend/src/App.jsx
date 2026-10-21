@@ -17,6 +17,7 @@ import Rodape from "./components/LandingPage/Rodape";
 // Telas da Aplicação (Auth)
 import Login from "./pages/Auth/Login";
 import RecuperarSenha from "./pages/Auth/RecuperarSenha";
+import RedefinirSenha from "./pages/Auth/RedefinirSenha";
 
 // Telas da Aplicação (Aluno)
 import DashboardAluno from "./pages/Aluno/DashboardAluno";
@@ -62,15 +63,19 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+          <Route path="/reset-senha" element={<RedefinirSenha />} />
           
           {/* =========================================
               PLATAFORMA DO ALUNO (PROTEGIDA)
               ========================================= */}
           <Route path="/dashboard" element={<ProtectedRoute><DashboardAluno /></ProtectedRoute>} />
           <Route path="/curso" element={<ProtectedRoute><CursoDetalhes /></ProtectedRoute>} />
+          <Route path="/curso/:id" element={<ProtectedRoute><CursoDetalhes /></ProtectedRoute>} />
           
-          {/* CORREÇÃO AQUI: A rota da aula agora recebe o :id do curso dinamicamente */}
+          {/* Rota da aula com o :id do curso dinamicamente */}
           <Route path="/curso/:id/aula" element={<ProtectedRoute><Aula /></ProtectedRoute>} />
+
           
           <Route path="/perfil" element={<ProtectedRoute><PerfilAluno /></ProtectedRoute>} />
           
