@@ -176,23 +176,52 @@ export const completeLesson = catchAsync(async (req, res) => {
       }
     });
   }
+
+  // Estatísticas atualizadas do curso
+  const totalLessons = await prisma.lesson.count({ where: { courseId: lesson.courseId } });
+  const completedLessons = await prisma.lessonProgress.count({
+    where: {
+      userId,
+      completed: true,
+      lesson: { courseId: lesson.courseId }
+    }
+  });
+  const courseProgressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
   
   res.status(200).json({ 
     message: "Progresso atualizado com sucesso", 
     concluida: newStatus,
-    progress: updatedProgress
+    progress: updatedProgress,
+    cursoId: lesson.courseId,
+    totalAulas: totalLessons,
+    aulasConcluidas: completedLessons,
+    progressoCurso: courseProgressPercent
   });
 });
 
-// 5. Salvar Progresso de Reprodução em Tempo Real (Retomada & Percentual)
+// 5. Salvar Progresso de Reprodução em Tempo Real (Retomada, Upsert e Percentual)
 export const updatePlaybackProgress = catchAsync(async (req, res) => {
   const { lessonId } = req.params;
   const userId = req.userId;
   const { lastPosition, percent, completed } = req.body;
 
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    select: { id: true, courseId: true }
+  });
+
+  if (!lesson) {
+    return res.status(404).json({ error: 'Aula não encontrada' });
+  }
+
   const positionFloat = parseFloat(lastPosition) || 0;
-  const percentInt = Math.min(100, Math.max(0, parseInt(percent, 10) || 0));
-  const isCompleted = completed === true || percentInt >= 90;
+  let percentInt = Math.min(100, Math.max(0, parseInt(percent, 10) || 0));
+
+  // Se completed for explicitamente informado ou se percentual for >= 90
+  const isCompleted = completed !== undefined ? Boolean(completed) : (percentInt >= 90);
+  if (isCompleted && percentInt === 0) {
+    percentInt = 100;
+  }
 
   const progress = await prisma.lessonProgress.upsert({
     where: {
@@ -201,7 +230,8 @@ export const updatePlaybackProgress = catchAsync(async (req, res) => {
     update: {
       lastPosition: positionFloat,
       percent: percentInt,
-      ...(isCompleted ? { completed: true, completedAt: new Date() } : {})
+      completed: isCompleted,
+      completedAt: isCompleted ? new Date() : null
     },
     create: {
       userId,
@@ -213,9 +243,25 @@ export const updatePlaybackProgress = catchAsync(async (req, res) => {
     }
   });
 
+  // Calcula progresso consolidado do curso
+  const totalLessons = await prisma.lesson.count({ where: { courseId: lesson.courseId } });
+  const completedLessons = await prisma.lessonProgress.count({
+    where: {
+      userId,
+      completed: true,
+      lesson: { courseId: lesson.courseId }
+    }
+  });
+  const courseProgressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+
   res.status(200).json({
-    message: "Progresso de reprodução salvo",
-    progress
+    message: "Progresso atualizado com sucesso",
+    concluida: progress.completed,
+    progress,
+    cursoId: lesson.courseId,
+    totalAulas: totalLessons,
+    aulasConcluidas: completedLessons,
+    progressoCurso: courseProgressPercent
   });
 });
 

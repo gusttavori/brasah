@@ -1,11 +1,14 @@
 import { Router } from 'express';
-import { getSettings, updateSettings } from '../controllers/settings.controller.js';
-import { authenticate, requireAdmin } from '../middlewares/auth.middleware.js';
+import { getSettings, getPublicSettings, updateSettings } from '../controllers/settings.controller.js';
+import { authenticate, isAdmin } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
-// Apenas administradores autenticados podem consultar e alterar configurações da plataforma
-router.get('/', authenticate, requireAdmin, getSettings);
-router.put('/', authenticate, requireAdmin, updateSettings);
+// Consulta pública segura (apenas logoUrl e supportEmail para o frontend)
+router.get('/public', getPublicSettings);
+
+// Consulta e atualização completas exclusivas para administradores autenticados
+router.get('/', authenticate, isAdmin, getSettings);
+router.put('/', authenticate, isAdmin, updateSettings);
 
 export default router;

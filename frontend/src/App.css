@@ -1,28 +1,65 @@
-/* CLASSE PARA A LANDING PAGE, LOGIN E ÁREAS DE CONVERSÃO */
-.futuristic-bg {
-  position: relative;
-  background: radial-gradient(circle at top, var(--bg-glow), var(--bg-deep) 80%);
+/* ============================================================
+   APP.CSS — LAYOUT GLOBAL & ACESSIBILIDADE (ABSOLUTE MOBILE)
+   ============================================================ */
+
+/* Oculta visualmente, mas mantém legível para leitores de tela (WCAG) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
-  width: 100%;
-  min-height: 100vh; /* Garante que cubra a tela */
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* A GRADE TECNOLÓGICA */
+/* Link de salto rápido ao navegar via teclado (Tab) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 12px 20px;
+  background: var(--primary, #008BFF);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 139, 255, 0.4);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Sincronizado com index.css usando overflow-x: clip para preservar sticky */
+.futuristic-bg {
+  position: relative;
+  background: radial-gradient(circle at 50% 0%, var(--bg-glow, #071530) 0%, var(--bg-deep, #050811) 75%);
+  overflow-x: clip;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+}
+
 .futuristic-bg::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-image:
+    linear-gradient(rgba(0, 139, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 139, 255, 0.05) 1px, transparent 1px);
   background-size: 40px 40px;
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 90%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 90%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 90%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 90%);
   pointer-events: none;
   z-index: 0;
 }
 
-/* Garante que o conteúdo fique acima da grade */
 .futuristic-bg > * {
   position: relative;
   z-index: 2;

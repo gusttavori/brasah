@@ -1,63 +1,65 @@
 /* ============================================================
-   PROBLEMS SECTION
+   PROBLEMS SECTION (ESCOPO ISOLADO EM .problems)
    ============================================================ */
 .problems {
+  width: 100%;
   padding: 120px 20px;
-  background-color: transparent; /* Permite que o fundo global escuro do site apareça */
+  background-color: #050811;
   color: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
   z-index: 5;
+  box-sizing: border-box;
 }
 
 /* ============================================================
    CABEÇALHO DA SEÇÃO (HEADER)
    ============================================================ */
-.problems-header {
+.problems .problems-header {
   text-align: center;
   max-width: 800px;
-  margin-bottom: 70px;
+  margin-bottom: 64px;
 }
 
-.section-eyebrow {
+.problems .section-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #ff0f7b; /* Um rosa/vermelho que remete a "problema/atenção" */
-  font-size: 14px;
-  font-weight: 600;
+  color: #4DAEFF;
+  font-size: 13px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 24px;
-  background: rgba(255, 15, 123, 0.1);
+  background: rgba(0, 139, 255, 0.12);
   padding: 6px 16px;
   border-radius: 50px;
-  border: 1px solid rgba(255, 15, 123, 0.2);
+  border: 1px solid rgba(0, 139, 255, 0.35);
 }
 
 .problems h2 {
-  font-size: 48px;
+  font-size: clamp(30px, 5vw, 48px);
   font-weight: 800;
+  color: #ffffff;
   margin-bottom: 24px;
-  line-height: 1.1;
-  letter-spacing: -1.5px; /* Fonte unida e tecnológica */
+  line-height: 1.15;
+  letter-spacing: -1.5px;
 }
 
-/* Reutilizando o efeito de gradiente do Hero */
 .problems .text-gradient {
-  background: linear-gradient(90deg, #ff0f7b, #b026ff);
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
+  background: linear-gradient(135deg, #008BFF 0%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   background-clip: text;
   color: transparent;
   display: inline-block;
 }
 
-.problems-subtitle {
-  font-size: 19px;
-  color: #a1a1aa; /* Cinza sofisticado */
+.problems .problems-subtitle {
+  font-size: clamp(16px, 2vw, 19px);
+  color: #94a3b8;
   line-height: 1.6;
   max-width: 600px;
   margin: 0 auto;
@@ -66,7 +68,7 @@
 /* ============================================================
    GRID DE CARDS
    ============================================================ */
-.cards {
+.problems .cards {
   display: flex;
   justify-content: center;
   gap: 24px;
@@ -75,69 +77,67 @@
   max-width: 1200px;
 }
 
-/* O Card com Glassmorphism Avançado */
-.card {
-  flex: 1;
-  min-width: 320px;
+.problems .card {
+  flex: 1 1 280px;
+  min-width: min(100%, 280px);
   max-width: 380px;
   padding: 40px 32px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(10, 18, 36, 0.65);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 139, 255, 0.18);
   text-align: left;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              border-color 0.3s ease,
+              box-shadow 0.3s ease,
+              background-color 0.3s ease;
   position: relative;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
-/* Brilho interno sutil no topo esquerdo do card */
-.card::before {
+.problems .card::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at top left, rgba(176, 38, 255, 0.08), transparent 60%);
+  background: radial-gradient(circle at top left, rgba(0, 139, 255, 0.12), transparent 60%);
   pointer-events: none;
 }
 
-/* Efeito de Hover (Eleva e brilha as bordas) */
-.card:hover {
+.problems .card:hover {
   transform: translateY(-8px);
-  border-color: rgba(176, 38, 255, 0.3);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(176, 38, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(0, 139, 255, 0.45);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 139, 255, 0.25);
+  background: rgba(10, 22, 45, 0.85);
 }
 
-/* ============================================================
-   ÍCONES E TEXTO DOS CARDS
-   ============================================================ */
-.card .icon-wrapper {
+.problems .card .icon-wrapper {
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: rgba(176, 38, 255, 0.1);
-  border: 1px solid rgba(176, 38, 255, 0.2);
+  background: rgba(0, 139, 255, 0.14);
+  border: 1px solid rgba(0, 139, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 24px;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
-.card:hover .icon-wrapper {
-  background: rgba(176, 38, 255, 0.2);
+.problems .card:hover .icon-wrapper {
+  background: rgba(0, 139, 255, 0.25);
   transform: scale(1.05);
 }
 
-.icon {
-  color: #c952ff;
+.problems .icon {
+  color: #008BFF;
 }
 
-.card h3 {
+.problems .card h3 {
   font-size: 22px;
   font-weight: 700;
   color: #ffffff;
@@ -145,12 +145,23 @@
   letter-spacing: -0.5px;
 }
 
-.card p {
+.problems .card p {
   font-size: 16px;
-  color: #a1a1aa;
+  color: #94a3b8;
   line-height: 1.6;
   margin: 0;
   font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .problems .card,
+  .problems .card .icon-wrapper {
+    transition: none;
+  }
+
+  .problems .card:hover {
+    transform: none;
+  }
 }
 
 /* ============================================================
@@ -158,20 +169,26 @@
    ============================================================ */
 @media (max-width: 768px) {
   .problems {
-    padding: 80px 20px;
+    padding: 80px 16px;
   }
-  
+
+  .problems .problems-header {
+    margin-bottom: 44px;
+  }
+
   .problems h2 {
-    font-size: 36px;
+    font-size: 32px;
     letter-spacing: -1px;
   }
 
-  .problems-subtitle {
-    font-size: 17px;
+  .problems .problems-subtitle {
+    font-size: 16px;
   }
-  
-  .card {
+
+  .problems .card {
+    flex: 1 1 100%;
     width: 100%;
-    max-width: 100%; /* No mobile, o card ocupa a tela toda com respiro lateral */
+    max-width: 100%;
+    padding: 32px 24px;
   }
 }

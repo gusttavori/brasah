@@ -1,67 +1,123 @@
-import React from 'react';
-import { FaInstagram, FaWhatsapp, FaYoutube } from 'react-icons/fa'; // Ícones oficiais perfeitos
-import './Rodape.css'; // Confirme se o caminho está correto
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa";
+import { useAuth } from "../../contexts/AuthContext";
+import "./Rodape.css";
+import logoFallback from "../../assets/absolutemobile.png";
 
 const Rodape = () => {
+  const { logoUrl, platformSettings } = useAuth();
+  const [logoErro, setLogoErro] = useState(false);
+
+  useEffect(() => {
+    setLogoErro(false);
+  }, [logoUrl]);
+
+  const handleScrollToModules = (e) => {
+    const modulesSection = document.getElementById("modulos");
+    if (modulesSection) {
+      e.preventDefault();
+      modulesSection.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const currentLogo = logoUrl && !logoErro ? logoUrl : logoFallback;
+  const supportEmail =
+    platformSettings?.supportEmail || "suporte@absolutemobile.com.br";
+
   return (
     <footer className="rodape-container">
-      {/* Linha de brilho superior para separar suavemente a seção */}
-      <div className="rodape-glow"></div>
+      <div className="rodape-glow" aria-hidden="true"></div>
 
       <div className="rodape-conteudo">
-        
-        {/* Seção Superior */}
         <div className="rodape-superior">
-          
-          {/* Logo em Texto e Descrição */}
+          {/* Logo e Descrição */}
           <div className="rodape-coluna rodape-marca">
             <div className="logo-text">
-              BRASAH
+              <img
+                src={currentLogo}
+                alt="ABSOLUTE MOBILE"
+                className="rodape-logo-img"
+                onError={() => setLogoErro(true)}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <p className="rodape-descricao">
-              A nova era da edição audiovisual. Transformando iniciantes em profissionais 
-              altamente requisitados pelo mercado.
+              A nova era do cinema no celular. Transformando iniciantes e criadores
+              em referências no mercado audiovisual.
             </p>
           </div>
 
-          {/* Coluna Cursos */}
-          <div className="rodape-coluna">
-            <h3>Cursos</h3>
+          {/* Coluna Plataforma */}
+          <nav className="rodape-coluna" aria-label="Links da plataforma">
+            <h3>Plataforma</h3>
             <ul>
-              <li><a href="#modulos">Todos os cursos</a></li>
-              <li><a href="/login">Para alunos</a></li>
+              <li>
+                <a href="/#modulos" onClick={handleScrollToModules}>
+                  Trilha de Cursos
+                </a>
+              </li>
+              <li>
+                <Link to="/login">Área do Aluno</Link>
+              </li>
+              <li>
+                <a href={`mailto:${supportEmail}`}>Suporte Técnico</a>
+              </li>
+              <li>
+                <Link to="/termos">Termos de Uso</Link>
+              </li>
+              <li>
+                <Link to="/privacidade">Política de Privacidade</Link>
+              </li>
             </ul>
-          </div>
+          </nav>
 
           {/* Coluna Redes Sociais */}
           <div className="rodape-coluna">
             <h3>Redes Sociais</h3>
             <div className="rodape-icones">
-              <a href="https://instagram.com/seu_perfil" target="_blank" rel="noreferrer" aria-label="Instagram" className="social-icon">
-                <FaInstagram size={22} />
+              <a
+                href="https://instagram.com/seu_perfil"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram da ABSOLUTE MOBILE (abre em nova aba)"
+                className="social-icon"
+              >
+                <FaInstagram size={22} aria-hidden="true" />
               </a>
-              <a href="https://wa.me/5599999999999" target="_blank" rel="noreferrer" aria-label="WhatsApp" className="social-icon">
-                <FaWhatsapp size={22} />
+              <a
+                href="https://wa.me/5599999999999"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp da ABSOLUTE MOBILE (abre em nova aba)"
+                className="social-icon"
+              >
+                <FaWhatsapp size={22} aria-hidden="true" />
               </a>
-              <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube" className="social-icon">
-                <FaYoutube size={22} />
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube da ABSOLUTE MOBILE (abre em nova aba)"
+                className="social-icon"
+              >
+                <FaYoutube size={22} aria-hidden="true" />
               </a>
             </div>
           </div>
-
         </div>
 
-        {/* Linha Divisória */}
         <hr className="rodape-divisor" />
 
-        {/* Seção Inferior */}
         <div className="rodape-inferior">
-          <p>© {new Date().getFullYear()} <strong>BRASAH</strong>. Todos os direitos reservados.</p>
+          <p>
+            © {new Date().getFullYear()} <strong>ABSOLUTE MOBILE</strong>. Todos os direitos reservados.
+          </p>
           <p className="rodape-creditos">
-            Desenvolvido por <span className="dev-name">FLXCHE</span>
+            Plataforma Oficial <span className="dev-name">ABSOLUTE</span>
           </p>
         </div>
-
       </div>
     </footer>
   );

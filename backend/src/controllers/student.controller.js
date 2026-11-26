@@ -1,5 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { catchAsync } from '../utils/catchAsync.js';
+import { sendWelcomeEmail } from '../services/email.service.js';
+import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 
 // ====================================================================
@@ -13,7 +15,7 @@ export const getDashboard = catchAsync(async (req, res) => {
     include: {
       course: {
         include: {
-          lessons: { 
+          lessons: {
             select: { id: true, title: true, duration: true },
             orderBy: { order: 'asc' }
           }
@@ -37,7 +39,6 @@ export const getDashboard = catchAsync(async (req, res) => {
       return p && p.completed;
     }).length;
 
-    // Encontra a primeira aula pendente ou a primeira do curso
     const proximaAula = enrol.course.lessons.find(l => {
       const p = progressMap.get(l.id);
       return !p || !p.completed;
@@ -55,7 +56,7 @@ export const getDashboard = catchAsync(async (req, res) => {
   });
 
   const cursosMatriculados = todosOsCursos.length;
-  const progressoMedio = cursosMatriculados > 0 
+  const progressoMedio = cursosMatriculados > 0
     ? Math.round(todosOsCursos.reduce((acc, curr) => acc + (curr.totalAulas > 0 ? (curr.aulasConcluidas / curr.totalAulas) * 100 : 0), 0) / cursosMatriculados)
     : 0;
 
@@ -82,6 +83,7 @@ export const getAllStudents = catchAsync(async (req, res) => {
       status: true,
       createdAt: true,
       enrollments: {
+        where: { status: 'ACTIVE' },
         include: {
           course: {
             include: {
@@ -99,14 +101,13 @@ export const getAllStudents = catchAsync(async (req, res) => {
   });
 
   const formattedStudents = users.map(student => {
-    // Calcula progresso real através das matrículas e aulas concluídas
     const totalAulasGeral = student.enrollments.reduce((acc, curr) => acc + curr.course.lessons.length, 0);
     const aulasConcluidas = student.progress.length;
-    const progressoReal = totalAulasGeral > 0 
+    const progressoReal = totalAulasGeral > 0
       ? Math.min(100, Math.round((aulasConcluidas / totalAulasGeral) * 100))
       : 0;
 
-    const cursoNome = student.enrollments.length > 0 
+    const cursoNome = student.enrollments.length > 0
       ? student.enrollments[0].course.title + (student.enrollments.length > 1 ? ` (+${student.enrollments.length - 1})` : '')
       : "Sem matrícula";
 
@@ -126,6 +127,169 @@ export const getAllStudents = catchAsync(async (req, res) => {
 });
 
 // ====================================================================
+// 2.1 Cadastrar / Matricular Aluno Manualmente (ADMIN)
+// ====================================================================
+export const createStudentManual = catchAsync(async (req, res) => {
+  const { nome, email, courseId, password, sendEmail = true } = req.body;
+
+  if (!email || !email.trim()) {
+    return res.status(400).json({ error: 'O e-mail do aluno é obrigatório.' });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(normalizedEmail)) {
+    return res.status(400).json({ error: 'Informe um endereço de e-mail válido.' });
+  }
+
+  const cleanName = nome?.trim() || normalizedEmail.split('@')[0];
+
+  let selectedCourse = null;
+  if (courseId) {
+    selectedCourse = await prisma.course.findUnique({
+      where: { id: courseId },
+      select: { id: true, title: true }
+    });
+
+    if (!selectedCourse) {
+      return res.status(404).json({ error: 'Curso selecionado não encontrado.' });
+    }
+  }
+
+  const existingUser = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    include: {
+      enrollments: {
+        where: { status: 'ACTIVE' },
+        include: { course: { select: { title: true } } }
+      }
+    }
+  });
+
+  // Se o e-mail já existe no sistema
+  if (existingUser) {
+    if (existingUser.role !== 'STUDENT') {
+      return res.status(400).json({
+        error: 'Este e-mail pertence a uma conta administrativa ou de instrutor.'
+      });
+    }
+
+    if (!selectedCourse) {
+      return res.status(409).json({
+        error: 'Já existe um aluno cadastrado com este e-mail. Selecione um curso para adicionar matrícula.'
+      });
+    }
+
+    const alreadyEnrolled = existingUser.enrollments.some(
+      (enrol) => enrol.courseId === selectedCourse.id
+    );
+
+    if (alreadyEnrolled) {
+      return res.status(409).json({
+        error: 'Este aluno já possui matrícula ativa neste curso.'
+      });
+    }
+
+    await prisma.enrollment.upsert({
+      where: {
+        userId_courseId: {
+          userId: existingUser.id,
+          courseId: selectedCourse.id
+        }
+      },
+      update: { status: 'ACTIVE', amountPaid: 0, source: 'MANUAL' },
+      create: {
+        userId: existingUser.id,
+        courseId: selectedCourse.id,
+        status: 'ACTIVE',
+        amountPaid: 0,
+        source: 'MANUAL'
+      }
+    });
+
+    const totalCursosAtivos = existingUser.enrollments.length + 1;
+    const cursoLabel =
+      selectedCourse.title + (totalCursosAtivos > 1 ? ` (+${totalCursosAtivos - 1})` : '');
+
+    return res.status(200).json({
+      message: 'Aluno já possuía cadastro. Nova matrícula ativada com sucesso!',
+      isNewUser: false,
+      emailSent: false,
+      student: {
+        id: existingUser.id,
+        nome: existingUser.nome || cleanName,
+        email: existingUser.email,
+        avatarUrl: existingUser.avatarUrl,
+        curso: cursoLabel,
+        progresso: 0,
+        status: existingUser.status || 'Ativo',
+        createdAt: existingUser.createdAt
+      }
+    });
+  }
+
+  // Novo aluno: gera senha provisória se nenhuma foi informada
+  const plainPassword = password?.trim() || `Abs@${crypto.randomBytes(3).toString('hex')}`;
+  const hashedPassword = await bcrypt.hash(plainPassword, 10);
+
+  const newUser = await prisma.user.create({
+    data: {
+      nome: cleanName,
+      email: normalizedEmail,
+      password: hashedPassword,
+      role: 'STUDENT',
+      status: 'Ativo',
+      ...(selectedCourse
+        ? {
+            enrollments: {
+              create: {
+                courseId: selectedCourse.id,
+                status: 'ACTIVE',
+                amountPaid: 0,
+                source: 'MANUAL'
+              }
+            }
+          }
+        : {})
+    }
+  });
+
+  let emailSent = false;
+  if (sendEmail !== false) {
+    try {
+      const courseTitleForEmail = selectedCourse?.title || 'Formação ABSOLUTE MOBILE';
+      const mailResult = await sendWelcomeEmail(
+        newUser.email,
+        plainPassword,
+        courseTitleForEmail
+      );
+      emailSent = Boolean(mailResult && !mailResult.skipped);
+    } catch (mailError) {
+      console.error('❌ Erro ao enviar e-mail de boas-vindas ao cadastrar aluno:', mailError.message);
+    }
+  }
+
+  return res.status(201).json({
+    message: emailSent
+      ? 'Aluno cadastrado e e-mail de acesso enviado com sucesso!'
+      : 'Aluno cadastrado com sucesso!',
+    isNewUser: true,
+    temporaryPassword: plainPassword,
+    emailSent,
+    student: {
+      id: newUser.id,
+      nome: newUser.nome,
+      email: newUser.email,
+      avatarUrl: newUser.avatarUrl,
+      curso: selectedCourse ? selectedCourse.title : 'Sem matrícula',
+      progresso: 0,
+      status: newUser.status,
+      createdAt: newUser.createdAt
+    }
+  });
+});
+
+// ====================================================================
 // 3. Atualizar Status (Bloquear/Liberar Aluno)
 // ====================================================================
 export const updateStudentStatus = catchAsync(async (req, res) => {
@@ -136,7 +300,6 @@ export const updateStudentStatus = catchAsync(async (req, res) => {
     return res.status(400).json({ error: 'Status inválido. Permitido: Ativo ou Bloqueado' });
   }
 
-  // Previne que o administrador altere o status da sua própria conta
   if (id === req.userId) {
     return res.status(400).json({ error: 'Você não pode alterar o status da sua própria conta' });
   }
@@ -163,61 +326,100 @@ export const updateStudentStatus = catchAsync(async (req, res) => {
   res.status(200).json(updatedUser);
 });
 
-
 // ====================================================================
 // 4. Estatísticas e Transações Reais para o Admin Dashboard
 // ====================================================================
 export const getAdminDashboardStats = catchAsync(async (req, res) => {
-  // Contagem de Alunos reais
   const totalAlunos = await prisma.user.count({
     where: { role: 'STUDENT' }
   });
 
-  // Novas Matrículas (Últimos 30 dias)
   const trintaDiasAtras = new Date();
   trintaDiasAtras.setDate(trintaDiasAtras.getDate() - 30);
   const novasMatriculas = await prisma.enrollment.count({
     where: { createdAt: { gte: trintaDiasAtras } }
   });
 
-  // Matrículas ativas e receita
   const matriculasAtivas = await prisma.enrollment.findMany({
-    where: { status: 'ACTIVE' },
-    include: { course: true }
+    where: { status: 'ACTIVE' }
   });
-  
-  const receitaBruta = matriculasAtivas.reduce((acc, curr) => acc + (curr.course.price || 0), 0);
-  const receitaFormatada = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(receitaBruta);
 
-  // Aulas Concluídas no total
-  const aulasConcluidas = await prisma.lessonProgress.count({
+  const receitaBruta = matriculasAtivas.reduce(
+    (acc, curr) => acc + (Number(curr.amountPaid) || 0),
+    0
+  );
+  const receitaFormatada = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  }).format(receitaBruta);
+
+  const progressosConcluidos = await prisma.lessonProgress.findMany({
     where: { completed: true }
   });
 
-  // Últimas Transações baseadas nas matrículas reais
+  const aulasConcluidas = progressosConcluidos.length;
+
+  const diasLabels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const agora = new Date();
+  const diaSemanaAtual = agora.getDay();
+  const diffParaSegunda = diaSemanaAtual === 0 ? -6 : 1 - diaSemanaAtual;
+
+  const inicioSemana = new Date(agora);
+  inicioSemana.setDate(agora.getDate() + diffParaSegunda);
+  inicioSemana.setHours(0, 0, 0, 0);
+
+  const fimSemana = new Date(inicioSemana);
+  fimSemana.setDate(inicioSemana.getDate() + 6);
+  fimSemana.setHours(23, 59, 59, 999);
+
+  const contagemPorDia = [0, 0, 0, 0, 0, 0, 0];
+  progressosConcluidos.forEach((item) => {
+    const dataRef = item.completedAt || item.updatedAt || item.createdAt;
+    if (!dataRef) return;
+    const d = new Date(dataRef);
+    if (d >= inicioSemana && d <= fimSemana) {
+      const idx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+      contagemPorDia[idx] += 1;
+    }
+  });
+
+  const maxAulasDia = Math.max(...contagemPorDia, 1);
+  const engajamentoSemanal = diasLabels.map((dia, idx) => {
+    const total = contagemPorDia[idx];
+    return {
+      dia,
+      total,
+      valor: total > 0 ? Math.round((total / maxAulasDia) * 100) : 0
+    };
+  });
+
   const ultimasMatriculas = await prisma.enrollment.findMany({
     take: 8,
     orderBy: { createdAt: 'desc' },
     include: {
       user: { select: { nome: true, email: true } },
-      course: { select: { title: true, price: true } }
+      course: { select: { title: true } }
     }
   });
 
   const transacoesFormatadas = ultimasMatriculas.map(matricula => {
     let statusTexto = "Pendente";
-    if (matricula.status === "ACTIVE" || matricula.status === "COMPLETED") statusTexto = "Aprovado";
+    if (matricula.status === "ACTIVE" || matricula.status === "COMPLETED") {
+      statusTexto = matricula.source === "MANUAL" ? "Manual" : "Aprovado";
+    }
     if (matricula.status === "CANCELLED") statusTexto = "Reembolsado";
 
-    const valorCurso = matricula.course.price || 0;
+    const valorPago = Number(matricula.amountPaid) || 0;
 
     return {
-      id: `TRX-${matricula.id.substring(0, 8).toUpperCase()}`,
+      id: matricula.orderId
+        ? `#${matricula.orderId.substring(0, 10).toUpperCase()}`
+        : `TRX-${matricula.id.substring(0, 8).toUpperCase()}`,
       aluno: matricula.user.nome || "Aluno",
       email: matricula.user.email,
       curso: matricula.course.title,
       data: new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(matricula.createdAt),
-      valor: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valorCurso),
+      valor: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valorPago),
       status: statusTexto
     };
   });
@@ -229,6 +431,7 @@ export const getAdminDashboardStats = catchAsync(async (req, res) => {
       receitaMensal: receitaFormatada,
       aulasConcluidas
     },
+    engajamentoSemanal,
     transacoes: transacoesFormatadas
   });
 });
@@ -248,18 +451,23 @@ export const generateStudentResetLink = catchAsync(async (req, res) => {
     return res.status(404).json({ error: 'Aluno não encontrado' });
   }
 
-  // Gera token criptográfico seguro
   const rawToken = crypto.randomBytes(32).toString('hex');
   const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hora de validade
 
-  // Invalida tokens anteriores não usados
+  await prisma.user.update({
+    where: { id: student.id },
+    data: {
+      resetPasswordToken: tokenHash,
+      resetPasswordExpires: expiresAt
+    }
+  });
+
   await prisma.passwordResetToken.updateMany({
     where: { email: student.email, used: false },
     data: { used: true }
   });
 
-  // Salva novo token
   await prisma.passwordResetToken.create({
     data: {
       tokenHash,
@@ -270,8 +478,12 @@ export const generateStudentResetLink = catchAsync(async (req, res) => {
     }
   });
 
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-  const resetLink = `${frontendUrl}/redefinir-senha?token=${rawToken}`;
+  const configuredFrontendUrl = process.env.FRONTEND_URL;
+  if (!configuredFrontendUrl && process.env.NODE_ENV === 'production') {
+    throw new Error('FRONTEND_URL environment variable is required in production');
+  }
+  const frontendUrl = configuredFrontendUrl || 'http://localhost:5173';
+  const resetLink = `${frontendUrl}/redefinir-senha/${rawToken}`;
 
   res.status(200).json({
     message: 'Link de redefinição de senha gerado com sucesso',

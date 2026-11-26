@@ -1,28 +1,28 @@
 /* ============================================================
-   VARIÁVEIS DE TEMA E BASE LAYOUT DO ADMIN BRASAH
+   VARIÁVEIS DE TEMA E BASE LAYOUT DO ADMIN ABSOLUTE MOBILE
    ============================================================ */
 .admin-container.dark-mode {
-  --bg-color: #030303;
+  --bg-color: #050811;
   --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --card-bg: rgba(255, 255, 255, 0.03);
-  --card-border: rgba(255, 255, 255, 0.06);
-  --hover-bg: rgba(255, 255, 255, 0.05);
-  --active-bg: rgba(176, 38, 255, 0.15);
-  --border-color: rgba(255, 255, 255, 0.1);
-  --input-bg: rgba(255, 255, 255, 0.04);
+  --text-secondary: #94a3b8;
+  --card-bg: rgba(10, 18, 36, 0.72);
+  --card-border: rgba(0, 139, 255, 0.18);
+  --hover-bg: rgba(0, 139, 255, 0.08);
+  --active-bg: rgba(0, 139, 255, 0.15);
+  --border-color: rgba(0, 139, 255, 0.18);
+  --input-bg: rgba(10, 18, 36, 0.65);
 }
 
 .admin-container.light-mode {
-  --bg-color: #f4f4f5;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --card-bg: #ffffff;
-  --card-border: rgba(0, 0, 0, 0.08);
-  --hover-bg: rgba(0, 0, 0, 0.03);
-  --active-bg: rgba(176, 38, 255, 0.1);
-  --border-color: rgba(0, 0, 0, 0.1);
-  --input-bg: #f9f9fb;
+  --bg-color: #f8fafc;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --card-bg: rgba(255, 255, 255, 0.96);
+  --card-border: rgba(0, 139, 255, 0.22);
+  --hover-bg: rgba(0, 139, 255, 0.06);
+  --active-bg: rgba(0, 139, 255, 0.13);
+  --border-color: rgba(15, 23, 42, 0.12);
+  --input-bg: #ffffff;
 }
 
 .admin-container {
@@ -32,7 +32,7 @@
   color: var(--text-primary);
   display: flex;
   overflow-x: hidden;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .admin-main {
@@ -42,6 +42,8 @@
   margin: 0 auto;
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
+  outline: none;
 }
 
 .admin-header {
@@ -54,22 +56,23 @@
 }
 
 .admin-title {
-  font-size: 32px;
+  font-size: clamp(24px, 3vw, 32px);
   font-weight: 800;
-  margin-bottom: 8px;
-  letter-spacing: -1px;
+  margin: 0 0 8px;
+  letter-spacing: -0.8px;
+  color: var(--text-primary);
 }
 
 .admin-subtitle {
   color: var(--text-secondary);
   font-size: 15px;
+  margin: 0;
 }
 
 /* ============================================================
-   SIDEBAR COMPARTILHADA DO ADMIN BRASAH
+   SIDEBAR COMPARTILHADA DO ADMIN ABSOLUTE MOBILE
    ============================================================ */
 .admin-sidebar {
-
   width: 260px;
   height: 100vh;
   position: sticky;
@@ -83,23 +86,36 @@
   -webkit-backdrop-filter: blur(20px);
   z-index: 50;
   flex-shrink: 0;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease;
 }
 
 .admin-sidebar-header {
-  padding: 32px 24px;
+  padding: 28px 24px;
   border-bottom: 1px solid var(--border-color);
 }
 
-.admin-sidebar-header .logo-text {
-  font-size: 20px;
+.admin-sidebar-header .logo-text,
+.admin-mobile-topbar .logo-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 19px;
   font-weight: 900;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.4px;
   color: var(--text-primary);
 }
 
+.admin-sidebar .logo-highlight,
+.admin-mobile-topbar .logo-highlight {
+  background: linear-gradient(135deg, #008BFF 0%, #00C6FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .admin-nav {
-  padding: 24px 16px;
+  padding: 20px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -112,12 +128,13 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  border-radius: 8px;
+  min-height: 44px;
+  border-radius: 10px;
   color: var(--text-secondary);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 15px;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .admin-nav-item:hover {
@@ -127,14 +144,14 @@
 }
 
 .admin-nav-item.active {
-  background: var(--active-bg, rgba(176, 38, 255, 0.15));
-  color: #c952ff;
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 #c952ff;
+  background: var(--active-bg);
+  color: #008BFF;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #008BFF;
 }
 
 .admin-sidebar-footer {
-  padding: 24px 16px;
+  padding: 20px 16px;
   border-top: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
@@ -146,15 +163,17 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px 16px;
+  padding: 12px 16px;
+  min-height: 44px;
   background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--text-secondary);
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
-  transition: all 0.25s ease;
+  font-family: inherit;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-admin-action:hover {
@@ -174,10 +193,12 @@
   display: none;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 14px 18px;
+  min-height: 60px;
   position: sticky;
   top: 0;
   z-index: 60;
+  border-radius: 0;
   border-bottom: 1px solid var(--card-border);
   background: var(--card-bg);
   backdrop-filter: blur(20px);
@@ -185,35 +206,36 @@
 }
 
 .admin-mobile-topbar .logo-text {
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  color: var(--text-primary);
+  font-size: 17px;
 }
 
 .admin-mobile-toggle-btn {
   background: transparent;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 8px;
+  min-height: 42px;
+  min-width: 42px;
   color: var(--text-primary);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .admin-mobile-toggle-btn:hover {
   background: var(--hover-bg);
-  color: #c952ff;
+  border-color: #008BFF;
+  color: #008BFF;
 }
 
 .admin-mobile-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(3, 6, 15, 0.72);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   z-index: 65;
@@ -223,6 +245,10 @@
    RESPONSIVIDADE (Telas <= 768px)
    ============================================================ */
 @media (max-width: 768px) {
+  .admin-container {
+    flex-direction: column;
+  }
+
   .admin-mobile-topbar {
     display: flex;
   }
@@ -238,12 +264,21 @@
     bottom: 0;
     height: 100vh;
     width: 280px;
+    max-width: 85vw;
     z-index: 70;
     transform: translateX(-100%);
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+    box-shadow: 4px 0 28px rgba(0, 0, 0, 0.55);
   }
 
   .admin-sidebar.mobile-open {
     transform: translateX(0);
+  }
+
+  .admin-main {
+    padding: 24px 16px;
+  }
+
+  .admin-title {
+    font-size: 24px;
   }
 }

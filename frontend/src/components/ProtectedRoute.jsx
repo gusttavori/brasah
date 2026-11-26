@@ -1,41 +1,57 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import { Loader2 } from "lucide-react"; // Importamos o ícone de carregamento
+import { Loader2 } from "lucide-react";
 
 export default function ProtectedRoute({ children, roleRequerida }) {
-  // Puxamos o loading e o temaEscuro do Contexto
   const { usuario, loading, temaEscuro } = useAuth();
 
-  // =========================================================
-  // 0. A MÁGICA DO F5 (Espera o localStorage carregar)
-  // =========================================================
+  // 0. Preserva a sessão no F5 aguardando o carregamento do localStorage
   if (loading) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '100vh', 
-        background: temaEscuro ? '#030303' : '#f4f4f5',
-        color: temaEscuro ? '#ffffff' : '#030303'
-      }}>
-        <Loader2 size={40} style={{ animation: 'spin 1s linear infinite' }} />
+      <div
+        role="status"
+        aria-live="polite"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "12px",
+          height: "100vh",
+          background: temaEscuro ? "#050811" : "#f8fafc",
+          color: temaEscuro ? "#ffffff" : "#0f172a",
+        }}
+      >
+        <Loader2
+          size={40}
+          className="spinner-icon"
+          style={{ color: "#008BFF" }}
+          aria-hidden="true"
+        />
+        <span className="sr-only">Verificando autenticação...</span>
       </div>
     );
   }
 
-  // 1. Se não tiver usuário logado, manda pro login
+  // 1. Se não tiver usuário logado, redireciona para o login
   if (!usuario) {
     return <Navigate to="/login" replace />;
   }
 
-  // 2. Se a tela exige um cargo (ex: ADMIN) e o usuário é apenas aluno
-  if (roleRequerida && usuario.role !== roleRequerida) {
-    // Manda ele de volta pro dashboard dele
-    return <Navigate to={usuario.role === "ADMIN" ? "/admin/dashboard" : "/dashboard"} replace />;
+  // 2. Se a tela exige um cargo específico (ex: ADMIN) e o usuário tem outro perfil
+  const userRole = usuario.role?.toUpperCase();
+  const requiredRole = roleRequerida?.toUpperCase();
+
+  if (requiredRole && userRole !== requiredRole) {
+    return (
+      <Navigate
+        to={userRole === "ADMIN" ? "/admin/dashboard" : "/dashboard"}
+        replace
+      />
+    );
   }
 
-  // 3. Se passou em todas as verificações, libera a tela
+  // 3. Liberado
   return children;
 }

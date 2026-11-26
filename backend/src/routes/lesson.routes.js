@@ -11,7 +11,7 @@ import {
   updateLesson,
   deleteLesson
 } from '../controllers/lesson.controller.js';
-import { authenticate, requireAdmin } from '../middlewares/auth.middleware.js';
+import { authenticate, isAdmin } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
@@ -21,14 +21,14 @@ router.post('/lessons/:lessonId/progress', authenticate, updatePlaybackProgress)
 router.get('/lessons/:lessonId/progress', authenticate, getLessonProgress);
 
 // ================= MÓDULOS (ADMINISTRADOR) =================
-router.post('/modules', authenticate, requireAdmin, createModule);
-router.put('/modules/reorder', authenticate, requireAdmin, reorderModules);
-router.put('/modules/:moduleId', authenticate, requireAdmin, updateModule);
-router.delete('/modules/:moduleId', authenticate, requireAdmin, deleteModule);
+router.post('/modules', authenticate, isAdmin, createModule);
+router.put('/modules/reorder', authenticate, isAdmin, reorderModules);
+router.put('/modules/:moduleId', authenticate, isAdmin, updateModule);
+router.delete('/modules/:moduleId', authenticate, isAdmin, deleteModule);
 
 // ================= AULAS (ADMINISTRADOR) ===================
-router.post('/lessons', authenticate, requireAdmin, createLesson);
-router.put('/lessons/:lessonId', authenticate, requireAdmin, updateLesson);
-router.delete('/lessons/:lessonId', authenticate, requireAdmin, deleteLesson);
+router.post('/lessons', authenticate, isAdmin, createLesson);
+router.put('/lessons/:lessonId', authenticate, isAdmin, updateLesson);
+router.delete('/lessons/:lessonId', authenticate, isAdmin, deleteLesson);
 
 export default router;

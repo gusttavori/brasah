@@ -1,62 +1,58 @@
 import { Router } from 'express';
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
 import { handleFileUpload } from '../controllers/upload.controller.js';
 import { authenticate } from '../middlewares/auth.middleware.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadDir = path.resolve(__dirname, '../../uploads');
+const storage = multer.memoryStorage();
 
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// Configuração do Multer com nomes seguros em UUID
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueName = `${crypto.randomUUID()}${ext}`;
-    cb(null, uniqueName);
-  }
-});
-
-const allowedMimeTypes = [
+const imageMimeTypes = [
   'image/jpeg',
   'image/png',
   'image/webp',
-  'image/svg+xml',
   'image/gif',
-  'application/pdf',
+];
+
+const adminOnlyMimeTypes = [
   'video/mp4',
-  'video/webm'
+  'video/webm',
+  'application/pdf',
 ];
 
 const fileFilter = (req, file, cb) => {
-  if (allowedMimeTypes.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new Error('Tipo de arquivo não permitido. Apenas imagens, PDFs e vídeos MP4/WebM são aceitos.'), false);
+  const isAdmin = req.userRole?.toUpperCase() === 'ADMIN';
+
+  if (imageMimeTypes.includes(file.mimetype)) {
+    return cb(null, true);
   }
+
+  if (isAdmin && adminOnlyMimeTypes.includes(file.mimetype)) {
+    return cb(null, true);
+  }
+
+  return cb(
+    new Error('Tipo de arquivo não permitido ou sem permissão para este formato.'),
+    false
+  );
 };
 
 const upload = multer({
   storage,
   limits: {
-    fileSize: 50 * 1024 * 1024 // Limite de 50MB
+    fileSize: 25 * 1024 * 1024, // 25MB máximo
   },
-  fileFilter
+  fileFilter,
 });
+
+const enforceRoleSizeLimit = (req, res, next) => {
+  const isAdmin = req.userRole?.toUpperCase() === 'ADMIN';
+  if (!isAdmin && req.file && req.file.size > 5 * 1024 * 1024) {
+    return res.status(400).json({ error: 'Imagens de perfil devem ter no máximo 5MB.' });
+  }
+  return next();
+};
 
 const router = Router();
 
-// Rota protegida de upload
-router.post('/', authenticate, upload.single('file'), handleFileUpload);
+router.post('/', authenticate, upload.single('file'), enforceRoleSizeLimit, handleFileUpload);
 
 export default router;

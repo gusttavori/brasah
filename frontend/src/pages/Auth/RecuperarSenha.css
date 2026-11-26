@@ -1,41 +1,239 @@
-.success-state { 
-    text-align: center; 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    gap: 16px; 
+/* ============================================================
+   AUTH RECOVER / RESET (RECUPERAR E REDEFINIR SENHA)
+   ============================================================ */
+.auth-container {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
 }
 
-.success-icon { 
-    color: #10b981; 
-    margin-bottom: 8px; 
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 44px 36px;
+  border-radius: 24px;
+  z-index: 2;
 }
 
-.btn-secondary-outline { 
-    background: transparent; 
-    border: 1px solid var(--card-border); 
-    color: var(--text-secondary); 
-    padding: 12px; border-radius: 8px; 
-    cursor: pointer; 
-    transition: 0.3s; 
-    margin-top: 16px; 
+.auth-header {
+  text-align: center;
+  margin-bottom: 24px;
 }
 
-.btn-secondary-outline:hover { 
-    color: white; 
-    border-color: white; 
+.auth-content h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary, #ffffff);
+  margin-bottom: 10px;
+  text-align: center;
+  letter-spacing: -0.6px;
 }
 
-.btn-back-login { 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    color: var(--text-secondary); 
-    text-decoration: none; 
-    font-size: 14px; 
-    transition: 0.3s; 
+.auth-subtitle {
+  font-size: 14.5px;
+  color: var(--text-secondary, #94a3b8);
+  line-height: 1.55;
+  text-align: center;
+  margin-bottom: 26px;
 }
 
-.btn-back-login:hover { 
-    color: #c952ff; 
+/* ============================================================
+   FORMULÁRIO E INPUTS
+   ============================================================ */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+.auth-form .input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-form .input-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #ffffff);
+}
+
+.auth-form .input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.auth-form .input-wrapper input {
+  width: 100%;
+  min-height: 48px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 13px 44px 13px 44px;
+  border-radius: 12px;
+  color: var(--text-primary, #ffffff);
+  font-size: 15px;
+  transition: all 0.25s ease;
+  outline: none;
+}
+
+.light-mode .auth-form .input-wrapper input {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+}
+
+.auth-form .input-wrapper input::placeholder {
+  color: rgba(148, 163, 184, 0.6);
+  font-size: 14px;
+}
+
+.auth-form .input-wrapper input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--primary, #008BFF);
+  box-shadow: 0 0 0 3px rgba(0, 139, 255, 0.2);
+}
+
+.light-mode .auth-form .input-wrapper input:focus {
+  background: #ffffff;
+}
+
+.auth-form .input-icon {
+  position: absolute;
+  left: 15px;
+  color: var(--text-secondary, #94a3b8);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.auth-form .toggle-password {
+  position: absolute;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-secondary, #94a3b8);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  transition: all 0.2s ease;
+}
+
+.auth-form .toggle-password:hover {
+  color: var(--text-primary, #ffffff);
+  background: rgba(0, 139, 255, 0.1);
+}
+
+.btn-auth {
+  width: 100%;
+  margin-top: 4px;
+  justify-content: center;
+}
+
+/* ============================================================
+   ESTADO DE CONFIRMAÇÃO (E-MAIL ENVIADO / SENHA REDEFINIDA)
+   ============================================================ */
+.success-state {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.success-icon {
+  color: var(--primary, #008BFF);
+  margin-bottom: 4px;
+}
+
+.btn-secondary-outline {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 18px;
+  background: transparent;
+  border: 1px solid var(--primary-border, rgba(0, 139, 255, 0.35));
+  color: var(--text-primary, #ffffff);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-secondary-outline:hover {
+  background: var(--primary-soft, rgba(0, 139, 255, 0.12));
+  border-color: var(--primary, #008BFF);
+  color: var(--primary-light, #4DAEFF);
+}
+
+.light-mode .btn-secondary-outline:hover {
+  color: var(--primary-dark, #0056B3);
+}
+
+/* ============================================================
+   RODAPÉ & VOLTAR PARA LOGIN
+   ============================================================ */
+.auth-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0, 139, 255, 0.14);
+  display: flex;
+  justify-content: center;
+}
+
+.btn-back-login {
+  min-height: 44px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-secondary, #94a3b8);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: all 0.25s ease;
+}
+
+.btn-back-login:hover {
+  color: var(--primary-light, #4DAEFF);
+  background: var(--primary-soft, rgba(0, 139, 255, 0.1));
+}
+
+.light-mode .btn-back-login:hover {
+  color: var(--primary-dark, #0056B3);
+}
+
+/* ============================================================
+   RESPONSIVIDADE MOBILE
+   ============================================================ */
+@media (max-width: 540px) {
+  .auth-container {
+    padding: 24px 16px;
+  }
+
+  .auth-card {
+    padding: 32px 22px;
+    border-radius: 20px;
+  }
+
+  .auth-content h1 {
+    font-size: 24px;
+  }
+
+  .auth-form .input-wrapper input {
+    font-size: 16px;
+  }
 }

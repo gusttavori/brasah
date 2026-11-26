@@ -1,52 +1,61 @@
 import React from "react";
 import "./Problems.css";
-import { Film, Scissors, Clock, AlertTriangle } from "lucide-react";
+import { Layers, Cpu, Clock, AlertTriangle } from "lucide-react";
 
 export default function Problems() {
   return (
-    <section className="problems">
+    <section className="problems" aria-labelledby="problems-heading">
       <div className="problems-header fade-in-up">
         {/* Badge superior (Eyebrow) */}
         <div className="section-eyebrow">
-          <AlertTriangle size={16} />
+          <AlertTriangle size={16} aria-hidden="true" />
           O grande obstáculo
         </div>
-        
-        <h2>
+
+        <h2 id="problems-heading">
           Por que 90% das pessoas <span className="text-gradient">desistem</span>
-          <br /> de aprender edição de vídeo?
+          <br /> de dominar o cinema no celular?
         </h2>
-        
+
         <p className="problems-subtitle">
-          A barreira de entrada parece enorme, mas o problema não é você. 
+          A barreira de entrada parece enorme, mas o problema não é você.
           O problema é o método tradicional.
         </p>
       </div>
 
       <div className="cards">
-        <div className="card">
+        <article className="card">
           <div className="icon-wrapper">
-            <Film className="icon" />
+            <Layers className="icon" size={26} aria-hidden="true" />
           </div>
-          <h3>Software Complexo</h3>
-          <p>A interface do Premiere, DaVinci ou After Effects parece um painel de avião e paralisa você no primeiro clique.</p>
-        </div>
+          <h3>Imagem Sem Controle</h3>
+          <p>
+            Modo automático, foco perdido e ajustes no escuro
+            travam seus primeiros vídeos antes mesmo de ficarem profissionais.
+          </p>
+        </article>
 
-        <div className="card">
+        <article className="card">
           <div className="icon-wrapper">
-            <Scissors className="icon" />
+            <Cpu className="icon" size={26} aria-hidden="true" />
           </div>
-          <h3>Cortes Amadores</h3>
-          <p>Falta de ritmo. Seus vídeos não retêm a atenção da audiência por falta de cortes dinâmicos e transições fluidas.</p>
-        </div>
+          <h3>Luz e Cor Sem Vida</h3>
+          <p>
+            Falta de intenção. Seus vídeos perdem impacto por causa de
+            luz chapada, contraste fraco e cores sem atmosfera de cinema.
+          </p>
+        </article>
 
-        <div className="card">
+        <article className="card">
           <div className="icon-wrapper">
-            <Clock className="icon" />
+            <Clock className="icon" size={26} aria-hidden="true" />
           </div>
           <h3>Perda de Tempo</h3>
-          <p>Você passa horas a fio para editar um projeto simples que um profissional resolveria em apenas 20 minutos.</p>
-        </div>
+          <p>
+            Você passa horas regravando e reeditando o que um
+            videomaker experiente resolve em minutos com o fluxo certo.
+          </p>
+        </article>
       </div>
     </section>
   );

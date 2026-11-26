@@ -1,16 +1,18 @@
 /* ============================================================
-   LEARN SECTION
+   LEARN SECTION (ESCOPO ISOLADO EM .learn)
    ============================================================ */
 .learn {
-  padding: 120px 5%; 
+  width: 100%;
+  padding: 120px 5%;
   position: relative;
   z-index: 5;
-  background-color: transparent; /* Deixa o fundo global escuro agir */
+  background-color: #050811;
   color: #ffffff;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
-.learn-container {
+.learn .learn-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -22,193 +24,204 @@
 /* ============================================================
    LADO ESQUERDO (TEXTOS E LISTA)
    ============================================================ */
-.learn-text { 
+.learn .learn-text {
   flex: 1;
-  max-width: 550px; 
+  max-width: 560px;
 }
 
-/* Reutilizando a Pílula (Eyebrow) */
-.section-eyebrow {
+.learn .section-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #c952ff;
-  font-size: 14px;
-  font-weight: 600;
+  color: #bae0ff;
+  font-size: 13px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 24px;
-  background: rgba(201, 82, 255, 0.1);
+  background: rgba(0, 139, 255, 0.12);
   padding: 6px 16px;
   border-radius: 50px;
-  border: 1px solid rgba(201, 82, 255, 0.2);
+  border: 1px solid rgba(0, 139, 255, 0.35);
 }
 
-.learn-text h2 { 
-  font-size: 42px; 
-  font-weight: 800; 
-  margin-bottom: 24px; 
-  line-height: 1.1;
-  letter-spacing: -1px;
+.learn .badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #008BFF;
+  box-shadow: 0 0 10px #008BFF;
+  flex-shrink: 0;
 }
 
-.text-gradient {
-  background: linear-gradient(90deg, #b026ff, #ff0f7b);
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
+.learn .learn-text h2 {
+  font-size: clamp(30px, 4.5vw, 44px);
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 24px;
+  line-height: 1.15;
+  letter-spacing: -1.2px;
+}
+
+.learn .text-gradient {
+  background: linear-gradient(135deg, #008BFF 0%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   background-clip: text;
   color: transparent;
   display: inline-block;
 }
 
-.learn-description { 
-  font-size: 18px; 
-  color: #a1a1aa; 
-  line-height: 1.6; 
-  margin-bottom: 40px; 
+.learn .learn-description {
+  font-size: clamp(16px, 2vw, 18px);
+  color: #94a3b8;
+  line-height: 1.65;
+  margin-bottom: 36px;
 }
 
 /* Lista de Habilidades com Ícones */
-.skill-list {
+.learn .skill-list {
   list-style: none;
   padding: 0;
   margin: 0 0 40px 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
-.skill-list li {
+.learn .skill-list li {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 14px;
   font-size: 16px;
-  color: #d1d1d1;
-  line-height: 1.5;
+  color: #cbd5e1;
+  line-height: 1.55;
 }
 
-.skill-list li strong {
+.learn .skill-list li strong {
   color: #ffffff;
   font-weight: 700;
 }
 
-.check-icon {
-  color: #c952ff;
+.learn .check-icon {
+  color: #008BFF;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
-/* ============================================================
-   LADO DIREITO (CARD DE VÍDEO PREMIUM)
-   ============================================================ */
-.learn-video {
-  flex: 1;
-  display: flex;
+.learn .learn-cta {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  min-height: 54px;
+  padding: 0 32px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #0066CC 0%, #008BFF 100%);
+  box-shadow: 0 4px 20px rgba(0, 139, 255, 0.4);
+  box-sizing: border-box;
+  transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+.learn .learn-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 26px rgba(0, 139, 255, 0.55);
+}
+
+/* ============================================================
+   LADO DIREITO (CARD DE IMAGEM PREMIUM)
+   ============================================================ */
+.learn .learn-video {
+  flex: 1.15;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
   position: relative;
 }
 
-.video-card-wrapper {
+.learn .video-card-wrapper {
   position: relative;
   width: 100%;
-  max-width: 450px;
+  max-width: 560px;
 }
 
-/* O brilho roxo emanando por trás da foto */
-.video-glow {
+/* O brilho azul emanando por trás da foto */
+.learn .video-glow {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 90%;
-  height: 90%;
-  background: #b026ff;
-  filter: blur(60px);
-  opacity: 0.3;
+  width: 94%;
+  height: 94%;
+  background: #008BFF;
+  filter: blur(65px);
+  opacity: 0.42;
   z-index: 0;
   border-radius: 30px;
-}
-
-.video-card {
-  position: relative;
-  z-index: 1;
-  border-radius: 24px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
-  transform: perspective(1000px) rotateY(-5deg); /* Leve efeito 3D (Opcional, mas fica chique) */
-  transition: all 0.5s ease;
-}
-
-.video-card:hover {
-  transform: perspective(1000px) rotateY(0deg) translateY(-10px);
-  border-color: rgba(176, 38, 255, 0.4);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(176, 38, 255, 0.2);
-}
-
-.video-card img { 
-  width: 100%; 
-  aspect-ratio: 4/5; 
-  object-fit: cover; 
-  display: block; 
-  transition: transform 0.7s ease;
-}
-
-.video-card:hover img {
-  transform: scale(1.05);
-}
-
-/* Película escurecedora por cima da imagem para destacar o Play */
-.video-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(3, 3, 3, 0.8) 0%, transparent 50%);
   pointer-events: none;
 }
 
-/* Botão de Play de Alta Conversão */
-.play-button {
-  position: absolute;
-  top: 50%; 
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 80px; 
-  height: 80px;
-  border-radius: 50%;
-  background: rgba(176, 38, 255, 0.2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  display: flex; 
-  align-items: center; 
-  justify-content: center;
-  color: #ffffff; 
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.learn .video-card {
+  position: relative;
+  z-index: 1;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 139, 255, 0.35);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+  background-color: #0a1224;
+  transform: perspective(1000px) rotateY(-4deg);
+  transition: transform 0.5s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.learn .video-card:hover {
+  transform: perspective(1000px) rotateY(0deg) translateY(-8px);
+  border-color: rgba(0, 139, 255, 0.55);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 139, 255, 0.35);
 }
 
-/* O triângulo do play fica sutilmente alinhado à direita para não parecer torto */
-.play-button svg {
-  margin-left: 4px; 
+.learn .video-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.7s ease;
 }
 
-.play-button:hover {
-  background: linear-gradient(90deg, #b026ff, #ff0f7b);
-  border-color: transparent;
-  transform: translate(-50%, -50%) scale(1.15);
-  box-shadow: 0 0 30px rgba(255, 15, 123, 0.5);
+.learn .video-card:hover img {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn .video-card,
+  .learn .video-card img,
+  .learn .learn-cta {
+    transition: none;
+  }
+
+  .learn .video-card,
+  .learn .video-card:hover {
+    transform: none;
+  }
 }
 
 /* ============================================================
    RESPONSIVIDADE (MOBILE E TABLET)
    ============================================================ */
 @media (max-width: 968px) {
-  .learn-container { 
-    flex-direction: column;
-    gap: 60px; 
+  .learn {
+    padding: 80px 20px;
   }
-  
-  .learn-text { 
+
+  .learn .learn-container {
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .learn .learn-text {
     max-width: 100%;
     text-align: center;
     display: flex;
@@ -216,20 +229,34 @@
     align-items: center;
   }
 
-  .learn-text h2 {
-    font-size: 36px;
-  }
-
-  .skill-list {
+  .learn .skill-list {
     text-align: left;
-    max-width: 400px; /* Mantém a lista fácil de ler no centro */
+    max-width: 460px;
   }
 
-  .video-card {
-    transform: none; /* Remove efeito 3D no mobile para não parecer quebrado */
+  .learn .video-card {
+    transform: none;
   }
 
-  .video-card:hover {
-    transform: translateY(-5px);
+  .learn .learn-video {
+    justify-content: center;
+  }
+
+  .learn .video-card-wrapper {
+    max-width: 540px;
+  }
+
+  .learn .video-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 540px) {
+  .learn {
+    padding: 72px 16px;
+  }
+
+  .learn .learn-cta {
+    width: 100%;
   }
 }

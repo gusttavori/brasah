@@ -3,7 +3,7 @@ import api from './api';
 export const adminService = {
   // Busca todos os alunos cadastrados no banco
   listarAlunos: async () => {
-    const response = await api.get('/student'); 
+    const response = await api.get('/student');
     return response.data;
   },
 
@@ -22,6 +22,12 @@ export const adminService = {
   // Busca os dados reais do Dashboard (Métricas e Transações)
   obterEstatisticasDashboard: async () => {
     const response = await api.get('/student/admin-dashboard');
+    return response.data;
+  },
+
+  // Busca os cursos cadastrados para mapeamento na integração Kiwify
+  listarCursos: async () => {
+    const response = await api.get('/courses');
     return response.data;
   },
 

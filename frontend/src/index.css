@@ -1,10 +1,42 @@
 :root {
-  --neon-purple: #b026ff;
-  --neon-purple-glow: rgba(176, 38, 255, 0.5);
-  --bg-deep: #0a0014;
-  --bg-glow: #2a005c;
+  --primary: #008BFF;
+  --primary-hover: #0070D6;
+  --primary-dark: #0056B3;
+  --primary-light: #4DAEFF;
+  --primary-soft: rgba(0, 139, 255, 0.12);
+  --primary-border: rgba(0, 139, 255, 0.30);
+  --primary-glow: 0 0 20px rgba(0, 139, 255, 0.35);
+  --primary-gradient: linear-gradient(135deg, #0066CC 0%, #008BFF 100%);
+
+  --bg-deep: #050811;
+  --bg-glow: #071530;
+  --card-bg: rgba(10, 18, 36, 0.65);
+  --card-border: rgba(0, 139, 255, 0.15);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   --text-primary: #ffffff;
-  --font-family: 'Inter', system-ui, sans-serif;
+  --text-secondary: #94a3b8;
+  --font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  accent-color: #008BFF;
+}
+
+.dark-mode {
+  --bg-deep: #050811;
+  --bg-glow: #071530;
+  --card-bg: rgba(10, 18, 36, 0.65);
+  --card-border: rgba(0, 139, 255, 0.15);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+}
+
+.light-mode {
+  --bg-deep: #f8fafc;
+  --bg-glow: #e0f2fe;
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --card-border: rgba(0, 139, 255, 0.22);
+  --card-shadow: 0 8px 24px 0 rgba(15, 23, 42, 0.08);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
 }
 
 *,
@@ -18,6 +50,8 @@
 
 html {
   scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -26,12 +60,98 @@ body {
   font-family: var(--font-family);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  max-width: 100%;
   overflow-x: hidden;
+  accent-color: var(--primary);
+}
+
+/* ============================================================
+   ACESSIBILIDADE: LEITORES DE TELA, SKIP-LINK E FOCO (WCAG AA)
+   ============================================================ */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 10000;
+  padding: 12px 20px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 139, 255, 0.45);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 139, 255, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Seleção de Texto */
+::selection {
+  background: rgba(0, 139, 255, 0.35);
+  color: #ffffff;
 }
 
 #root {
   position: relative;
   z-index: 1;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 img {
@@ -53,10 +173,9 @@ button:disabled {
 }
 
 /* ============================================================
-   UTILITÁRIOS GLOBAIS BRASAH — usados em múltiplas páginas
+   UTILITÁRIOS GLOBAIS ABSOLUTE MOBILE
    ============================================================ */
 
-/* Animação de entrada */
 .fade-in-up {
   animation: fadeUp 0.6s ease forwards;
   opacity: 0;
@@ -67,13 +186,14 @@ button:disabled {
   to   { transform: translateY(0);    opacity: 1; }
 }
 
-/* ---- GLASS CARD (painel transparente com blur) ---- */
+/* ---- GLASS CARD ---- */
 .glass-card {
-  background: var(--card-bg, rgba(255, 255, 255, 0.03));
-  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.06));
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: 16px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--card-shadow);
 }
 
 /* ---- SKELETON LOADER ---- */
@@ -81,7 +201,7 @@ button:disabled {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.09) 50%,
+    rgba(0, 139, 255, 0.14) 50%,
     rgba(255, 255, 255, 0.04) 75%
   );
   background-size: 200% 100%;
@@ -94,7 +214,7 @@ button:disabled {
   100% { background-position: -200% 0; }
 }
 
-/* ---- BOTÃO PRIMÁRIO (gradiente roxo→rosa) ---- */
+/* ---- BOTÃO PRIMÁRIO (Gradiente Azul Absolute Mobile #008BFF) ---- */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -102,56 +222,65 @@ button:disabled {
   gap: 8px;
   padding: 0 28px;
   height: 48px;
+  min-height: 44px;
   font-size: 15px;
   font-weight: 700;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  background: var(--primary-gradient);
   color: #ffffff;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
-  box-shadow: 0 4px 15px rgba(176, 38, 255, 0.3);
+  box-shadow: 0 4px 18px rgba(0, 139, 255, 0.38);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   transform: translateY(-2px) scale(1.02);
-  filter: brightness(1.1);
-  box-shadow: 0 8px 25px rgba(176, 38, 255, 0.5);
+  filter: brightness(1.08);
+  box-shadow: var(--primary-glow);
 }
 
-.btn-primary:active {
+.btn-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
 }
 
-/* Variante menor do botão primário */
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
+
 .btn-primary-small {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   padding: 8px 16px;
+  min-height: 40px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   border: none;
   border-radius: 8px;
-  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  background: var(--primary-gradient);
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.3s ease;
   text-decoration: none;
   white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 139, 255, 0.3);
 }
 
-.btn-primary-small:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 4px 12px rgba(176, 38, 255, 0.4);
+.btn-primary-small:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px rgba(0, 139, 255, 0.45);
 }
 
 /* ---- GRADIENTE DE TEXTO ---- */
 .text-gradient {
-  background: linear-gradient(90deg, #b026ff, #ff0f7b);
+  background: linear-gradient(135deg, #008BFF 0%, #38BDF8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -159,19 +288,20 @@ button:disabled {
 
 /* ---- DESTAQUE DO LOGO ---- */
 .logo-highlight {
-  color: #c952ff;
+  color: var(--primary);
   font-weight: 900;
+  text-shadow: 0 0 16px rgba(0, 139, 255, 0.5);
 }
 
-/* ---- ÍCONE COM COR GRADIENTE ---- */
+/* ---- ÍCONE COM COR AZUL ---- */
 .text-gradient-icon {
-  color: #c952ff;
+  color: var(--primary);
 }
 
-/* ---- SPINNER (ícone rotativo de carregamento) ---- */
+/* ---- SPINNER ---- */
 .spinner-icon {
   animation: spin 1s linear infinite;
-  color: #c952ff;
+  color: var(--primary);
 }
 
 @keyframes spin {
@@ -179,14 +309,56 @@ button:disabled {
   to   { transform: rotate(360deg); }
 }
 
-/* ---- LOADING CONTAINER ---- */
-.loading-container {
+/* ---- LOADING & EMPTY STATES ---- */
+.loading-container,
+.empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80px 0;
-  gap: 16px;
-  color: var(--text-secondary, #a1a1aa);
+  text-align: center;
+  padding: 64px 24px;
+  gap: 14px;
+  color: var(--text-secondary);
   font-size: 15px;
+}
+
+.empty-state h3 {
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.empty-state p {
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+/* ---- FUNDO FUTURISTA ---- */
+.futuristic-bg {
+  position: relative;
+  background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-deep) 75%);
+  overflow-x: clip;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+}
+
+.futuristic-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(0, 139, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 139, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 90%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 90%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.futuristic-bg > * {
+  position: relative;
+  z-index: 2;
 }

@@ -1,209 +1,708 @@
 /* ============================================================
-   BARRA DE FERRAMENTAS (SEARCH & FILTER)
+   CABEÇALHO E BOTÃO NOVO ALUNO
    ============================================================ */
-.admin-toolbar {
+.admin-alunos-page .admin-header {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
-  padding: 20px;
-  margin-bottom: 24px;
-  border-radius: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
-.search-box-admin {
+.admin-alunos-page .btn-new-student {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #0066cc 0%, #008bff 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 139, 255, 0.25);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.admin-alunos-page .btn-new-student:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 139, 255, 0.36);
+}
+
+.admin-alunos-page .btn-new-student:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.admin-alunos-page .btn-new-student .spinner-icon {
+  color: #ffffff;
+}
+
+/* ============================================================
+   BARRA DE FERRAMENTAS (SEARCH & STATUS FILTER)
+   ============================================================ */
+.admin-alunos-page .admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  border-radius: 14px;
+}
+
+.admin-alunos-page .search-box-admin {
   flex: 1;
+  min-width: 240px;
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.search-icon-admin {
+.admin-alunos-page .search-icon-admin {
   position: absolute;
   left: 16px;
   color: var(--text-secondary);
+  pointer-events: none;
 }
 
-.search-box-admin input {
+.admin-alunos-page .search-box-admin input {
   width: 100%;
-  padding: 12px 16px 12px 48px;
+  min-height: 44px;
+  padding: 10px 40px 10px 44px;
   border-radius: 10px;
-  background: var(--input-bg);
+  background: var(--input-bg, rgba(255, 255, 255, 0.04));
   border: 1px solid var(--card-border);
   color: var(--text-primary);
   font-size: 14px;
-  transition: all 0.3s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.search-box-admin input:focus {
+.admin-alunos-page .search-box-admin input:focus {
   outline: none;
-  border-color: #c952ff;
-  box-shadow: 0 0 0 3px rgba(176, 38, 255, 0.1);
+  border-color: #008bff;
+  box-shadow: 0 0 0 3px rgba(0, 139, 255, 0.18);
 }
 
-.btn-filter-admin {
+.admin-alunos-page .btn-clear-search {
+  position: absolute;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.admin-alunos-page .btn-clear-search:hover {
+  color: var(--text-primary);
+  background: rgba(0, 139, 255, 0.12);
+}
+
+.admin-alunos-page .status-filter-pills {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 20px;
-  background: transparent;
-  border: 1px solid var(--card-border);
-  color: var(--text-primary);
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
+  flex-wrap: wrap;
 }
 
-.btn-filter-admin:hover {
-  background: var(--hover-bg);
-  border-color: #c952ff;
+.admin-alunos-page .filter-pill {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-alunos-page .filter-pill:hover {
+  border-color: rgba(0, 139, 255, 0.45);
+  color: var(--text-primary);
+}
+
+.admin-alunos-page .filter-pill.active {
+  background: rgba(0, 139, 255, 0.16);
+  border-color: #008bff;
+  color: #008bff;
 }
 
 /* ============================================================
    ESTILIZAÇÃO DA TABELA
    ============================================================ */
-.students-table-container {
+.admin-alunos-page .students-table-container {
   border-radius: 16px;
   padding: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
+.admin-alunos-page .table-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+  gap: 14px;
+}
 
-.students-table {
+.admin-alunos-page .spinner-icon {
+  color: #008bff;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-alunos-page .students-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
 }
 
-.students-table th {
-  padding: 20px;
-  background: var(--hover-bg);
-  font-size: 13px;
+.admin-alunos-page .students-table th {
+  padding: 18px 20px;
+  background: var(--hover-bg, rgba(0, 139, 255, 0.05));
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--card-border);
+  white-space: nowrap;
 }
 
-.students-table td {
+.admin-alunos-page .students-table td {
   padding: 16px 20px;
   border-bottom: 1px solid var(--card-border);
   font-size: 14px;
+  vertical-align: middle;
 }
 
-.students-table tr:last-child td {
+.admin-alunos-page .students-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.admin-alunos-page .students-table tbody tr:hover {
+  background: var(--hover-bg, rgba(0, 139, 255, 0.04));
+}
+
+.admin-alunos-page .students-table tr:last-child td {
   border-bottom: none;
 }
 
-/* Aluno Column */
-.td-user {
+/* Empty State */
+.admin-alunos-page .empty-table-cell {
+  padding: 56px 20px;
+  text-align: center;
+}
+
+.admin-alunos-page .empty-table-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-alunos-page .empty-table-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: rgba(0, 139, 255, 0.12);
+  border: 1px solid rgba(0, 139, 255, 0.3);
+  color: #008bff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.admin-alunos-page .empty-table-content h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.admin-alunos-page .empty-table-content p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0;
+  max-width: 400px;
+  line-height: 1.55;
+}
+
+.admin-alunos-page .btn-reset-filters {
+  margin-top: 8px;
+  height: 42px;
+  padding: 0 20px;
+  font-size: 13px;
+}
+
+/* Coluna Aluno */
+.admin-alunos-page .td-user {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.user-avatar-small {
-  width: 32px;
-  height: 32px;
-  background: linear-gradient(135deg, #b026ff, #ff0f7b);
-  border-radius: 100%;
+.admin-alunos-page .user-avatar-small {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #0066cc, #008bff);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: #ffffff;
   font-weight: 800;
-  font-size: 12px;
+  font-size: 13px;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
-.user-name-table { font-weight: 600; }
+.admin-alunos-page .user-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-/* Status Badges */
-.status-badge {
-  padding: 4px 10px;
-  border-radius: 50px;
+.admin-alunos-page .user-primary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-alunos-page .user-name-table {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.admin-alunos-page .user-email-mobile {
+  display: none;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Badges de Status */
+.admin-alunos-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.status-badge.ativo { background: rgba(16, 185, 129, 0.1); color: #10b981; }
-.status-badge.bloqueado { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+.admin-alunos-page .status-badge.ativo {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
 
-/* Progress Mini */
-.progress-mini-wrapper {
+.admin-alunos-page .status-badge.bloqueado {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+/* Barra de Progresso */
+.admin-alunos-page .progress-mini-wrapper {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  max-width: 120px;
+  width: 130px;
 }
 
-.progress-mini-bar {
+.admin-alunos-page .progress-mini-track {
+  flex: 1;
   height: 6px;
-  background: #c952ff;
-  border-radius: 10px;
+  background: rgba(0, 139, 255, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
-.progress-mini-wrapper span { font-size: 12px; color: var(--text-secondary); }
+.admin-alunos-page .progress-mini-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #008bff, #00c6ff);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
 
-/* Actions */
-.actions-group {
+.admin-alunos-page .progress-mini-wrapper span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* Ações */
+.admin-alunos-page .actions-group {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.btn-table-action {
+.admin-alunos-page .btn-table-action {
   background: var(--bg-color);
   border: 1px solid var(--card-border);
   color: var(--text-secondary);
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-alunos-page .btn-table-action:hover {
+  color: #008bff;
+  border-color: #008bff;
+  background: rgba(0, 139, 255, 0.1);
+}
+
+.admin-alunos-page .btn-table-action.block:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.admin-alunos-page .btn-table-action.unblock:hover {
+  color: #10b981;
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+}
+
+/* ============================================================
+   MODAL DE CADASTRO MANUAL DE ALUNO
+   ============================================================ */
+.student-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(3, 7, 18, 0.72);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
+}
+
+.student-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--card-bg, #0b1221);
+  border: 1px solid var(--card-border, rgba(148, 163, 184, 0.2));
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.student-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.student-modal-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.student-modal-header p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.btn-close-modal {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
 }
 
-.btn-table-action:hover {
-  color: #c952ff;
-  border-color: #c952ff;
-  background: var(--hover-bg);
+.btn-close-modal:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: #008bff;
+  background: rgba(0, 139, 255, 0.1);
 }
 
-.btn-table-action.block:hover { color: #ef4444; border-color: #ef4444; }
-.btn-table-action.unblock:hover { color: #10b981; border-color: #10b981; }
+.student-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-/* Responsividade */
-@media (max-width: 900px) {
-  .th-email, .td-email, 
-  .th-course, .td-course, 
-  .th-progress, .td-progress { 
-    display: none; 
+.form-group-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group-modal label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.form-group-modal .req {
+  color: #ef4444;
+}
+
+.form-group-modal input,
+.form-group-modal select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--input-bg, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.light-mode .form-group-modal select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.dark-mode .form-group-modal select option {
+  background: #0b1221;
+  color: #f8fafc;
+}
+
+.form-group-modal input:focus,
+.form-group-modal select:focus {
+  outline: none;
+  border-color: #008bff;
+  box-shadow: 0 0 0 3px rgba(0, 139, 255, 0.18);
+}
+
+.checkbox-send-email {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.checkbox-send-email input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #008bff;
+  cursor: pointer;
+}
+
+.student-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-modal-secondary {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-modal-secondary:hover:not(:disabled) {
+  border-color: #008bff;
+  background: rgba(0, 139, 255, 0.08);
+}
+
+/* Resumo após cadastro */
+.student-created-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.created-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #10b981;
+}
+
+.created-badge div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.created-badge strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.created-badge span {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.credentials-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--input-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--card-border);
+}
+
+.credential-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.credential-row span {
+  color: var(--text-secondary);
+}
+
+.credential-row strong {
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.password-copy-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-copy-group code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(0, 139, 255, 0.14);
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.btn-copy-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-copy-pass:hover {
+  border-color: #008bff;
+  color: #008bff;
+}
+
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 960px) {
+  .admin-alunos-page .th-email,
+  .admin-alunos-page .td-email,
+  .admin-alunos-page .th-course,
+  .admin-alunos-page .td-course,
+  .admin-alunos-page .th-progress,
+  .admin-alunos-page .td-progress {
+    display: none;
+  }
+
+  .admin-alunos-page .user-email-mobile {
+    display: block;
   }
 }
 
 @media (max-width: 640px) {
-  .admin-toolbar {
+  .admin-alunos-page .admin-header {
+    align-items: stretch;
+  }
+
+  .admin-alunos-page .btn-new-student {
+    width: 100%;
+  }
+
+  .admin-alunos-page .admin-toolbar {
     flex-direction: column;
+    align-items: stretch;
     padding: 14px;
     gap: 12px;
   }
 
-  .students-table th,
-  .students-table td {
+  .admin-alunos-page .status-filter-pills {
+    justify-content: stretch;
+  }
+
+  .admin-alunos-page .filter-pill {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .admin-alunos-page .students-table th,
+  .admin-alunos-page .students-table td {
     padding: 12px 14px;
   }
 
-  .user-name-table {
-    font-size: 13px;
+  .admin-alunos-page .user-name-table {
+    font-size: 13.5px;
   }
-
-  .btn-table-action {
-    width: 30px;
-    height: 30px;
-  }
-}
+}

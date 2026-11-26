@@ -1,48 +1,123 @@
 import React, { useState, useEffect } from "react";
-import { 
-  Save, 
-  Globe, 
-  Shield, 
-  Bell, 
-  Loader2, 
-  CheckCircle2, 
-  AlertCircle,
-  HelpCircle
+import {
+  Save,
+  Globe,
+  Shield,
+  Bell,
+  Loader2,
+  CreditCard,
+  Mail,
+  Copy,
+  Check,
+  Eye,
+  EyeOff,
+  Plus,
+  Trash2,
 } from "lucide-react";
-import toast from 'react-hot-toast';
-import { useAuth } from "../../contexts/AuthContext"; 
+import toast from "react-hot-toast";
+import { useAuth } from "../../contexts/AuthContext";
 import { adminService } from "../../services/adminService";
+import api from "../../services/api";
 import AdminSidebar from "../../components/Admin/AdminSidebar";
+import ImageUploader from "../../components/ImageUploader";
 import "./AdminConfiguracoes.css";
 
 export default function AdminConfiguracoes() {
   const { temaEscuro } = useAuth();
 
-  // Estados dos campos de configuração
+  // Estados gerais
   const [logoUrl, setLogoUrl] = useState("");
   const [bloquearAcessosSimultaneos, setBloquearAcessosSimultaneos] = useState(true);
   const [bloquearCapturas, setBloquearCapturas] = useState(false);
-  const [emailSuporte, setEmailSuporte] = useState("suporte@brasah.com.br");
+  const [emailSuporte, setEmailSuporte] = useState("suporte@absolutemobile.com.br");
   const [boasVindasEmail, setBoasVindasEmail] = useState(true);
 
-  // Estados de controle
+  // Estados Integração Kiwify
+  const [kiwifyEnabled, setKiwifyEnabled] = useState(false);
+  const [kiwifyWebhookToken, setKiwifyWebhookToken] = useState("");
+  const [kiwifyClientId, setKiwifyClientId] = useState("");
+  const [kiwifyClientSecret, setKiwifyClientSecret] = useState("");
+  const [kiwifyAutoCreateUser, setKiwifyAutoCreateUser] = useState(true);
+  const [kiwifyRevokeOnRefund, setKiwifyRevokeOnRefund] = useState(true);
+  const [kiwifyProductMap, setKiwifyProductMap] = useState([]);
+
+  // Estados Integração Resend
+  const [resendEnabled, setResendEnabled] = useState(true);
+  const [resendApiKey, setResendApiKey] = useState("");
+  const [resendFromEmail, setResendFromEmail] = useState("acesso@absolutemobile.com.br");
+  const [resendFromName, setResendFromName] = useState("ABSOLUTE MOBILE");
+
+  // Estados auxiliares de UI
+  const [cursosDisponiveis, setCursosDisponiveis] = useState([]);
   const [loading, setLoading] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const [copiadoUrl, setCopiadoUrl] = useState(false);
+  const [mostrarTokens, setMostrarTokens] = useState({
+    kiwifyToken: false,
+    kiwifySecret: false,
+    resendKey: false,
+  });
+
+  // Monta a URL completa do Webhook com base na baseURL do axios
+  const baseApiUrl = (api.defaults.baseURL || window.location.origin).replace(/\/$/, "");
+  const webhookUrl = `${baseApiUrl}/webhooks/kiwify`;
 
   useEffect(() => {
-    carregarConfiguracoes();
+    carregarDadosIniciais();
   }, []);
 
-  async function carregarConfiguracoes() {
+  async function carregarDadosIniciais() {
     try {
       setLoading(true);
-      const data = await adminService.obterConfiguracoes();
+      const [data, cursosRes] = await Promise.all([
+        adminService.obterConfiguracoes(),
+        adminService.listarCursos().catch(() => []),
+      ]);
+
+      const listaCursos = Array.isArray(cursosRes)
+        ? cursosRes
+        : cursosRes?.courses || cursosRes?.data || [];
+      setCursosDisponiveis(listaCursos);
+
       if (data) {
         if (data.logoUrl !== undefined) setLogoUrl(data.logoUrl || "");
-        if (data.bloquearAcessosSimultaneos !== undefined) setBloquearAcessosSimultaneos(!!data.bloquearAcessosSimultaneos);
-        if (data.bloquearCapturas !== undefined) setBloquearCapturas(!!data.bloquearCapturas);
-        if (data.emailSuporte !== undefined) setEmailSuporte(data.emailSuporte || "suporte@brasah.com.br");
-        if (data.boasVindasEmail !== undefined) setBoasVindasEmail(!!data.boasVindasEmail);
+
+        setBloquearAcessosSimultaneos(
+          data.blockSimultaneousLogin !== undefined
+            ? Boolean(data.blockSimultaneousLogin)
+            : Boolean(data.bloquearAcessosSimultaneos ?? true)
+        );
+
+        setBloquearCapturas(
+          data.preventScreenCapture !== undefined
+            ? Boolean(data.preventScreenCapture)
+            : Boolean(data.bloquearCapturas ?? false)
+        );
+
+        setEmailSuporte(
+          data.supportEmail || data.emailSuporte || "suporte@absolutemobile.com.br"
+        );
+
+        setBoasVindasEmail(
+          data.sendWelcomeEmail !== undefined
+            ? Boolean(data.sendWelcomeEmail)
+            : Boolean(data.boasVindasEmail ?? true)
+        );
+
+        // Kiwify
+        setKiwifyEnabled(Boolean(data.kiwifyEnabled));
+        setKiwifyWebhookToken(data.kiwifyWebhookToken || "");
+        setKiwifyClientId(data.kiwifyClientId || "");
+        setKiwifyClientSecret(data.kiwifyClientSecret || "");
+        setKiwifyAutoCreateUser(data.kiwifyAutoCreateUser !== false);
+        setKiwifyRevokeOnRefund(data.kiwifyRevokeOnRefund !== false);
+        setKiwifyProductMap(Array.isArray(data.kiwifyProductMap) ? data.kiwifyProductMap : []);
+
+        // Resend
+        setResendEnabled(data.resendEnabled !== false);
+        setResendApiKey(data.resendApiKey || "");
+        setResendFromEmail(data.resendFromEmail || "acesso@absolutemobile.com.br");
+        setResendFromName(data.resendFromName || "ABSOLUTE MOBILE");
       }
     } catch (error) {
       console.error("Erro ao carregar configurações:", error);
@@ -52,69 +127,137 @@ export default function AdminConfiguracoes() {
     }
   }
 
+  const handleCopiarWebhook = async () => {
+    try {
+      await navigator.clipboard.writeText(webhookUrl);
+      setCopiadoUrl(true);
+      toast.success("URL do Webhook copiada para a área de transferência!");
+      setTimeout(() => setCopiadoUrl(false), 2500);
+    } catch {
+      toast.error("Não foi possível copiar automaticamente.");
+    }
+  };
+
+  const handleAdicionarMapeamento = () => {
+    const primeiroCursoId = cursosDisponiveis[0]?.id || "";
+    setKiwifyProductMap((prev) => [
+      ...prev,
+      { kiwifyProductId: "", courseId: primeiroCursoId },
+    ]);
+  };
+
+  const handleAtualizarMapeamento = (index, campo, valor) => {
+    setKiwifyProductMap((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [campo]: valor } : item))
+    );
+  };
+
+  const handleRemoverMapeamento = (index) => {
+    setKiwifyProductMap((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSalvar = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
 
-    // Validação de E-mail
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailSuporte.trim() || !emailRegex.test(emailSuporte.trim())) {
       return toast.error("Por favor, insira um endereço de e-mail de suporte válido.");
     }
 
-    // Validação de URL do Logotipo (opcional)
-    if (logoUrl.trim() !== "") {
-      try {
-        new URL(logoUrl.trim());
-      } catch {
-        return toast.error("A URL do logotipo deve ser um link válido (ex: https://...).");
-      }
+    if (resendEnabled && resendFromEmail.trim() && !emailRegex.test(resendFromEmail.trim())) {
+      return toast.error("Por favor, insira um e-mail remetente válido para o Resend.");
     }
+
+    // Filtra linhas incompletas do mapeamento
+    const mapeamentoLimpo = kiwifyProductMap
+      .filter((item) => item.kiwifyProductId?.trim() && item.courseId?.trim())
+      .map((item) => ({
+        kiwifyProductId: item.kiwifyProductId.trim(),
+        courseId: item.courseId.trim(),
+      }));
 
     try {
       setSalvando(true);
       const payload = {
-        logoUrl: logoUrl.trim(),
-        bloquearAcessosSimultaneos,
-        bloquearCapturas,
+        logoUrl: logoUrl ? logoUrl.trim() : "",
+        supportEmail: emailSuporte.trim(),
+        blockSimultaneousLogin: Boolean(bloquearAcessosSimultaneos),
+        preventScreenCapture: Boolean(bloquearCapturas),
+        sendWelcomeEmail: Boolean(boasVindasEmail),
+
+        // Aliases retroativos
         emailSuporte: emailSuporte.trim(),
-        boasVindasEmail
+        bloquearAcessosSimultaneos: Boolean(bloquearAcessosSimultaneos),
+        bloquearCapturas: Boolean(bloquearCapturas),
+        boasVindasEmail: Boolean(boasVindasEmail),
+
+        // Kiwify
+        kiwifyEnabled: Boolean(kiwifyEnabled),
+        kiwifyWebhookToken: kiwifyWebhookToken.trim(),
+        kiwifyClientId: kiwifyClientId.trim(),
+        kiwifyClientSecret: kiwifyClientSecret.trim(),
+        kiwifyAutoCreateUser: Boolean(kiwifyAutoCreateUser),
+        kiwifyRevokeOnRefund: Boolean(kiwifyRevokeOnRefund),
+        kiwifyProductMap: mapeamentoLimpo,
+
+        // Resend
+        resendEnabled: Boolean(resendEnabled),
+        resendApiKey: resendApiKey.trim(),
+        resendFromEmail: resendFromEmail.trim(),
+        resendFromName: resendFromName.trim(),
       };
 
       const res = await adminService.salvarConfiguracoes(payload);
+
+      // Atualiza os campos com a resposta mascarada do servidor
+      if (res) {
+        if (res.kiwifyWebhookToken !== undefined) setKiwifyWebhookToken(res.kiwifyWebhookToken);
+        if (res.kiwifyClientSecret !== undefined) setKiwifyClientSecret(res.kiwifyClientSecret);
+        if (res.resendApiKey !== undefined) setResendApiKey(res.resendApiKey);
+        if (Array.isArray(res.kiwifyProductMap)) setKiwifyProductMap(res.kiwifyProductMap);
+      }
+
       toast.success(res?.message || "Configurações salvas e aplicadas com sucesso!");
     } catch (error) {
       console.error("Erro ao salvar configurações:", error);
-      toast.error(error.response?.data?.error || "Erro ao salvar as configurações no servidor.");
+      toast.error(
+        error.response?.data?.error || "Erro ao salvar as configurações no servidor."
+      );
     } finally {
       setSalvando(false);
     }
   };
 
   return (
-    <div className={`admin-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`}>
+    <div
+      className={`admin-container admin-config-page ${
+        temaEscuro ? "dark-mode" : "light-mode"
+      } futuristic-bg`}
+    >
       <AdminSidebar activeTab="configuracoes" />
 
-      {/* ÁREA PRINCIPAL */}
-      <main className="admin-main fade-in-up">
+      <main id="main-content" tabIndex={-1} className="admin-main fade-in-up">
         <header className="admin-header">
           <div>
             <h1 className="admin-title">Configurações Gerais</h1>
-            <p className="admin-subtitle">Ajuste a identidade visual, segurança e notificações da BRASAH.</p>
+            <p className="admin-subtitle">
+              Gerencie identidade visual, segurança, e-mails transacionais e integração com a Kiwify.
+            </p>
           </div>
-          <button 
-            type="button" 
-            className="btn-primary" 
+          <button
+            type="button"
+            className="btn-primary btn-save-all"
             onClick={handleSalvar}
             disabled={loading || salvando}
           >
             {salvando ? (
               <>
-                <Loader2 size={18} className="spinner-icon" style={{ animation: 'spin 1s linear infinite' }} />
+                <Loader2 size={18} className="spinner-icon" aria-hidden="true" />
                 <span>Salvando...</span>
               </>
             ) : (
               <>
-                <Save size={18} />
+                <Save size={18} aria-hidden="true" />
                 <span>Salvar Tudo</span>
               </>
             )}
@@ -122,114 +265,495 @@ export default function AdminConfiguracoes() {
         </header>
 
         {loading ? (
-          <div className="loading-container">
-            <Loader2 size={32} className="spinner-icon" style={{ animation: 'spin 1s linear infinite' }} />
+          <div className="loading-container" role="status" aria-live="polite">
+            <Loader2 size={34} className="spinner-icon" aria-hidden="true" />
             <p>Carregando configurações da plataforma...</p>
           </div>
         ) : (
-          <form onSubmit={handleSalvar}>
+          <form onSubmit={handleSalvar} noValidate>
             <div className="settings-grid">
-              
               {/* IDENTIDADE VISUAL */}
-              <section className="settings-card glass-card">
+              <section
+                className="settings-card glass-card"
+                aria-labelledby="heading-identidade"
+              >
                 <div className="settings-card-header">
-                  <Globe size={20} className="text-gradient-icon" />
-                  <h3>Identidade Visual</h3>
+                  <div className="settings-icon-badge" aria-hidden="true">
+                    <Globe size={18} />
+                  </div>
+                  <h2 id="heading-identidade">Identidade Visual</h2>
                 </div>
                 <div className="settings-form">
-                  <div className="input-group">
-                    <label htmlFor="logo-url-input">URL do Logotipo da Plataforma (PNG/SVG)</label>
-                    <input 
-                      id="logo-url-input"
-                      type="url" 
-                      placeholder="https://link-da-sua-logo.com/logo.png" 
-                      value={logoUrl}
-                      onChange={(e) => setLogoUrl(e.target.value)}
-                    />
-                    <small style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                      Deixe vazio para utilizar a tipografia padrão BRASAH.
-                    </small>
-                  </div>
-                  {logoUrl.trim() && (
-                    <div style={{ marginTop: '12px', padding: '12px', background: 'var(--card-bg)', borderRadius: '8px', border: '1px solid var(--border-color)', display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
-                      <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Pré-visualização:</span>
-                      <img src={logoUrl} alt="Preview Logo" style={{ maxHeight: '36px', maxWidth: '160px', objectFit: 'contain' }} onError={(e) => { e.target.style.display = 'none'; }} />
-                    </div>
-                  )}
+                  <ImageUploader
+                    label="Logotipo da Plataforma (PNG ou SVG transparente)"
+                    value={logoUrl}
+                    onChange={setLogoUrl}
+                    aspectRatio="16/6"
+                    objectFit="contain"
+                    placeholder="https://sua-logo.com/logo.png"
+                    helperText="Recomendamos PNG ou SVG com fundo transparente (máx 5MB)"
+                    maxSizeMB={5}
+                  />
                 </div>
               </section>
 
               {/* SEGURANÇA E ACESSO */}
-              <section className="settings-card glass-card">
+              <section
+                className="settings-card glass-card"
+                aria-labelledby="heading-seguranca"
+              >
                 <div className="settings-card-header">
-                  <Shield size={20} className="text-gradient-icon" />
-                  <h3>Segurança da Plataforma</h3>
+                  <div className="settings-icon-badge" aria-hidden="true">
+                    <Shield size={18} />
+                  </div>
+                  <h2 id="heading-seguranca">Segurança da Plataforma</h2>
                 </div>
                 <div className="settings-form">
                   <div className="checkbox-group">
-                    <input 
-                      type="checkbox" 
-                      id="check-multi" 
+                    <input
+                      type="checkbox"
+                      id="check-multi"
                       checked={bloquearAcessosSimultaneos}
                       onChange={(e) => setBloquearAcessosSimultaneos(e.target.checked)}
                     />
-                    <label htmlFor="check-multi">Bloquear acessos simultâneos (mesma conta)</label>
+                    <div className="checkbox-label-block">
+                      <label htmlFor="check-multi">
+                        Bloquear acessos simultâneos (mesma conta)
+                      </label>
+                      <span>
+                        Encerra sessões antigas automaticamente ao detectar novo login em outro dispositivo.
+                      </span>
+                    </div>
                   </div>
+
                   <div className="checkbox-group">
-                    <input 
-                      type="checkbox" 
-                      id="check-print" 
+                    <input
+                      type="checkbox"
+                      id="check-print"
                       checked={bloquearCapturas}
                       onChange={(e) => setBloquearCapturas(e.target.checked)}
                     />
-                    <label htmlFor="check-print">Tentar bloquear capturas de tela e print no player</label>
+                    <div className="checkbox-label-block">
+                      <label htmlFor="check-print">
+                        Bloquear capturas de tela e atalhos no player
+                      </label>
+                      <span>
+                        Ativa proteção de foco, bloqueio de menu de contexto e marca d&apos;água dinâmica durante a aula.
+                      </span>
+                    </div>
                   </div>
                 </div>
               </section>
 
               {/* COMUNICAÇÃO & SUPORTE */}
-              <section className="settings-card glass-card">
+              <section
+                className="settings-card glass-card"
+                aria-labelledby="heading-comunicacao"
+              >
                 <div className="settings-card-header">
-                  <Bell size={20} className="text-gradient-icon" />
-                  <h3>Comunicação com o Aluno</h3>
+                  <div className="settings-icon-badge" aria-hidden="true">
+                    <Bell size={18} />
+                  </div>
+                  <h2 id="heading-comunicacao">Comunicação com o Aluno</h2>
                 </div>
                 <div className="settings-form">
                   <div className="input-group">
-                    <label htmlFor="email-suporte-input">E-mail de Suporte ao Aluno</label>
-                    <input 
+                    <label htmlFor="email-suporte-input">
+                      E-mail de Suporte ao Aluno
+                    </label>
+                    <input
                       id="email-suporte-input"
-                      type="email" 
-                      placeholder="suporte@brasah.com.br"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="suporte@absolutemobile.com.br"
                       value={emailSuporte}
                       onChange={(e) => setEmailSuporte(e.target.value)}
-                      required 
+                      required
                     />
                   </div>
+
                   <div className="checkbox-group">
-                    <input 
-                      type="checkbox" 
-                      id="check-welcome" 
+                    <input
+                      type="checkbox"
+                      id="check-welcome"
                       checked={boasVindasEmail}
                       onChange={(e) => setBoasVindasEmail(e.target.checked)}
                     />
-                    <label htmlFor="check-welcome">Enviar e-mail de boas-vindas automático para novos alunos</label>
+                    <div className="checkbox-label-block">
+                      <label htmlFor="check-welcome">
+                        Enviar e-mail de boas-vindas automático
+                      </label>
+                      <span>
+                        Dispara credenciais e instruções de primeiro acesso assim que a matrícula é confirmada.
+                      </span>
+                    </div>
                   </div>
                 </div>
               </section>
 
-              {/* INFRAESTRUTURA & VARIÁVEIS DE AMBIENTE */}
-              <section className="settings-card glass-card" style={{ gridColumn: '1 / -1' }}>
+              {/* DISPARO DE E-MAILS (RESEND) */}
+              <section
+                className="settings-card glass-card"
+                aria-labelledby="heading-resend"
+              >
                 <div className="settings-card-header">
-                  <HelpCircle size={20} className="text-gradient-icon" />
-                  <h3>Infraestrutura e Integrações Externas</h3>
+                  <div className="settings-icon-badge" aria-hidden="true">
+                    <Mail size={18} />
+                  </div>
+                  <h2 id="heading-resend">Serviço de E-mail (Resend)</h2>
                 </div>
-                <div style={{ padding: '16px 20px', fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-                  <p>
-                    As integrações de envio transacional (<strong>Resend API</strong>), webhooks de pagamentos (<strong>Kiwify</strong>) e chaves criptográficas (<strong>JWT_SECRET</strong>) são gerenciadas diretamente pelas variáveis de ambiente do servidor para máxima segurança da BRASAH.
-                  </p>
+                <div className="settings-form">
+                  <div className="checkbox-group">
+                    <input
+                      type="checkbox"
+                      id="check-resend-enabled"
+                      checked={resendEnabled}
+                      onChange={(e) => setResendEnabled(e.target.checked)}
+                    />
+                    <div className="checkbox-label-block">
+                      <label htmlFor="check-resend-enabled">
+                        Ativar envio transacional via Resend
+                      </label>
+                      <span>
+                        Utilizado para envio de senha provisória e recuperação de acesso.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="input-group">
+                    <label htmlFor="resend-api-key">Chave de API (RESEND_API_KEY)</label>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <input
+                        id="resend-api-key"
+                        type={mostrarTokens.resendKey ? "text" : "password"}
+                        placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxx"
+                        value={resendApiKey}
+                        onChange={(e) => setResendApiKey(e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() =>
+                          setMostrarTokens((prev) => ({ ...prev, resendKey: !prev.resendKey }))
+                        }
+                        aria-label={mostrarTokens.resendKey ? "Ocultar chave" : "Mostrar chave"}
+                        style={{ minWidth: "44px", padding: "0 12px" }}
+                      >
+                        {mostrarTokens.resendKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="input-group">
+                    <label htmlFor="resend-from-name">Nome do Remetente</label>
+                    <input
+                      id="resend-from-name"
+                      type="text"
+                      placeholder="ABSOLUTE MOBILE"
+                      value={resendFromName}
+                      onChange={(e) => setResendFromName(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="input-group">
+                    <label htmlFor="resend-from-email">E-mail Remetente (Domínio Verificado)</label>
+                    <input
+                      id="resend-from-email"
+                      type="email"
+                      placeholder="acesso@absolutemobile.com.br"
+                      value={resendFromEmail}
+                      onChange={(e) => setResendFromEmail(e.target.value)}
+                    />
+                  </div>
                 </div>
               </section>
 
+              {/* INTEGRAÇÃO KIWIFY (CHECKOUT & WEBHOOKS) */}
+              <section
+                className="settings-card settings-card-wide glass-card"
+                aria-labelledby="heading-kiwify"
+              >
+                <div className="settings-card-header">
+                  <div className="settings-icon-badge" aria-hidden="true">
+                    <CreditCard size={18} />
+                  </div>
+                  <h2 id="heading-kiwify">Integração Kiwify (Vendas e Matrículas Automáticas)</h2>
+                </div>
+
+                <div className="settings-form">
+                  <div className="checkbox-group">
+                    <input
+                      type="checkbox"
+                      id="check-kiwify-enabled"
+                      checked={kiwifyEnabled}
+                      onChange={(e) => setKiwifyEnabled(e.target.checked)}
+                    />
+                    <div className="checkbox-label-block">
+                      <label htmlFor="check-kiwify-enabled">
+                        Ativar integração automática com a Kiwify
+                      </label>
+                      <span>
+                        Libera o curso automaticamente quando um pagamento é aprovado na Kiwify.
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* URL DO WEBHOOK PARA COLAR NA KIWIFY */}
+                  <div className="input-group">
+                    <label htmlFor="kiwify-webhook-url">
+                      URL do Webhook (Cole em Apps &gt; Webhooks no painel da Kiwify)
+                    </label>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <input
+                        id="kiwify-webhook-url"
+                        type="text"
+                        readOnly
+                        value={webhookUrl}
+                        style={{ flex: 1, opacity: 0.9, cursor: "text" }}
+                      />
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={handleCopiarWebhook}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          padding: "0 16px",
+                          minHeight: "44px",
+                        }}
+                      >
+                        {copiadoUrl ? <Check size={16} /> : <Copy size={16} />}
+                        <span>{copiadoUrl ? "Copiado" : "Copiar URL"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* TOKEN DO WEBHOOK */}
+                  <div className="input-group">
+                    <label htmlFor="kiwify-webhook-token">
+                      Token de Segurança do Webhook Kiwify
+                    </label>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <input
+                        id="kiwify-webhook-token"
+                        type={mostrarTokens.kiwifyToken ? "text" : "password"}
+                        placeholder="Cole aqui o token gerado na Kiwify"
+                        value={kiwifyWebhookToken}
+                        onChange={(e) => setKiwifyWebhookToken(e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() =>
+                          setMostrarTokens((prev) => ({
+                            ...prev,
+                            kiwifyToken: !prev.kiwifyToken,
+                          }))
+                        }
+                        aria-label={mostrarTokens.kiwifyToken ? "Ocultar token" : "Mostrar token"}
+                        style={{ minWidth: "44px", padding: "0 12px" }}
+                      >
+                        {mostrarTokens.kiwifyToken ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* CREDENCIAIS API OPCIONAIS */}
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                      gap: "16px",
+                    }}
+                  >
+                    <div className="input-group">
+                      <label htmlFor="kiwify-client-id">Client ID Kiwify (Opcional)</label>
+                      <input
+                        id="kiwify-client-id"
+                        type="text"
+                        placeholder="client_id_..."
+                        value={kiwifyClientId}
+                        onChange={(e) => setKiwifyClientId(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="input-group">
+                      <label htmlFor="kiwify-client-secret">Client Secret Kiwify (Opcional)</label>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <input
+                          id="kiwify-client-secret"
+                          type={mostrarTokens.kiwifySecret ? "text" : "password"}
+                          placeholder="client_secret_..."
+                          value={kiwifyClientSecret}
+                          onChange={(e) => setKiwifyClientSecret(e.target.value)}
+                          style={{ flex: 1 }}
+                        />
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() =>
+                            setMostrarTokens((prev) => ({
+                              ...prev,
+                              kiwifySecret: !prev.kiwifySecret,
+                            }))
+                          }
+                          aria-label={
+                            mostrarTokens.kiwifySecret ? "Ocultar secret" : "Mostrar secret"
+                          }
+                          style={{ minWidth: "44px", padding: "0 12px" }}
+                        >
+                          {mostrarTokens.kiwifySecret ? (
+                            <EyeOff size={16} />
+                          ) : (
+                            <Eye size={16} />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* REGRAS DE AUTOMAÇÃO */}
+                  <div className="checkbox-group">
+                    <input
+                      type="checkbox"
+                      id="check-kiwify-autocreate"
+                      checked={kiwifyAutoCreateUser}
+                      onChange={(e) => setKiwifyAutoCreateUser(e.target.checked)}
+                    />
+                    <div className="checkbox-label-block">
+                      <label htmlFor="check-kiwify-autocreate">
+                        Criar conta de aluno automaticamente na compra aprovada
+                      </label>
+                      <span>
+                        Se o comprador ainda não tiver cadastro, cria o usuário com senha aleatória e libera o acesso.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="checkbox-group">
+                    <input
+                      type="checkbox"
+                      id="check-kiwify-refund"
+                      checked={kiwifyRevokeOnRefund}
+                      onChange={(e) => setKiwifyRevokeOnRefund(e.target.checked)}
+                    />
+                    <div className="checkbox-label-block">
+                      <label htmlFor="check-kiwify-refund">
+                        Revogar acesso automaticamente em reembolso ou chargeback
+                      </label>
+                      <span>
+                        Cancela a matrícula do curso caso a Kiwify notifique reembolso ou contestação.
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* MAPEAMENTO DE PRODUTOS KIWIFY -> CURSOS */}
+                  <div className="input-group" style={{ marginTop: "8px" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "12px",
+                        flexWrap: "wrap",
+                        marginBottom: "8px",
+                      }}
+                    >
+                      <label style={{ margin: 0 }}>
+                        Vincular Produtos da Kiwify aos Cursos da Plataforma
+                      </label>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={handleAdicionarMapeamento}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          padding: "8px 14px",
+                          fontSize: "13px",
+                        }}
+                      >
+                        <Plus size={15} />
+                        <span>Adicionar Produto</span>
+                      </button>
+                    </div>
+
+                    {kiwifyProductMap.length === 0 ? (
+                      <div className="infra-info-box">
+                        <p>
+                          Nenhum produto vinculado ainda. Clique em{" "}
+                          <strong>Adicionar Produto</strong> para informar o{" "}
+                          <strong>ID do Produto na Kiwify</strong> e selecionar qual curso da{" "}
+                          <strong>ABSOLUTE MOBILE</strong> será liberado na compra.
+                        </p>
+                      </div>
+                    ) : (
+                      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                        {kiwifyProductMap.map((item, index) => (
+                          <div
+                            key={index}
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr auto",
+                              gap: "10px",
+                              alignItems: "center",
+                            }}
+                          >
+                            <input
+                              type="text"
+                              placeholder="ID do Produto na Kiwify (ex: a1b2c3d4)"
+                              value={item.kiwifyProductId}
+                              onChange={(e) =>
+                                handleAtualizarMapeamento(
+                                  index,
+                                  "kiwifyProductId",
+                                  e.target.value
+                                )
+                              }
+                            />
+
+                            <select
+                              value={item.courseId}
+                              onChange={(e) =>
+                                handleAtualizarMapeamento(index, "courseId", e.target.value)
+                              }
+                            >
+                              <option value="">Selecione o curso...</option>
+                              {cursosDisponiveis.map((curso) => (
+                                <option key={curso.id} value={curso.id}>
+                                  {curso.title}
+                                </option>
+                              ))}
+                            </select>
+
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              onClick={() => handleRemoverMapeamento(index)}
+                              aria-label="Remover vínculo de produto"
+                              style={{
+                                minWidth: "42px",
+                                height: "42px",
+                                padding: "0",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#ef4444",
+                              }}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </section>
             </div>
           </form>
         )}

@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { courseService } from '../../services/courseService'; 
-import { lessonService } from '../../services/lessonService';
-import { Loader2 } from 'lucide-react';
-import './carrossel.css';
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { courseService } from "../../services/courseService";
+import { lessonService } from "../../services/lessonService";
+import { Loader2, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import "./carrossel.css";
 
-// Imagens premium que vão revezar nos seus módulos dinâmicos
+// Imagens premium que revezam nos módulos dinâmicos
 const imagensFallback = [
-  "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600",
-  "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=600",
-  "https://images.unsplash.com/photo-1493238792000-811347007739?q=80&w=600",
-  "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=600"
+  "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=600&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1493238792000-811347007739?q=80&w=600&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=600&auto=format&fit=crop",
 ];
 
 const CarrosselModulosHolo = () => {
@@ -18,42 +18,69 @@ const CarrosselModulosHolo = () => {
   const [estaPausado, setEstaPausado] = useState(false);
   const [bloqueado, setBloqueado] = useState(false);
 
+  const touchStartX = useRef(null);
+  const lockTimeoutRef = useRef(null);
+
   const linkKiwify = "https://pay.kiwify.com.br/SEU_LINK_AQUI";
 
-  // BUSCA OS DADOS REAIS DO BANCO AO CARREGAR A LANDING PAGE
+  // Busca os dados reais do banco ao carregar a Landing Page
   useEffect(() => {
+    let ativo = true;
+
     async function carregarModulosReais() {
       try {
         setLoading(true);
-        // 1. Usa a rota PÚBLICA para não ser bloqueado!
         const cursos = await courseService.listarPublicos();
-        
-        if (cursos && cursos.length > 0) {
+
+        if (ativo && cursos && cursos.length > 0) {
           const cursoPrincipalId = cursos[0].id;
-          
-          // 2. Usa a rota PÚBLICA para os módulos também
           const dados = await lessonService.listarPorCursoPublico(cursoPrincipalId);
-          const modulosReais = dados.modulos || [];
+          const modulosReais = dados?.modulos || [];
 
-          // 3. Formata os dados para o visual 3D
-          const modulosFormatados = modulosReais.map((mod, index) => ({
-            id: mod.id,
-            numero: (index + 1).toString(),
-            titulo: mod.title || mod.titulo, 
-            descricao: `Conteúdo destravado: Acesso a todas as aulas práticas do módulo ${mod.title || mod.titulo}.`,
-            imagemUrl: imagensFallback[index % imagensFallback.length] 
-          }));
+          const modulosFormatados = modulosReais.map((mod, index) => {
+            const tituloModulo = mod.title || mod.titulo || `Módulo ${index + 1}`;
+            return {
+              id: mod.id || `mod-${index}`,
+              numero: (index + 1).toString(),
+              titulo: tituloModulo,
+              descricao:
+                mod.description ||
+                mod.descricao ||
+                `Conteúdo destravado: Acesso a todas as aulas práticas do módulo ${tituloModulo}.`,
+              imagemUrl: imagensFallback[index % imagensFallback.length],
+            };
+          });
 
-          setItens(modulosFormatados);
+          if (ativo) {
+            setItens(modulosFormatados);
+          }
         }
       } catch (error) {
-        console.error("Erro ao puxar módulos para a Landing Page", error);
+        console.error("Erro ao puxar módulos para a Landing Page:", error);
       } finally {
-        setLoading(false);
+        if (ativo) {
+          setLoading(false);
+        }
       }
     }
 
     carregarModulosReais();
+
+    return () => {
+      ativo = false;
+      if (lockTimeoutRef.current) {
+        clearTimeout(lockTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const liberarBloqueio = useCallback(() => {
+    if (lockTimeoutRef.current) {
+      clearTimeout(lockTimeoutRef.current);
+    }
+    lockTimeoutRef.current = setTimeout(() => {
+      setBloqueado(false);
+    }, 550);
   }, []);
 
   const rotacionarDireita = useCallback(() => {
@@ -65,10 +92,10 @@ const CarrosselModulosHolo = () => {
       novoArr.push(primeiro);
       return novoArr;
     });
-    setTimeout(() => setBloqueado(false), 600);
-  }, [bloqueado, itens.length]);
+    liberarBloqueio();
+  }, [bloqueado, itens.length, liberarBloqueio]);
 
-  const rotacionarEsquerda = () => {
+  const rotacionarEsquerda = useCallback(() => {
     if (bloqueado || itens.length <= 1) return;
     setBloqueado(true);
     setItens((prev) => {
@@ -77,100 +104,201 @@ const CarrosselModulosHolo = () => {
       novoArr.unshift(ultimo);
       return novoArr;
     });
-    setTimeout(() => setBloqueado(false), 600);
-  };
+    liberarBloqueio();
+  }, [bloqueado, itens.length, liberarBloqueio]);
 
+  // Autoplay com pausa ao passar o mouse ou focar via teclado
   useEffect(() => {
-    let intervalo;
-    if (!estaPausado && itens.length > 1) {
-      intervalo = setInterval(rotacionarDireita, 4000); 
-    }
+    if (estaPausado || itens.length <= 1) return;
+
+    const intervalo = setInterval(rotacionarDireita, 4500);
     return () => clearInterval(intervalo);
   }, [estaPausado, rotacionarDireita, itens.length]);
 
+  // Gestos de toque (Swipe) para mobile
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+    setEstaPausado(true);
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    const limiteSwipe = 45;
+
+    if (deltaX > limiteSwipe) {
+      rotacionarEsquerda();
+    } else if (deltaX < -limiteSwipe) {
+      rotacionarDireita();
+    }
+
+    touchStartX.current = null;
+    setEstaPausado(false);
+  };
+
+  // Navegação por setas do teclado
+  const handleKeyDown = (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      rotacionarEsquerda();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      rotacionarDireita();
+    }
+  };
+
+  // Identifica qual item está no centro da tela
+  const itemAtivo = itens.length >= 3 ? itens[1] : itens[0];
+
+  const obterClassePosicao = (index, total) => {
+    if (total === 1) return "holo-item-front";
+    if (total === 2) {
+      return index === 0 ? "holo-item-front" : "holo-item-back holo-right";
+    }
+    if (index === 0) return "holo-item-back holo-left";
+    if (index === 1) return "holo-item-front";
+    if (index === 2) return "holo-item-back holo-right";
+    return "holo-item-hidden";
+  };
+
   return (
-    <section className="holo-container" id="modulos">
+    <section
+      className="holo-container"
+      id="trilha-modulos"
+      aria-labelledby="trilha-heading"
+    >
       <div className="holo-content-wrapper">
-        
         <div className="section-header fade-in-up">
           <div className="section-eyebrow">
-            <span className="badge-dot"></span>
+            <span className="badge-dot" aria-hidden="true"></span>
             A Trilha
           </div>
-          <h2 className="holo-main-title">
+          <h2 id="trilha-heading" className="holo-main-title">
             Os Módulos de <span className="text-gradient">Conhecimento</span>
           </h2>
         </div>
-        
+
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '50px 0' }}>
-            <Loader2 size={40} className="spinner-icon" color="#c952ff" />
+          <div
+            className="holo-feedback-box"
+            role="status"
+            aria-live="polite"
+          >
+            <Loader2
+              size={40}
+              className="spinner-icon"
+              color="#008BFF"
+              aria-hidden="true"
+            />
+            <span className="sr-only">Carregando módulos do curso...</span>
           </div>
         ) : itens.length === 0 ? (
-          <div style={{ textAlign: 'center', color: '#888', padding: '40px 0' }}>
+          <div className="holo-feedback-box holo-empty">
             Nenhum módulo cadastrado neste curso ainda.
           </div>
         ) : (
-          <div 
+          <div
             className="holo-stage"
+            role="region"
+            aria-roledescription="carrossel"
+            aria-label="Módulos do curso ABSOLUTE MOBILE"
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
             onMouseEnter={() => setEstaPausado(true)}
             onMouseLeave={() => setEstaPausado(false)}
+            onFocus={() => setEstaPausado(true)}
+            onBlur={() => setEstaPausado(false)}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
             <div className="holo-card-stack">
               {itens.map((item, index) => {
-                let classePosicao = "holo-item-hidden";
-                if (index === 0) classePosicao = "holo-item-back holo-left";
-                if (index === 1) classePosicao = "holo-item-front";
-                if (index === 2) classePosicao = "holo-item-back holo-right";
+                const classePosicao = obterClassePosicao(index, itens.length);
+                const isFront = classePosicao === "holo-item-front";
 
                 return (
-                  <div key={item.id} className={`holo-item ${classePosicao}`}>
+                  <article
+                    key={item.id}
+                    className={`holo-item ${classePosicao}`}
+                    aria-hidden={!isFront}
+                  >
                     <div className="holo-card">
-                      <img src={item.imagemUrl} alt={item.titulo} className="holo-card-bg" />
-                      
-                      {classePosicao === 'holo-item-front' && (
-                        <div className="holo-data-overlay">
+                      <img
+                        src={item.imagemUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="holo-card-bg"
+                        loading="lazy"
+                      />
+
+                      {isFront && (
+                        <div className="holo-data-overlay" aria-hidden="true">
                           <div className="holo-grid-pattern"></div>
                           <div className="holo-scanline"></div>
                         </div>
                       )}
 
                       <div className="holo-card-content">
-                        <div className="holo-modulo-id">Módulo <span>{item.numero}</span></div>
+                        <div className="holo-modulo-id">
+                          Módulo <span>{item.numero}</span>
+                        </div>
                         <h3 className="holo-modulo-title">{item.titulo}</h3>
                         <p className="holo-modulo-desc">{item.descricao}</p>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>
 
-            <button className="holo-nav-btn nav-left" onClick={rotacionarEsquerda}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <button className="holo-nav-btn nav-right" onClick={rotacionarDireita}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
+            {itens.length > 1 && (
+              <div className="holo-controls">
+                <button
+                  type="button"
+                  className="holo-nav-btn nav-left"
+                  onClick={rotacionarEsquerda}
+                  disabled={bloqueado}
+                  aria-label="Módulo anterior"
+                >
+                  <ChevronLeft size={24} aria-hidden="true" />
+                </button>
+
+                {itemAtivo && (
+                  <span className="holo-counter" aria-live="polite">
+                    Módulo {itemAtivo.numero} de {itens.length}
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  className="holo-nav-btn nav-right"
+                  onClick={rotacionarDireita}
+                  disabled={bloqueado}
+                  aria-label="Próximo módulo"
+                >
+                  <ChevronRight size={24} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
         <div className="holo-footer-text fade-in-up">
-          <h2>Preparado para dominar a edição do absoluto zero?</h2>
+          <h2>Preparado para filmar no celular do absoluto zero?</h2>
           <p>
-            O mercado precisa de profissionais, não de amadores. Garanta sua vaga 
-            agora e comece a aplicar as técnicas hoje mesmo.
+            O mercado precisa de videomakers de alta performance. Garanta sua vaga
+            agora e comece a entregar imagens cinematográficas hoje mesmo.
           </p>
-          <button className="btn-primary btn-carrossel" onClick={() => window.open(linkKiwify, "_blank")}>
-            <span className="icon-wrapper">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </span>
+          <a
+            href={linkKiwify}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary btn-carrossel"
+          >
+            <Play size={18} fill="currentColor" aria-hidden="true" />
             Matricule-se Agora
-          </button>
+          </a>
         </div>
-
       </div>
     </section>
   );

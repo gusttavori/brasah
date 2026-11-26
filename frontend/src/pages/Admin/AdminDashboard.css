@@ -1,98 +1,165 @@
 /* ============================================================
-   LAYOUT GRID DE MÉTRICAS
+   SKELETON LOADERS (DASHBOARD ADMIN)
    ============================================================ */
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+.admin-dashboard-page .dashboard-skeleton-wrapper {
+  display: flex;
+  flex-direction: column;
   gap: 24px;
-  margin-bottom: 32px;
 }
 
+.admin-dashboard-page .dashboard-skeleton-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
 
-.metric-card {
+.admin-dashboard-page .skeleton-metric-card {
+  height: 120px;
+  border-radius: 16px;
+}
+
+.admin-dashboard-page .skeleton-charts-area {
+  height: 320px;
+  border-radius: 16px;
+}
+
+/* ============================================================
+   LAYOUT GRID DE MÉTRICAS
+   ============================================================ */
+.admin-dashboard-page .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+  margin-bottom: 28px;
+}
+
+.admin-dashboard-page .metric-card {
   padding: 24px;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
-.metric-header {
+.admin-dashboard-page .metric-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
-.metric-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--icon-bg);
+.admin-dashboard-page .metric-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: rgba(0, 139, 255, 0.14);
+  border: 1px solid rgba(0, 139, 255, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #c952ff;
+  color: #008BFF;
+  flex-shrink: 0;
 }
 
-.metric-growth {
-  display: flex;
+.admin-dashboard-page .metric-growth {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
-.metric-growth.positive { background: rgba(16, 185, 129, 0.1); color: #10b981; }
-.metric-growth.negative { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+.admin-dashboard-page .metric-growth.positive {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
 
-.metric-body {
+.admin-dashboard-page .metric-growth.negative {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.admin-dashboard-page .metric-body {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
-.metric-value {
+.admin-dashboard-page .metric-value {
   font-size: 28px;
   font-weight: 800;
-  letter-spacing: -1px;
+  letter-spacing: -0.8px;
+  color: var(--text-primary);
 }
 
-.metric-label {
-  font-size: 14px;
+.admin-dashboard-page .metric-label {
+  font-size: 13.5px;
   color: var(--text-secondary);
   font-weight: 500;
 }
 
 /* ============================================================
-   SEÇÃO DE GRÁFICOS E ATIVIDADE
+   SEÇÃO DE GRÁFICOS E ATIVIDADE RECENTE
    ============================================================ */
-.dashboard-charts-row {
+.admin-dashboard-page .dashboard-charts-row {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 24px;
 }
 
-.box-header {
+.admin-dashboard-page .box-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
-.box-header h3 { font-size: 18px; font-weight: 700; }
+.admin-dashboard-page .box-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
 
-/* Placeholder do Gráfico */
-.chart-box { padding: 32px; }
+.admin-dashboard-page .chart-trend-icon {
+  color: #008BFF;
+}
 
-.chart-placeholder {
+.admin-dashboard-page .btn-refresh-dashboard {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-dashboard-page .btn-refresh-dashboard:hover {
+  border-color: #008BFF;
+  color: #008BFF;
+  background: rgba(0, 139, 255, 0.08);
+}
+
+.admin-dashboard-page .chart-box {
+  padding: 28px;
+  border-radius: 16px;
+}
+
+.admin-dashboard-page .chart-placeholder {
   height: 250px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
 }
 
-.fake-chart-bars {
+.admin-dashboard-page .fake-chart-bars {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -101,98 +168,219 @@
   padding-bottom: 15px;
 }
 
-.bar {
+.admin-dashboard-page .bar {
   flex: 1;
-  background: linear-gradient(to top, #b026ff, #ff0f7b);
+  background: linear-gradient(to top, #0066CC, #008BFF, #00C6FF);
   border-radius: 6px 6px 0 0;
-  opacity: 0.6;
-  transition: opacity 0.3s;
+  opacity: 0.72;
+  transition: opacity 0.25s ease;
 }
 
-.bar:hover { opacity: 1; }
+.admin-dashboard-page .bar:hover {
+  opacity: 1;
+}
 
-.chart-days {
+.admin-dashboard-page .chart-days {
   display: flex;
   justify-content: space-between;
   border-top: 1px solid var(--card-border);
   padding-top: 12px;
   color: var(--text-secondary);
   font-size: 12px;
+  font-weight: 600;
 }
 
 /* Atividade Recente (Kiwify Log) */
-.recent-activity {
-  padding: 32px;
+.admin-dashboard-page .recent-activity {
+  padding: 28px;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
 }
 
-.activity-list {
+.admin-dashboard-page .activity-list {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   flex: 1;
 }
 
-.activity-item {
+.admin-dashboard-page .empty-transactions {
+  padding: 36px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-dashboard-page .empty-transactions-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(0, 139, 255, 0.12);
+  border: 1px solid rgba(0, 139, 255, 0.28);
+  color: #008BFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.admin-dashboard-page .empty-transactions h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.admin-dashboard-page .empty-transactions p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 0;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+.admin-dashboard-page .btn-reload-tx {
+  margin-top: 8px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-dashboard-page .btn-reload-tx:hover {
+  border-color: #008BFF;
+  color: #008BFF;
+}
+
+.admin-dashboard-page .activity-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 15px;
+  gap: 12px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--card-border);
 }
 
-.activity-item:last-child { border-bottom: none; }
+.admin-dashboard-page .activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
 
-.activity-user-info { display: flex; flex-direction: column; }
-.user-name { font-size: 15px; font-weight: 700; }
-.user-course { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.admin-dashboard-page .activity-user-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
-.activity-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.meta-price { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.admin-dashboard-page .user-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.admin-dashboard-page .user-course {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.admin-dashboard-page .tx-id-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  opacity: 0.75;
+}
+
+.admin-dashboard-page .activity-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.admin-dashboard-page .meta-price {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
 
 /* Badges de Status (Kiwify) */
-.badge-pay {
+.admin-dashboard-page .badge-pay {
   padding: 4px 10px;
-  border-radius: 50px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-.badge-pay.aprovado { background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2); }
-.badge-pay.pendente { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
-.badge-pay.reembolsado { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+.admin-dashboard-page .badge-pay.aprovado {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
 
-.btn-view-all {
+.admin-dashboard-page .badge-pay.pendente {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.admin-dashboard-page .badge-pay.reembolsado {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+.admin-dashboard-page .btn-view-all {
   margin-top: 20px;
+  min-height: 42px;
   background: transparent;
   border: 1px solid var(--card-border);
   color: var(--text-primary);
-  padding: 10px;
-  border-radius: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.2s ease;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
-.btn-view-all:hover { border-color: #c952ff; color: #c952ff; }
+.admin-dashboard-page .btn-view-all:hover {
+  border-color: #008BFF;
+  color: #008BFF;
+  background: rgba(0, 139, 255, 0.08);
+}
 
-/* Responsividade */
+/* ============================================================
+   RESPONSIVIDADE
+   ============================================================ */
 @media (max-width: 1024px) {
-  .dashboard-charts-row { grid-template-columns: 1fr; }
+  .admin-dashboard-page .dashboard-charts-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
-  .metrics-grid {
+  .admin-dashboard-page .metrics-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  .recent-activity {
+
+  .admin-dashboard-page .chart-box,
+  .admin-dashboard-page .recent-activity {
     padding: 20px 16px;
   }
-  .metric-card {
+
+  .admin-dashboard-page .metric-card {
     padding: 18px;
   }
-}
+}

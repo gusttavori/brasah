@@ -1,28 +1,43 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { 
-  ArrowLeft, Play, Pause, Volume2, VolumeX, Maximize, 
-  CheckCircle2, Circle, LogOut, Sun, Moon, ChevronDown, 
-  ChevronUp, Loader2, RotateCcw, FastForward, Clock
+import {
+  ArrowLeft,
+  ArrowRight,
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Maximize,
+  CheckCircle2,
+  Circle,
+  LogOut,
+  Sun,
+  Moon,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Clock,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { studentService } from "../../services/studentService";
 import toast from "react-hot-toast";
+import logoFallback from "../../assets/absolutemobile.png";
 import "./Aula.css";
 
 export default function Aula() {
-  const { id: courseId } = useParams();
-  const [searchParams] = useSearchParams();
-  const requestedLessonId = searchParams.get('lessonId');
+  const { id: courseId, aulaId: routeLessonId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedLessonId = routeLessonId || searchParams.get("lessonId");
   const navigate = useNavigate();
-  const { usuario, temaEscuro, toggleTema, logout } = useAuth();
-  
+  const { usuario, temaEscuro, toggleTema, logout, logoUrl } = useAuth();
+
   const [modulos, setModulos] = useState([]);
   const [cursoNome, setCursoNome] = useState("Carregando curso...");
   const [aulaAtiva, setAulaAtiva] = useState(null);
   const [moduloAberto, setModuloAberto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [salvandoProgresso, setSalvandoProgresso] = useState(false);
+  const [logoErro, setLogoErro] = useState(false);
 
   // Estados do Player de Vídeo Customizado
   const videoRef = useRef(null);
@@ -37,28 +52,34 @@ export default function Aula() {
   const lastSavedPositionRef = useRef(0);
 
   useEffect(() => {
+    setLogoErro(false);
+  }, [logoUrl]);
+
+  useEffect(() => {
     carregarConteudo();
-    // eslint-disable-next-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseId]);
 
   async function carregarConteudo() {
     try {
       setLoading(true);
       const dados = await studentService.getConteudoCurso(courseId);
-      
-      setCursoNome(dados.cursoNome || "Curso sem nome");
-      
+
+      setCursoNome(dados.cursoNome || "Curso");
+
       const listaDeModulos = dados.modulos || [];
       setModulos(listaDeModulos);
 
-      if (listaDeModulos.length > 0 && listaDeModulos[0].lessons?.length > 0) {
+      if (listaDeModulos.length > 0) {
         let aulaEscolhida = null;
         let modIdEncontrado = listaDeModulos[0].id;
 
-        // Se um lessonId foi solicitado pela URL, tenta encontrá-lo
+        // 1. Se um lessonId foi solicitado pela URL, tenta encontrá-lo
         if (requestedLessonId) {
           for (const mod of listaDeModulos) {
-            const aulaRequerida = mod.lessons?.find(a => a.id === requestedLessonId);
+            const aulaRequerida = mod.lessons?.find(
+              (a) => String(a.id) === String(requestedLessonId)
+            );
             if (aulaRequerida) {
               aulaEscolhida = aulaRequerida;
               modIdEncontrado = mod.id;
@@ -67,10 +88,10 @@ export default function Aula() {
           }
         }
 
-        // Fallback: encontra primeira aula não concluída ou a primeira do curso
+        // 2. Fallback: encontra primeira aula pendente
         if (!aulaEscolhida) {
           for (const mod of listaDeModulos) {
-            const aulaPendente = mod.lessons?.find(a => !a.concluida);
+            const aulaPendente = mod.lessons?.find((a) => !a.concluida);
             if (aulaPendente) {
               aulaEscolhida = aulaPendente;
               modIdEncontrado = mod.id;
@@ -79,38 +100,64 @@ export default function Aula() {
           }
         }
 
-        if (!aulaEscolhida) {
+        // 3. Fallback: primeira aula do primeiro módulo
+        if (!aulaEscolhida && listaDeModulos[0]?.lessons?.length > 0) {
           aulaEscolhida = listaDeModulos[0].lessons[0];
         }
 
-        setAulaAtiva(aulaEscolhida);
-        setModuloAberto(modIdEncontrado);
+        if (aulaEscolhida) {
+          setAulaAtiva(aulaEscolhida);
+          setModuloAberto(modIdEncontrado);
+        }
       }
     } catch (error) {
-      console.error("Erro ao carregar aulas", error);
-      const msg = error.response?.data?.error || "Não foi possível carregar o conteúdo deste curso.";
+      console.error("Erro ao carregar aulas:", error);
+      const msg =
+        error.response?.data?.error ||
+        "Não foi possível carregar o conteúdo deste curso.";
       toast.error(msg);
-      navigate('/dashboard');
+      navigate("/dashboard");
     } finally {
       setLoading(false);
     }
   }
 
-  // Quando a aula ativa mudar, prepara o player e retoma a posição salva
+  // Lista linearizada de todas as aulas do curso para navegação Anterior / Próxima
+  const todasAulas = useMemo(() => {
+    return (modulos || []).flatMap((mod) =>
+      (mod.lessons || []).map((aula) => ({ ...aula, moduloId: mod.id }))
+    );
+  }, [modulos]);
+
+  const currentIndex = useMemo(() => {
+    return todasAulas.findIndex((a) => a.id === aulaAtiva?.id);
+  }, [todasAulas, aulaAtiva?.id]);
+
+  const aulaAnterior = currentIndex > 0 ? todasAulas[currentIndex - 1] : null;
+  const proximaAula =
+    currentIndex >= 0 && currentIndex < todasAulas.length - 1
+      ? todasAulas[currentIndex + 1]
+      : null;
+
+  // Quando a aula ativa mudar, prepara o player e exibe aviso de retomada se houver posição salva
   useEffect(() => {
     if (!aulaAtiva) return;
 
     setIsPlaying(false);
     setCurrentTime(0);
+    setDuration(0);
     lastSavedPositionRef.current = 0;
 
     const posAnterior = aulaAtiva.lastPosition || 0;
     if (posAnterior > 5) {
       const min = Math.floor(posAnterior / 60);
       const sec = Math.floor(posAnterior % 60);
-      const tempoFormatado = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+      const tempoFormatado = `${min.toString().padStart(2, "0")}:${sec
+        .toString()
+        .padStart(2, "0")}`;
       setRetomadoAviso(`Reprodução retomada a partir de ${tempoFormatado}`);
-      setTimeout(() => setRetomadoAviso(null), 5000);
+      const timeout = setTimeout(() => setRetomadoAviso(null), 5000);
+      return () => clearTimeout(timeout);
     } else {
       setRetomadoAviso(null);
     }
@@ -122,32 +169,47 @@ export default function Aula() {
   };
 
   const toggleModulo = (modId) => {
-    setModuloAberto(moduloAberto === modId ? null : modId);
+    setModuloAberto((prev) => (prev === modId ? null : modId));
   };
 
   const selecionarAula = (aula, modId) => {
-    // Salva a posição da aula atual antes de trocar
     if (aulaAtiva && isPlaying && videoRef.current) {
       salvarProgressoSilencioso(videoRef.current.currentTime);
     }
 
     setAulaAtiva(aula);
-    if (moduloAberto !== modId) {
+    setSearchParams({ lessonId: aula.id });
+    if (modId && moduloAberto !== modId) {
       setModuloAberto(modId);
     }
   };
 
-  // Salva no backend periodicamente ou ao pausar
+  const irParaAulaAnterior = () => {
+    if (aulaAnterior) {
+      selecionarAula(aulaAnterior, aulaAnterior.moduloId);
+    }
+  };
+
+  const irParaProximaAula = () => {
+    if (proximaAula) {
+      selecionarAula(proximaAula, proximaAula.moduloId);
+    }
+  };
+
+  // Salva progresso periodicamente ou ao pausar
   const salvarProgressoSilencioso = async (posicaoSegundos) => {
     if (!aulaAtiva) return;
     const duracaoTotal = videoRef.current?.duration || duration || 1;
-    const percent = Math.min(100, Math.round((posicaoSegundos / duracaoTotal) * 100));
+    const percent = Math.min(
+      100,
+      Math.round((posicaoSegundos / duracaoTotal) * 100)
+    );
 
     try {
       await studentService.salvarProgressoReproducao(aulaAtiva.id, {
         lastPosition: posicaoSegundos,
         percent,
-        completed: percent >= 95
+        completed: percent >= 95,
       });
       lastSavedPositionRef.current = posicaoSegundos;
     } catch (err) {
@@ -157,25 +219,39 @@ export default function Aula() {
 
   const handleMarcarConcluida = async () => {
     if (!aulaAtiva || salvandoProgresso) return;
-    
+
     setSalvandoProgresso(true);
+    const novoEstado = !aulaAtiva.concluida;
+
     try {
-      const response = await studentService.marcarAulaConcluida(aulaAtiva.id);
-      
-      const novosModulos = modulos.map(mod => ({
+      const response = await studentService.salvarProgressoReproducao(
+        aulaAtiva.id,
+        {
+          completed: novoEstado,
+          percent: novoEstado ? 100 : 0,
+        }
+      );
+
+      const concluidaFinal =
+        response?.concluida !== undefined ? response.concluida : novoEstado;
+
+      const novosModulos = modulos.map((mod) => ({
         ...mod,
-        lessons: mod.lessons?.map(aula => 
-          aula.id === aulaAtiva.id ? { ...aula, concluida: response.concluida } : aula
-        ) || []
+        lessons:
+          mod.lessons?.map((aula) =>
+            aula.id === aulaAtiva.id
+              ? { ...aula, concluida: concluidaFinal }
+              : aula
+          ) || [],
       }));
-      
+
       setModulos(novosModulos);
-      setAulaAtiva(prev => ({ ...prev, concluida: response.concluida }));
-      
-      if (response.concluida) {
-        toast.success("Aula concluída com sucesso! 🎉");
+      setAulaAtiva((prev) => ({ ...prev, concluida: concluidaFinal }));
+
+      if (concluidaFinal) {
+        toast.success("Aula marcada como concluída!");
       } else {
-        toast("Aula desmarcada.", { icon: "↩️" });
+        toast("Aula desmarcada.");
       }
     } catch (error) {
       console.error("Erro ao marcar aula:", error);
@@ -193,7 +269,10 @@ export default function Aula() {
       setIsPlaying(false);
       salvarProgressoSilencioso(videoRef.current.currentTime);
     } else {
-      videoRef.current.play().then(() => setIsPlaying(true)).catch(e => console.log(e));
+      videoRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch((e) => console.warn("Reprodução bloqueada:", e));
     }
   };
 
@@ -202,7 +281,6 @@ export default function Aula() {
     const current = videoRef.current.currentTime;
     setCurrentTime(current);
 
-    // Salva periodicamente a cada 10 segundos
     if (Math.abs(current - lastSavedPositionRef.current) >= 10) {
       salvarProgressoSilencioso(current);
     }
@@ -212,8 +290,8 @@ export default function Aula() {
     if (!videoRef.current) return;
     const dur = videoRef.current.duration;
     setDuration(dur);
+    videoRef.current.playbackRate = playbackSpeed;
 
-    // Retoma da posição anterior se existir
     const pos = aulaAtiva?.lastPosition || 0;
     if (pos > 5 && pos < dur - 5) {
       videoRef.current.currentTime = pos;
@@ -234,7 +312,7 @@ export default function Aula() {
     setIsMuted(novoVolume === 0);
     if (videoRef.current) {
       videoRef.current.volume = novoVolume;
-      videoRef.current.muted = (novoVolume === 0);
+      videoRef.current.muted = novoVolume === 0;
     }
   };
 
@@ -256,9 +334,46 @@ export default function Aula() {
   const toggleFullscreen = () => {
     if (!playerContainerRef.current) return;
     if (!document.fullscreenElement) {
-      playerContainerRef.current.requestFullscreen().catch(err => console.log(err));
+      playerContainerRef.current.requestFullscreen().catch(() => {});
     } else {
-      document.exitFullscreen().catch(err => console.log(err));
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  const handlePlayerKeyDown = (e) => {
+    if (!videoRef.current) return;
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+
+    switch (e.key.toLowerCase()) {
+      case " ":
+      case "k":
+        e.preventDefault();
+        togglePlay();
+        break;
+      case "m":
+        e.preventDefault();
+        toggleMute();
+        break;
+      case "f":
+        e.preventDefault();
+        toggleFullscreen();
+        break;
+      case "arrowright":
+        e.preventDefault();
+        videoRef.current.currentTime = Math.min(
+          duration || 0,
+          videoRef.current.currentTime + 5
+        );
+        break;
+      case "arrowleft":
+        e.preventDefault();
+        videoRef.current.currentTime = Math.max(
+          0,
+          videoRef.current.currentTime - 5
+        );
+        break;
+      default:
+        break;
     }
   };
 
@@ -266,152 +381,266 @@ export default function Aula() {
     if (isNaN(seconds) || seconds < 0) return "00:00";
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  // Identificação do tipo de vídeo (YouTube embed vs Arquivo direto)
-  const isYouTubeUrl = (url) => {
-    if (!url) return false;
-    return url.includes('youtube.com') || url.includes('youtu.be');
+    return `${mins.toString().padStart(2, "0")}:${secs
+      .toString()
+      .padStart(2, "0")}`;
   };
 
   const getYouTubeEmbedUrl = (url, startPosition = 0) => {
     if (!url) return "";
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const regExp =
+      /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
-    const startParam = startPosition > 5 ? `&start=${Math.floor(startPosition)}` : '';
-    
+    const startParam =
+      startPosition > 5 ? `&start=${Math.floor(startPosition)}` : "";
+
     if (match && match[2].length === 11) {
-      return `https://www.youtube.com/embed/${match[2]}?autoplay=0&enablejsapi=1${startParam}`;
+      return `https://www.youtube.com/embed/${match[2]}?autoplay=0&rel=0&enablejsapi=1${startParam}`;
     }
     return url;
   };
 
   const isDirectVideo = (url) => {
     if (!url) return false;
-    return url.endsWith('.mp4') || url.endsWith('.webm') || url.includes('/uploads/');
+    return (
+      url.endsWith(".mp4") ||
+      url.endsWith(".webm") ||
+      url.includes("/uploads/") ||
+      url.includes("cloudinary")
+    );
   };
 
   const listaModulos = Array.isArray(modulos) ? modulos : [];
-  const totalAulas = listaModulos.reduce((acc, mod) => acc + (mod.lessons?.length || 0), 0);
-  const aulasConcluidas = listaModulos.reduce((acc, mod) => 
-    acc + (mod.lessons?.filter(aula => aula.concluida).length || 0), 0
+  const totalAulas = listaModulos.reduce(
+    (acc, mod) => acc + (mod.lessons?.length || 0),
+    0
   );
-  const porcentagemProgresso = totalAulas > 0 ? Math.round((aulasConcluidas / totalAulas) * 100) : 0;
+  const aulasConcluidas = listaModulos.reduce(
+    (acc, mod) =>
+      acc + (mod.lessons?.filter((aula) => aula.concluida).length || 0),
+    0
+  );
+  const porcentagemProgresso =
+    totalAulas > 0 ? Math.round((aulasConcluidas / totalAulas) * 100) : 0;
 
-  // Renderização do Skeleton no carregamento inicial
+  const currentLogo = logoUrl && !logoErro ? logoUrl : logoFallback;
+
+  const avatarUrl =
+    usuario?.avatarUrl ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(
+      usuario?.nome || "Aluno"
+    )}&background=008BFF&color=fff&bold=true`;
+
   if (loading) {
     return (
-      <div className={`classroom-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`}>
+      <div
+        className={`classroom-container ${
+          temaEscuro ? "dark-mode" : "light-mode"
+        } futuristic-bg`}
+        aria-busy="true"
+      >
         <header className="navbar-student-dashboard">
-          <div className="logo-text" style={{ fontSize: '22px', fontWeight: '900', letterSpacing: '1.5px', color: '#ffffff' }}>
-            BRASAH
+          <div className="navbar-student-inner">
+            <img
+              src={currentLogo}
+              alt="ABSOLUTE MOBILE"
+              className="navbar-logo-img"
+              onError={() => setLogoErro(true)}
+              decoding="async"
+            />
           </div>
         </header>
-        <main className="classroom-main fade-in-up" style={{ padding: '40px 5%' }}>
-          <div className="skeleton-box" style={{ width: '220px', height: '32px', marginBottom: '24px' }}></div>
+        <main id="main-content" tabIndex={-1} className="classroom-main">
+          <div className="skeleton-box skeleton-back"></div>
           <div className="classroom-grid">
             <div className="classroom-content-left">
-              <div className="skeleton-box" style={{ width: '100%', aspectRatio: '16/9', borderRadius: '16px' }}></div>
-              <div className="skeleton-box" style={{ width: '100%', height: '120px', borderRadius: '16px' }}></div>
+              <div className="skeleton-box skeleton-video"></div>
+              <div className="skeleton-box skeleton-details"></div>
             </div>
-            <div className="skeleton-box" style={{ width: '100%', height: '540px', borderRadius: '16px' }}></div>
+            <div className="skeleton-box skeleton-playlist"></div>
           </div>
         </main>
       </div>
     );
   }
 
+  const tituloAulaAtual = aulaAtiva
+    ? aulaAtiva.title || aulaAtiva.titulo
+    : "Selecione uma aula";
+
   return (
-    <div className={`classroom-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`}>
-      
+    <div
+      className={`classroom-container ${
+        temaEscuro ? "dark-mode" : "light-mode"
+      } futuristic-bg`}
+    >
       {/* NAVBAR */}
       <header className="navbar-student-dashboard">
-        <div className="logo-text" style={{ fontSize: '22px', fontWeight: '900', letterSpacing: '1.5px', color: '#ffffff' }}>
-          BRASAH
-        </div>
-        <div className="navbar-student-profile">
-          <button onClick={toggleTema} className="btn-theme-toggle" title="Alternar Tema">
-            {temaEscuro ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-          <img 
-            src={usuario?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(usuario?.nome || 'Aluno')}&background=9333ea&color=fff`} 
-            alt={usuario?.nome} 
-            className="profile-avatar" 
-          />
-          <div className="profile-info">
-            <span className="profile-name">{usuario?.nome || "Aluno"}</span>
-            <button onClick={handleLogout} className="btn-icon" title="Sair">
-              <LogOut size={16} />
+        <div className="navbar-student-inner">
+          <Link
+            to="/dashboard"
+            className="navbar-logo-link"
+            aria-label="ABSOLUTE MOBILE - Voltar para Meus Cursos"
+          >
+            <img
+              src={currentLogo}
+              alt="ABSOLUTE MOBILE"
+              className="navbar-logo-img"
+              onError={() => setLogoErro(true)}
+              decoding="async"
+            />
+          </Link>
+
+          <div className="navbar-student-profile">
+            <button
+              type="button"
+              onClick={toggleTema}
+              className="btn-theme-toggle"
+              aria-label={
+                temaEscuro ? "Ativar tema claro" : "Ativar tema escuro"
+              }
+              title={temaEscuro ? "Ativar tema claro" : "Ativar tema escuro"}
+            >
+              {temaEscuro ? (
+                <Sun size={20} aria-hidden="true" />
+              ) : (
+                <Moon size={20} aria-hidden="true" />
+              )}
             </button>
+
+            <Link
+              to="/perfil"
+              className="profile-avatar-link"
+              aria-label="Acessar meu perfil"
+              title="Meu Perfil"
+            >
+              <img
+                src={avatarUrl}
+                alt=""
+                aria-hidden="true"
+                className="profile-avatar"
+              />
+            </Link>
+
+            <div className="profile-info">
+              <Link to="/perfil" className="profile-name">
+                {usuario?.nome || "Aluno"}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="btn-icon"
+                title="Sair"
+                aria-label="Encerrar sessão"
+              >
+                <LogOut size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="classroom-main fade-in-up">
-        
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="classroom-main fade-in-up"
+      >
         <div className="classroom-header">
-          <button className="btn-back-dashboard" onClick={() => navigate("/dashboard")}>
-            <ArrowLeft size={18} />
-            Voltar ao Dashboard
-          </button>
-          
+          <div className="classroom-top-links">
+            <button
+              type="button"
+              className="btn-back-dashboard"
+              onClick={() => navigate("/dashboard")}
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+              Voltar ao Dashboard
+            </button>
+
+            <Link to={`/curso/${courseId}`} className="btn-grade-link">
+              Ver Grade Completa
+            </Link>
+          </div>
+
           <div className="classroom-title-area">
             <h1 className="classroom-course-title">{cursoNome}</h1>
+
             <div className="classroom-progress-wrapper">
-              <span className="progress-text">Progresso do Curso: {porcentagemProgresso}%</span>
-              <div className="progress-bar-container">
-                <div className="progress-bar" style={{ width: `${porcentagemProgresso}%`, transition: 'width 0.5s ease' }}></div>
+              <span className="progress-text">
+                Progresso: <strong>{porcentagemProgresso}%</strong>
+              </span>
+              <div
+                className="progress-bar-container"
+                role="progressbar"
+                aria-valuenow={porcentagemProgresso}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Progresso do curso: ${porcentagemProgresso}%`}
+              >
+                <div
+                  className="progress-bar"
+                  style={{ width: `${porcentagemProgresso}%` }}
+                ></div>
               </div>
             </div>
           </div>
         </div>
 
         <div className="classroom-grid">
-          
           <div className="classroom-content-left">
             <div className="video-player-wrapper glass-card">
-              
               {/* Notificação de retomada de vídeo */}
               {retomadoAviso && (
-                <div className="resume-notification-toast">
-                  <Clock size={14} style={{ color: '#c084fc' }} />
+                <div
+                  className="resume-notification-toast"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <Clock size={14} aria-hidden="true" />
                   <span>{retomadoAviso}</span>
                 </div>
               )}
 
-              {/* Player 1: Vídeo Direto (MP4/WebM) com controles customizados avançados */}
+              {/* Player 1: Vídeo Direto (MP4/WebM/Cloudinary) */}
               {aulaAtiva?.videoUrl && isDirectVideo(aulaAtiva.videoUrl) ? (
-                <div ref={playerContainerRef} className="custom-player-wrapper">
+                <div
+                  ref={playerContainerRef}
+                  className="custom-player-wrapper"
+                  tabIndex={0}
+                  onKeyDown={handlePlayerKeyDown}
+                  aria-label={`Player de vídeo: ${tituloAulaAtual}`}
+                >
                   <video
                     ref={videoRef}
                     src={aulaAtiva.videoUrl}
                     className="custom-video-element"
+                    playsInline
                     onClick={togglePlay}
                     onTimeUpdate={handleTimeUpdate}
                     onLoadedMetadata={handleLoadedMetadata}
                     onEnded={() => {
                       setIsPlaying(false);
-                      handleMarcarConcluida();
+                      if (!aulaAtiva.concluida) {
+                        handleMarcarConcluida();
+                      }
                     }}
                   />
 
-                  {/* Botão gigante central ao estar pausado */}
+                  {/* Botão central ao estar pausado */}
                   {!isPlaying && (
-                    <button 
-                      onClick={togglePlay} 
-                      className="video-play-btn" 
-                      style={{ position: 'absolute' }}
+                    <button
+                      type="button"
+                      onClick={togglePlay}
+                      className="video-play-btn video-play-center"
                       aria-label="Reproduzir vídeo"
                     >
-                      <Play fill="currentColor" size={36} />
+                      <Play fill="currentColor" size={34} aria-hidden="true" />
                     </button>
                   )}
 
                   {/* Barra de Controles Inferior */}
                   <div className="player-controls-overlay">
                     <div className="player-seekbar-row">
-                      <input 
+                      <input
                         type="range"
                         className="player-seekbar"
                         min="0"
@@ -425,15 +654,39 @@ export default function Aula() {
 
                     <div className="player-buttons-row">
                       <div className="player-left-group">
-                        <button className="player-ctrl-btn" onClick={togglePlay} aria-label={isPlaying ? "Pausar" : "Reproduzir"}>
-                          {isPlaying ? <Pause size={20} /> : <Play size={20} fill="currentColor" />}
+                        <button
+                          type="button"
+                          className="player-ctrl-btn"
+                          onClick={togglePlay}
+                          aria-label={isPlaying ? "Pausar" : "Reproduzir"}
+                        >
+                          {isPlaying ? (
+                            <Pause size={20} aria-hidden="true" />
+                          ) : (
+                            <Play
+                              size={20}
+                              fill="currentColor"
+                              aria-hidden="true"
+                            />
+                          )}
                         </button>
 
                         <div className="player-volume-control">
-                          <button className="player-ctrl-btn" onClick={toggleMute} aria-label={isMuted ? "Ativar som" : "Desativar som"}>
-                            {isMuted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                          <button
+                            type="button"
+                            className="player-ctrl-btn"
+                            onClick={toggleMute}
+                            aria-label={
+                              isMuted ? "Ativar som" : "Desativar som"
+                            }
+                          >
+                            {isMuted || volume === 0 ? (
+                              <VolumeX size={18} aria-hidden="true" />
+                            ) : (
+                              <Volume2 size={18} aria-hidden="true" />
+                            )}
                           </button>
-                          <input 
+                          <input
                             type="range"
                             min="0"
                             max="1"
@@ -451,23 +704,26 @@ export default function Aula() {
                       </div>
 
                       <div className="player-right-group">
-                        {/* Seletor de Velocidade (0.5x até 2x) */}
-                        <select 
+                        <select
                           className="player-speed-select"
                           value={playbackSpeed}
                           onChange={handleSpeedChange}
                           aria-label="Velocidade de reprodução"
                         >
-                          <option value="0.5">0.5x</option>
-                          <option value="0.75">0.75x</option>
-                          <option value="1">1.0x (Normal)</option>
+                          <option value="1">1x</option>
                           <option value="1.25">1.25x</option>
                           <option value="1.5">1.5x</option>
-                          <option value="2">2.0x</option>
+                          <option value="2">2x</option>
                         </select>
 
-                        <button className="player-ctrl-btn" onClick={toggleFullscreen} title="Tela Cheia" aria-label="Tela Cheia">
-                          <Maximize size={18} />
+                        <button
+                          type="button"
+                          className="player-ctrl-btn"
+                          onClick={toggleFullscreen}
+                          title="Tela Cheia"
+                          aria-label="Tela Cheia"
+                        >
+                          <Maximize size={18} aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -475,116 +731,221 @@ export default function Aula() {
                 </div>
               ) : aulaAtiva?.videoUrl ? (
                 /* Player 2: Embed YouTube/Vimeo */
-                <iframe 
-                  src={getYouTubeEmbedUrl(aulaAtiva.videoUrl, aulaAtiva.lastPosition)} 
-                  title="Player de Vídeo"
-                  frameBorder="0"
+                <iframe
+                  src={getYouTubeEmbedUrl(
+                    aulaAtiva.videoUrl,
+                    aulaAtiva.lastPosition
+                  )}
+                  title={`Vídeo da aula: ${tituloAulaAtual}`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   className="video-iframe"
-                  style={{ width: '100%', height: '100%', borderRadius: '8px', border: 'none' }}
                 ></iframe>
               ) : (
                 /* Placeholder quando não há vídeo cadastrado */
                 <div className="video-placeholder">
-                  <div className="video-play-btn" style={{ opacity: 0.5, cursor: 'default' }}>
-                    <Play fill="currentColor" size={36} />
+                  <div className="video-play-btn disabled" aria-hidden="true">
+                    <Play fill="currentColor" size={34} />
                   </div>
-                  <span style={{ position: 'absolute', bottom: '20px', color: 'var(--text-secondary)', fontSize: '14px' }}>
+                  <span className="video-placeholder-text">
                     Nenhum vídeo anexado a esta aula ainda.
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Detalhes da Aula e Ação de Conclusão */}
-            <div className="lesson-details-card glass-card">
+            {/* Barra de Navegação: Aula Anterior | Concluir | Próxima Aula */}
+            <div className="lesson-navigation-footer glass-card">
+              <button
+                type="button"
+                className="btn-nav-lesson"
+                onClick={irParaAulaAnterior}
+                disabled={!aulaAnterior}
+                title={
+                  aulaAnterior
+                    ? `Voltar para: ${
+                        aulaAnterior.title || aulaAnterior.titulo
+                      }`
+                    : "Primeira aula do curso"
+                }
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>Aula Anterior</span>
+              </button>
+
+              <button
+                type="button"
+                className={`btn-complete-lesson-action ${
+                  aulaAtiva?.concluida ? "completed" : ""
+                }`}
+                onClick={handleMarcarConcluida}
+                disabled={!aulaAtiva || salvandoProgresso}
+                aria-pressed={Boolean(aulaAtiva?.concluida)}
+              >
+                {salvandoProgresso ? (
+                  <>
+                    <Loader2
+                      size={18}
+                      className="spinner-icon"
+                      aria-hidden="true"
+                    />
+                    <span>Salvando...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                    <span>
+                      {aulaAtiva?.concluida
+                        ? "Concluída (Desmarcar)"
+                        : "Marcar como Concluída"}
+                    </span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className="btn-nav-lesson"
+                onClick={irParaProximaAula}
+                disabled={!proximaAula}
+                title={
+                  proximaAula
+                    ? `Avançar para: ${
+                        proximaAula.title || proximaAula.titulo
+                      }`
+                    : "Última aula do curso"
+                }
+              >
+                <span>Próxima Aula</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Detalhes da Aula */}
+            <article className="lesson-details-card glass-card">
               <div className="lesson-info">
-                <h2>{aulaAtiva ? aulaAtiva.title || aulaAtiva.titulo : "Selecione uma aula"}</h2>
+                <h2>{tituloAulaAtual}</h2>
                 <p>
-                  {aulaAtiva?.description || "Acompanhe a aula com atenção, pratique os conceitos cinematográficos e aplique no seu fluxo de edição."}
+                  {aulaAtiva?.description ||
+                    "Acompanhe a aula com atenção, pratique os conceitos apresentados e aplique no seu fluxo de captação e edição no celular."}
                 </p>
                 {aulaAtiva?.duration && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#c084fc', marginTop: '10px' }}>
-                    <Clock size={14} /> Duração: {aulaAtiva.duration} min
+                  <span className="lesson-meta-duration">
+                    <Clock size={14} aria-hidden="true" />
+                    Duração: {aulaAtiva.duration} min
                   </span>
                 )}
               </div>
-              
-              <button 
-                className={`btn-primary btn-concluir ${aulaAtiva?.concluida ? 'concluida' : ''}`}
-                onClick={handleMarcarConcluida}
-                disabled={!aulaAtiva || salvandoProgresso}
-                style={{ minWidth: '220px' }}
-              >
-                {salvandoProgresso ? (
-                  <Loader2 size={20} className="spinner-icon" style={{ animation: 'spin 1s linear infinite' }} />
-                ) : (
-                  <CheckCircle2 size={20} />
-                )}
-                {aulaAtiva?.concluida ? "Desmarcar aula" : "Marcar como concluída"}
-              </button>
-            </div>
+            </article>
           </div>
 
           {/* SIDEBAR PLAYLIST */}
-          <aside className="classroom-sidebar glass-card">
-            <h3 className="sidebar-title">Conteúdo do curso</h3>
+          <aside
+            className="classroom-sidebar glass-card"
+            aria-label="Conteúdo do curso"
+          >
+            <div className="sidebar-header-box">
+              <h2 className="sidebar-title">Conteúdo do curso</h2>
+              <span className="sidebar-summary">
+                {aulasConcluidas}/{totalAulas} aulas concluídas
+              </span>
+            </div>
+
             <div className="playlist-container">
-              {listaModulos.length === 0 && (
-                <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+              {listaModulos.length === 0 ? (
+                <div className="playlist-empty">
                   <p>Nenhum módulo cadastrado neste curso.</p>
                 </div>
-              )}
-              
-              {listaModulos.map((modulo) => {
-                const estaAberto = moduloAberto === modulo.id;
-                
-                return (
-                  <div key={modulo.id} className="module-accordion">
-                    <button className="module-header" onClick={() => toggleModulo(modulo.id)}>
-                      <div className="module-header-text">
-                        <span className="module-title">{modulo.title || modulo.titulo}</span>
-                        <span className="module-stats">
-                          {modulo.lessons?.filter(a => a.concluida).length || 0}/{modulo.lessons?.length || 0} aulas
-                        </span>
-                      </div>
-                      {estaAberto ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                    </button>
+              ) : (
+                listaModulos.map((modulo) => {
+                  const estaAberto = moduloAberto === modulo.id;
+                  const aulasMod = modulo.lessons || [];
+                  const panelId = `playlist-mod-${modulo.id}`;
 
-                    <div className={`module-lessons-list ${estaAberto ? 'open' : ''}`}>
-                      {(!modulo.lessons || modulo.lessons.length === 0) && (
-                        <span style={{ padding: '12px 24px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                          Sem aulas neste módulo.
-                        </span>
-                      )}
-                      
-                      {modulo.lessons && modulo.lessons.map((aula) => (
-                        <button 
-                          key={aula.id}
-                          className={`playlist-item ${aulaAtiva?.id === aula.id ? 'active' : ''}`}
-                          onClick={() => selecionarAula(aula, modulo.id)}
-                        >
-                          <div className="playlist-item-icon">
-                            {aula.concluida ? (
-                              <CheckCircle2 size={18} className="icon-checked" style={{ color: '#a855f7' }} />
-                            ) : (
-                              <Circle size={18} className="icon-unchecked" />
-                            )}
-                          </div>
-                          <div className="playlist-item-text">
-                            <span className="lesson-title">{aula.title || aula.titulo}</span>
-                            {aula.duration && <span className="lesson-duration">{aula.duration} min</span>}
-                          </div>
-                        </button>
-                      ))}
+                  return (
+                    <div key={modulo.id} className="module-accordion">
+                      <button
+                        type="button"
+                        className="module-header"
+                        aria-expanded={estaAberto}
+                        aria-controls={panelId}
+                        onClick={() => toggleModulo(modulo.id)}
+                      >
+                        <div className="module-header-text">
+                          <span className="module-title">
+                            {modulo.title || modulo.titulo}
+                          </span>
+                          <span className="module-stats">
+                            {aulasMod.filter((a) => a.concluida).length}/
+                            {aulasMod.length} aulas
+                          </span>
+                        </div>
+                        {estaAberto ? (
+                          <ChevronUp size={20} aria-hidden="true" />
+                        ) : (
+                          <ChevronDown size={20} aria-hidden="true" />
+                        )}
+                      </button>
+
+                      <div
+                        id={panelId}
+                        className={`module-lessons-list ${
+                          estaAberto ? "open" : ""
+                        }`}
+                      >
+                        {aulasMod.length === 0 ? (
+                          <span className="module-empty-lessons">
+                            Sem aulas neste módulo.
+                          </span>
+                        ) : (
+                          aulasMod.map((aula) => {
+                            const isAtiva = aulaAtiva?.id === aula.id;
+                            return (
+                              <button
+                                key={aula.id}
+                                type="button"
+                                className={`playlist-item ${
+                                  isAtiva ? "active" : ""
+                                }`}
+                                aria-current={isAtiva ? "true" : undefined}
+                                onClick={() => selecionarAula(aula, modulo.id)}
+                              >
+                                <div className="playlist-item-icon">
+                                  {aula.concluida ? (
+                                    <CheckCircle2
+                                      size={18}
+                                      className="icon-checked"
+                                      aria-label="Concluída"
+                                    />
+                                  ) : (
+                                    <Circle
+                                      size={18}
+                                      className="icon-unchecked"
+                                      aria-label="Não concluída"
+                                    />
+                                  )}
+                                </div>
+                                <div className="playlist-item-text">
+                                  <span className="lesson-title">
+                                    {aula.title || aula.titulo}
+                                  </span>
+                                  {aula.duration && (
+                                    <span className="lesson-duration">
+                                      {aula.duration} min
+                                    </span>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </aside>
-
         </div>
       </main>
     </div>

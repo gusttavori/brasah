@@ -1,29 +1,32 @@
 /* ============================================================
-   RODAPÉ (FOOTER) SECTION
+   RODAPÉ (FOOTER) SECTION - ESCOPO ISOLADO
    ============================================================ */
 .rodape-container {
   position: relative;
-  background-color: transparent; /* Funde-se com o fundo global do site */
+  width: 100%;
+  background-color: #050811;
   color: #ffffff;
   padding: 80px 5% 40px 5%;
-  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Outfit', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   overflow: hidden;
   z-index: 5;
+  box-sizing: border-box;
 }
 
 /* Brilho neon sutil na borda superior */
-.rodape-glow {
+.rodape-container .rodape-glow {
   position: absolute;
   top: 0;
   left: 50%;
   transform: translateX(-50%);
   width: 60%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(176, 38, 255, 0.4), transparent);
-  box-shadow: 0 0 30px rgba(176, 38, 255, 0.6);
+  background: linear-gradient(90deg, transparent, rgba(0, 139, 255, 0.45), transparent);
+  box-shadow: 0 0 30px rgba(0, 139, 255, 0.6);
+  pointer-events: none;
 }
 
-.rodape-conteudo {
+.rodape-container .rodape-conteudo {
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -31,160 +34,199 @@
 /* ============================================================
    LAYOUT SUPERIOR (GRID)
    ============================================================ */
-.rodape-superior {
+.rodape-container .rodape-superior {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr; /* A marca ocupa mais espaço */
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 60px;
-  margin-bottom: 60px;
+  margin-bottom: 56px;
 }
 
 /* Identidade Visual (Logo Text) */
-.rodape-marca .logo-text {
+.rodape-container .rodape-marca .logo-text {
   font-size: 26px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #ffffff;
   margin-bottom: 16px;
 }
 
-.rodape-marca .logo-highlight {
-  color: #c952ff;
+.rodape-container .rodape-marca .rodape-logo-img {
+  height: 50px;
+  width: auto;
+  max-width: 210px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 16px;
 }
 
-.rodape-descricao {
+.rodape-container .rodape-descricao {
   font-size: 15px;
-  color: #a1a1aa;
-  line-height: 1.6;
-  max-width: 340px;
+  color: #94a3b8;
+  line-height: 1.65;
+  max-width: 350px;
+  margin: 0;
 }
 
 /* Colunas de Links */
-.rodape-coluna h3 {
-  font-size: 16px;
+.rodape-container .rodape-coluna h3 {
+  font-size: 15px;
   font-weight: 700;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: #ffffff;
 }
 
-.rodape-coluna ul {
+.rodape-container .rodape-coluna ul {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 6px;
 }
 
-.rodape-coluna ul li a {
-  color: #a1a1aa;
+.rodape-container .rodape-coluna ul li a {
+  color: #94a3b8;
   text-decoration: none;
   font-size: 15px;
-  transition: all 0.3s ease;
-  display: inline-block;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.25s ease, transform 0.25s ease;
 }
 
-.rodape-coluna ul li a:hover {
-  color: #c952ff;
-  transform: translateX(6px); /* Efeito de deslizar pro lado */
+.rodape-container .rodape-coluna ul li a:hover {
+  color: #4DAEFF;
+  transform: translateX(6px);
 }
 
 /* ============================================================
    ÍCONES DE REDES SOCIAIS
    ============================================================ */
-.rodape-icones {
+.rodape-container .rodape-icones {
   display: flex;
-  gap: 16px;
+  gap: 14px;
 }
 
-.social-icon {
+.rodape-container .social-icon {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(0, 139, 255, 0.08);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 139, 255, 0.22);
+  transition: all 0.25s ease;
 }
 
-.social-icon:hover {
-  background: rgba(176, 38, 255, 0.2);
-  border-color: rgba(176, 38, 255, 0.4);
-  color: #ff0f7b;
-  transform: translateY(-5px); /* Efeito de "pulo" no hover */
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+.rodape-container .social-icon:hover {
+  background: rgba(0, 139, 255, 0.2);
+  border-color: #008BFF;
+  color: #4DAEFF;
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 139, 255, 0.25);
 }
 
 /* ============================================================
    INFERIOR E DIVISOR
    ============================================================ */
-.rodape-divisor {
+.rodape-container .rodape-divisor {
   border: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-  margin-bottom: 30px;
+  background: linear-gradient(90deg, transparent, rgba(0, 139, 255, 0.2), transparent);
+  margin: 0 0 28px 0;
 }
 
-.rodape-inferior {
+.rodape-container .rodape-inferior {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  color: #71717a;
+  color: #94a3b8;
 }
 
-.rodape-inferior strong {
-  color: #e4e4e7;
+.rodape-container .rodape-inferior p {
+  margin: 0;
 }
 
-.rodape-creditos {
+.rodape-container .rodape-inferior strong {
+  color: #f8fafc;
+}
+
+.rodape-container .rodape-creditos {
   font-size: 13px;
 }
 
-.dev-name {
+.rodape-container .dev-name {
   font-weight: 800;
-  color: #c952ff;
+  color: #4DAEFF;
   letter-spacing: 1px;
-  transition: color 0.3s ease;
+  transition: color 0.25s ease;
 }
 
-.dev-name:hover {
-  color: #ff0f7b;
+.rodape-container .dev-name:hover {
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rodape-container .rodape-coluna ul li a,
+  .rodape-container .social-icon {
+    transition: none;
+  }
+
+  .rodape-container .rodape-coluna ul li a:hover,
+  .rodape-container .social-icon:hover {
+    transform: none;
+  }
 }
 
 /* ============================================================
-   RESPONSIVIDADE (MOBILE)
+   RESPONSIVIDADE (MOBILE & TABLET)
    ============================================================ */
-@media (max-width: 768px) {
-  .rodape-container {
-    padding: 60px 20px 30px 20px;
-  }
-
-  .rodape-superior {
+@media (max-width: 860px) {
+  .rodape-container .rodape-superior {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 36px;
     text-align: center;
   }
 
-  .rodape-descricao {
+  .rodape-container .rodape-marca .rodape-logo-img {
+    margin: 0 auto 16px auto;
+  }
+
+  .rodape-container .rodape-descricao {
     margin: 0 auto;
   }
 
-  .rodape-icones {
+  .rodape-container .rodape-coluna ul {
+    align-items: center;
+  }
+
+  .rodape-container .rodape-coluna ul li a {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+
+  .rodape-container .rodape-coluna ul li a:hover {
+    transform: none;
+  }
+
+  .rodape-container .rodape-icones {
     justify-content: center;
   }
+}
 
-  .rodape-coluna ul li a:hover {
-    transform: none; /* Tira o efeito de deslizar no mobile */
-    color: #ff0f7b;
+@media (max-width: 600px) {
+  .rodape-container {
+    padding: 60px 20px 32px 20px;
   }
 
-  .rodape-inferior {
+  .rodape-container .rodape-inferior {
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     text-align: center;
   }
 }

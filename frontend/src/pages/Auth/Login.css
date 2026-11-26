@@ -1,138 +1,191 @@
 /* ============================================================
-    LOGIN CONTAINER (CENTRALIZAÇÃO TOTAL)
-    ============================================================ */
+   LOGIN CONTAINER (CENTRALIZAÇÃO TOTAL & RESPONSIVA)
+   ============================================================ */
 .login-container {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 80px 20px 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  background-color: #030303;
+  background-color: var(--bg-deep, #050811);
+}
+
+.auth-logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  text-decoration: none;
+}
+
+.auth-logo-img {
+  height: 44px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.auth-logo-link:hover .auth-logo-img {
+  transform: scale(1.03);
+  filter: drop-shadow(0 0 12px rgba(0, 139, 255, 0.45));
 }
 
 /* Botão de Voltar */
 .btn-back {
   position: absolute;
-  top: 40px;
-  left: 40px;
+  top: 28px;
+  left: 32px;
+  min-height: 44px;
+  padding: 8px 14px;
   background: transparent;
-  border: none;
-  color: #a1a1aa;
-  display: flex;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text-secondary, #94a3b8);
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-weight: 500;
-  transition: color 0.3s ease;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.25s ease;
   z-index: 10;
 }
 
 .btn-back:hover {
-  color: #ffffff;
+  color: var(--text-primary, #ffffff);
+  background: rgba(0, 139, 255, 0.08);
+  border-color: rgba(0, 139, 255, 0.25);
 }
 
 /* ============================================================
-    LOGIN CARD (GLASSMORPHISM)
-    ============================================================ */
+   LOGIN CARD (GLASSMORPHISM)
+   ============================================================ */
 .login-card {
   width: 100%;
   max-width: 450px;
-  padding: 50px 40px;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 44px 36px;
+  background: var(--card-bg, rgba(10, 18, 36, 0.65));
   backdrop-filter: blur(25px);
   -webkit-backdrop-filter: blur(25px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--card-border, rgba(0, 139, 255, 0.18));
   border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--card-shadow, 0 25px 50px -12px rgba(0, 0, 0, 0.5));
   text-align: center;
   z-index: 2;
 }
 
 .login-header h1 {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 800;
+  color: var(--text-primary, #ffffff);
   margin-bottom: 8px;
-  letter-spacing: -1px;
+  letter-spacing: -0.8px;
 }
 
 .login-header p {
-  color: #a1a1aa;
+  color: var(--text-secondary, #94a3b8);
   font-size: 14px;
   margin-bottom: 24px;
 }
 
 /* ============================================================
-    SELETOR DE TIPO DE LOGIN (TABS)
-    ============================================================ */
+   SELETOR DE TIPO DE LOGIN (TABS)
+   ============================================================ */
 .login-type-selector {
   display: flex;
-  background: rgba(255, 255, 255, 0.05);
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
   border-radius: 12px;
   padding: 4px;
-  margin-bottom: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 28px;
+  border: 1px solid rgba(0, 139, 255, 0.14);
+}
+
+.light-mode .login-type-selector {
+  background: rgba(15, 23, 42, 0.05);
 }
 
 .type-btn {
   flex: 1;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px;
+  padding: 10px 12px;
   background: transparent;
-  border: none;
-  color: #a1a1aa;
+  border: 1px solid transparent;
+  color: var(--text-secondary, #94a3b8);
   font-size: 14px;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 9px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
 .type-btn:hover {
-  color: #fff;
+  color: var(--text-primary, #ffffff);
 }
 
-/* Estado Ativo: Aluno (Roxo) */
+/* Estado Ativo: Aluno (Azul Absolute #008BFF) */
 .type-btn.active-aluno {
-  background: rgba(176, 38, 255, 0.15);
-  color: #c952ff;
-  box-shadow: 0 2px 10px rgba(176, 38, 255, 0.1);
-  border: 1px solid rgba(176, 38, 255, 0.3);
+  background: var(--primary-soft, rgba(0, 139, 255, 0.15));
+  color: var(--primary, #008BFF);
+  box-shadow: 0 2px 10px rgba(0, 139, 255, 0.15);
+  border-color: var(--primary-border, rgba(0, 139, 255, 0.35));
 }
 
-/* Estado Ativo: Admin (Branco - Ajustado) */
+.light-mode .type-btn.active-aluno {
+  color: var(--primary-dark, #0056B3);
+}
+
+/* Estado Ativo: Admin */
 .type-btn.active-admin {
   background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
-  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.light-mode .type-btn.active-admin {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
 }
 
 /* ============================================================
-    CAIXA DE MENSAGEM DE ERRO
-    ============================================================ */
+   CAIXA DE MENSAGEM DE ERRO
+   ============================================================ */
 .error-message-box {
-  background-color: rgba(255, 0, 0, 0.05);
-  color: #ff4d4d;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 15px;
-  border: 1px solid rgba(255, 77, 77, 0.3);
-  font-size: 14px;
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  font-size: 13.5px;
+  line-height: 1.45;
   text-align: center;
   font-weight: 500;
 }
 
+.light-mode .error-message-box {
+  color: #b91c1c;
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
 /* ============================================================
-    FORMULÁRIO E INPUTS
-    ============================================================ */
+   FORMULÁRIO E INPUTS
+   ============================================================ */
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   text-align: left;
 }
 
@@ -146,18 +199,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
 .input-group label {
   font-size: 14px;
-  font-weight: 500;
-  color: #e4e4e7;
+  font-weight: 600;
+  color: var(--text-primary, #e4e4e7);
 }
 
 .forgot-link {
   font-size: 13px;
-  color: #c952ff;
+  color: var(--primary-light, #4DAEFF);
   text-decoration: none;
+  font-weight: 600;
+}
+
+.light-mode .forgot-link {
+  color: var(--primary-dark, #0056B3);
 }
 
 .forgot-link:hover {
@@ -173,102 +232,162 @@
 
 .input-wrapper input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 14px 16px 14px 45px !important; 
+  min-height: 48px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 13px 46px 13px 44px;
   border-radius: 12px;
-  color: #ffffff;
+  color: var(--text-primary, #ffffff);
   font-size: 15px;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   outline: none;
 }
 
+.light-mode .input-wrapper input {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+}
+
 .input-wrapper input::placeholder {
-  color: rgba(161, 161, 170, 0.5);
+  color: rgba(148, 163, 184, 0.6);
   font-size: 14px;
 }
 
 .input-wrapper input:focus {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: #c952ff;
-  box-shadow: 0 0 15px rgba(176, 38, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--primary, #008BFF);
+  box-shadow: 0 0 0 3px rgba(0, 139, 255, 0.2);
+}
+
+.light-mode .input-wrapper input:focus {
+  background: #ffffff;
+}
+
+/* Evita fundo amarelo/branco padrão do navegador no autofill */
+.input-wrapper input:-webkit-autofill,
+.input-wrapper input:-webkit-autofill:hover,
+.input-wrapper input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #0b1426 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.light-mode .input-wrapper input:-webkit-autofill,
+.light-mode .input-wrapper input:-webkit-autofill:hover,
+.light-mode .input-wrapper input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0f172a;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
 }
 
 .input-icon {
   position: absolute;
-  left: 16px;
-  color: #71717a;
+  left: 15px;
+  color: var(--text-secondary, #94a3b8);
   pointer-events: none;
   z-index: 5;
 }
 
 .toggle-password {
   position: absolute;
-  right: 15px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
   background: transparent;
   border: none;
-  color: #71717a;
+  border-radius: 8px;
+  color: var(--text-secondary, #94a3b8);
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
   z-index: 5;
-  transition: color 0.2s;
+  transition: all 0.2s ease;
 }
 
 .toggle-password:hover {
-  color: #ffffff;
+  color: var(--text-primary, #ffffff);
+  background: rgba(0, 139, 255, 0.1);
 }
 
 /* ============================================================
-    BOTÕES DE AÇÃO
-    ============================================================ */
+   BOTÕES DE AÇÃO
+   ============================================================ */
 .btn-log {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 6px;
   justify-content: center;
   transition: all 0.3s ease;
 }
 
-/* Estilo do botão para Admin (Branco - Ajustado) */
+/* Estilo do botão para Admin */
 .btn-admin-log {
-  background: linear-gradient(135deg, #111, #222);
-  border: 1px solid #ffffff;
-  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
-  color: #fff;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  color: #ffffff;
 }
 
-.btn-admin-log:hover {
-  background: linear-gradient(135deg, #1a1a1a, #333);
+.btn-admin-log:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1e293b, #334155);
+  border-color: #ffffff;
   box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15);
   transform: translateY(-2px);
 }
 
 .login-footer {
-  margin-top: 32px;
+  margin-top: 28px;
   font-size: 14px;
-  color: #71717a;
+  color: var(--text-secondary, #94a3b8);
 }
 
 .login-footer a {
-  color: #ffffff;
+  color: var(--text-primary, #ffffff);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .login-footer a:hover {
-  color: #c952ff;
+  color: var(--primary-light, #4DAEFF);
+  text-decoration: underline;
 }
 
-/* Responsividade Mobile */
-@media (max-width: 480px) {
-  .login-card {
-    border: none;
-    background: transparent;
-    backdrop-filter: none;
-    padding: 30px 20px;
+.light-mode .login-footer a:hover {
+  color: var(--primary-dark, #0056B3);
+}
+
+/* ============================================================
+   RESPONSIVIDADE MOBILE
+   ============================================================ */
+@media (max-width: 540px) {
+  .login-container {
+    padding: 76px 16px 32px;
+    align-items: flex-start;
   }
+
   .btn-back {
-    top: 20px;
-    left: 20px;
+    top: 16px;
+    left: 16px;
+  }
+
+  .login-card {
+    padding: 32px 22px;
+    border-radius: 20px;
+  }
+
+  .login-header h1 {
+    font-size: 26px;
+  }
+
+  /* Evita zoom automático no iOS Safari */
+  .input-wrapper input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-logo-img {
+    height: 36px;
+    max-width: 185px;
   }
 }

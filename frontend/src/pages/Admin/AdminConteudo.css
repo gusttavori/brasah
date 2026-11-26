@@ -1,26 +1,30 @@
 /* ============================================================
-   VARIÁVEIS DE TEMA (Admin)
+   VARIÁVEIS DE TEMA GLOBAIS DO PAINEL ADMIN
    ============================================================ */
 .admin-container.dark-mode {
-  --bg-color: #030303;
+  --bg-color: #050811;
   --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --card-bg: rgba(255, 255, 255, 0.03);
-  --card-border: rgba(255, 255, 255, 0.05);
-  --hover-bg: rgba(255, 255, 255, 0.05);
-  --active-bg: rgba(176, 38, 255, 0.15);
-  --border-color: rgba(255, 255, 255, 0.1);
+  --text-secondary: #94a3b8;
+  --card-bg: rgba(10, 18, 36, 0.72);
+  --card-border: rgba(0, 139, 255, 0.2);
+  --hover-bg: rgba(0, 139, 255, 0.08);
+  --active-bg: rgba(0, 139, 255, 0.16);
+  --border-color: rgba(0, 139, 255, 0.22);
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --subpanel-bg: rgba(3, 7, 18, 0.45);
 }
 
 .admin-container.light-mode {
-  --bg-color: #f4f4f5;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
+  --bg-color: #f8fafc;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --card-bg: #ffffff;
-  --card-border: rgba(0, 0, 0, 0.08);
-  --hover-bg: rgba(0, 0, 0, 0.03);
-  --active-bg: rgba(176, 38, 255, 0.1);
-  --border-color: rgba(0, 0, 0, 0.1);
+  --card-border: rgba(0, 139, 255, 0.22);
+  --hover-bg: rgba(0, 139, 255, 0.06);
+  --active-bg: rgba(0, 139, 255, 0.14);
+  --border-color: rgba(15, 23, 42, 0.12);
+  --input-bg: #ffffff;
+  --subpanel-bg: #f1f5f9;
 }
 
 .admin-container {
@@ -30,123 +34,167 @@
   color: var(--text-primary);
   display: flex;
   overflow-x: hidden;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ============================================================
-   ÁREA PRINCIPAL (CONTEÚDO)
+   ÁREA PRINCIPAL (CONTEÚDO COMPARTILHADO ADMIN)
    ============================================================ */
 .admin-main {
   flex: 1;
   padding: 40px 5%;
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
+  outline: none;
 }
 
 .admin-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
   gap: 20px;
 }
 
 .admin-title {
-  font-size: 32px;
+  font-size: clamp(24px, 3vw, 32px);
   font-weight: 800;
-  margin-bottom: 8px;
-  letter-spacing: -1px;
+  margin: 0 0 8px;
+  letter-spacing: -0.8px;
+  color: var(--text-primary);
 }
 
 .admin-subtitle {
   color: var(--text-secondary);
-  font-size: 16px;
+  font-size: 15px;
+  margin: 0;
 }
 
 /* ============================================================
-   ESTADOS DE CARREGAMENTO E VAZIO
+   ESTADOS DE CARREGAMENTO E CATÁLOGO VAZIO
    ============================================================ */
-.loading-container {
+.admin-conteudo-page .btn-new-course {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+.admin-conteudo-page .courses-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.admin-conteudo-page .course-skeleton-card {
+  height: 330px;
+  border-radius: 16px;
+}
+
+.admin-conteudo-page .loading-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80px 0;
+  gap: 14px;
+  padding: 64px 24px;
   color: var(--text-secondary);
-  gap: 16px;
+  text-align: center;
 }
 
-.spinner-icon {
+.admin-conteudo-page .spinner-icon {
   animation: spin 1s linear infinite;
-  color: #c952ff;
+  color: #008BFF;
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.empty-catalog {
+.admin-conteudo-page .empty-catalog {
   grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80px 20px;
+  padding: 64px 24px;
   text-align: center;
   border: 1px dashed var(--border-color);
   border-radius: 16px;
-  background: transparent;
+  background: var(--card-bg);
 }
 
-.empty-icon {
-  color: var(--text-secondary);
-  margin-bottom: 20px;
-  opacity: 0.5;
+.admin-conteudo-page .empty-icon-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: rgba(0, 139, 255, 0.14);
+  border: 1px solid rgba(0, 139, 255, 0.3);
+  color: #008BFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
 }
 
-.empty-catalog h3 {
+.admin-conteudo-page .empty-catalog h3 {
   font-size: 20px;
+  font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 8px;
+  margin: 0 0 8px;
 }
 
-.empty-catalog p {
+.admin-conteudo-page .empty-catalog p {
   color: var(--text-secondary);
+  max-width: 420px;
+  margin: 0 auto 22px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-conteudo-page .btn-create-first {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
 }
 
 /* ============================================================
    GRID DE CURSOS (VITRINE ADMIN)
    ============================================================ */
-.courses-grid {
+.admin-conteudo-page .courses-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 24px;
   margin-top: 24px;
 }
 
-.admin-course-card,
-.course-admin-card {
+.admin-conteudo-page .admin-course-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: 16px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    border-color 0.25s ease;
   position: relative;
 }
 
-.admin-course-card:hover,
-.course-admin-card:hover {
+.admin-conteudo-page .admin-course-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
-  border-color: rgba(176, 38, 255, 0.35);
+  border-color: rgba(0, 139, 255, 0.45);
 }
 
-.course-thumbnail-area,
-.course-thumb {
+.admin-conteudo-page .course-thumbnail-area {
   width: 100%;
   height: 180px;
   background: var(--hover-bg);
@@ -158,158 +206,388 @@
   position: relative;
 }
 
-.course-thumbnail-img,
-.course-thumb img {
+.admin-conteudo-page .course-thumbnail-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 0.45s ease;
 }
 
-.admin-course-card:hover .course-thumbnail-img,
-.course-admin-card:hover .course-thumb img {
+.admin-conteudo-page .admin-course-card:hover .course-thumbnail-img {
   transform: scale(1.05);
 }
 
-.course-overlay-badge {
+.admin-conteudo-page .course-overlay-badge {
   position: absolute;
   bottom: 12px;
   right: 12px;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(5, 8, 17, 0.82);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(0, 139, 255, 0.35);
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: 999px;
 }
 
-.thumb-placeholder {
-  color: var(--text-secondary);
-  opacity: 0.5;
-}
-
-.course-card-body,
-.course-info {
+.admin-conteudo-page .course-card-body {
   padding: 20px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
 }
 
-.course-title-text,
-.course-title {
+.admin-conteudo-page .course-title-text {
   font-size: 18px;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 8px;
+  margin: 0 0 8px;
   line-height: 1.35;
 }
 
-.course-desc-text,
-.course-desc {
+.admin-conteudo-page .course-desc-text {
   font-size: 13.5px;
   color: var(--text-secondary);
-  margin-bottom: 20px;
+  margin: 0 0 20px;
   flex-grow: 1;
-  line-height: 1.5;
+  line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.course-card-actions,
-.course-actions {
+.admin-conteudo-page .course-card-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
   align-items: center;
 }
 
-.btn-manage-curriculum {
+.admin-conteudo-page .btn-manage-curriculum {
   flex: 1;
+  min-height: 40px;
   justify-content: center;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--active-bg, rgba(176, 38, 255, 0.12));
-  border: 1px solid rgba(176, 38, 255, 0.3);
-  color: #c952ff;
-  display: flex;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: var(--active-bg);
+  border: 1px solid rgba(0, 139, 255, 0.35);
+  color: #008BFF;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.btn-manage-curriculum:hover {
-  background: #c952ff;
+.admin-conteudo-page .btn-manage-curriculum:hover {
+  background: #008BFF;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(176, 38, 255, 0.3);
+  box-shadow: 0 4px 14px rgba(0, 139, 255, 0.35);
 }
 
-.btn-delete-course {
-  padding: 10px;
-  border-radius: 8px;
+.admin-conteudo-page .btn-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
   background: transparent;
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
   transition: all 0.2s ease;
 }
 
-.btn-delete-course:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.35);
+.admin-conteudo-page .btn-card-icon.edit:hover {
+  background: rgba(0, 139, 255, 0.12);
+  color: #008BFF;
+  border-color: rgba(0, 139, 255, 0.4);
 }
 
-.btn-action-small {
-  flex: 1;
-  justify-content: center;
-  padding: 10px;
-  border-radius: 8px;
+.admin-conteudo-page .btn-card-icon.delete:hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+/* ============================================================
+   CONSTRUTOR DE CURRÍCULO (MÓDULOS E AULAS - AdminCursoDetalhes)
+   ============================================================ */
+.admin-conteudo-page .btn-back-vitrine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
   background: var(--hover-bg);
   border: 1px solid var(--card-border);
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  color: #008BFF;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.btn-action-small:hover {
-  background: var(--border-color);
+.admin-conteudo-page .btn-back-vitrine:hover {
+  background: #008BFF;
+  border-color: #008BFF;
+  color: #ffffff;
+  transform: translateX(-2px);
+}
+
+.admin-conteudo-page .curriculum-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.admin-conteudo-page .admin-module-card {
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.admin-conteudo-page .admin-module-card:hover,
+.admin-conteudo-page .admin-module-card.open {
+  border-color: rgba(0, 139, 255, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.admin-conteudo-page .admin-module-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+}
+
+.admin-conteudo-page .module-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-conteudo-page .drag-handle,
+.admin-conteudo-page .btn-toggle-module {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.admin-conteudo-page .drag-handle {
+  cursor: grab;
+}
+
+.admin-conteudo-page .drag-handle:active {
+  cursor: grabbing;
+}
+
+.admin-conteudo-page .btn-toggle-module {
+  cursor: pointer;
+}
+
+.admin-conteudo-page .drag-handle:hover,
+.admin-conteudo-page .btn-toggle-module:hover {
+  background: var(--active-bg);
+  border-color: rgba(0, 139, 255, 0.45);
+  color: #008BFF;
+}
+
+.admin-conteudo-page .module-title-wrapper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-conteudo-page .module-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--text-primary);
+  line-height: 1.35;
 }
 
-.btn-action-small.delete:hover {
-  background: rgba(239, 68, 68, 0.1);
+.admin-conteudo-page .module-lessons-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--active-bg);
+  border: 1px solid rgba(0, 139, 255, 0.3);
+  color: #008BFF;
+}
+
+.admin-conteudo-page .module-header-actions,
+.admin-conteudo-page .lesson-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-conteudo-page .btn-action-small {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-conteudo-page .btn-action-small.edit:hover {
+  background: rgba(0, 139, 255, 0.14);
+  border-color: rgba(0, 139, 255, 0.45);
+  color: #008BFF;
+}
+
+.admin-conteudo-page .btn-action-small.delete:hover {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.45);
   color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.3);
 }
 
+/* Conteúdo Expansível (Aulas do Módulo) */
+.admin-conteudo-page .admin-module-content {
+  display: none;
+  padding: 18px 22px 22px;
+  border-top: 1px solid var(--border-color);
+  background: var(--subpanel-bg);
+}
+
+.admin-conteudo-page .admin-module-content.show {
+  display: block;
+}
+
+.admin-conteudo-page .lessons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-conteudo-page .empty-lessons-text {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.admin-conteudo-page .admin-lesson-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+}
+
+.admin-conteudo-page .admin-lesson-item:hover {
+  border-color: rgba(0, 139, 255, 0.45);
+  transform: translateX(2px);
+}
+
+.admin-conteudo-page .lesson-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-conteudo-page .lesson-icon {
+  color: #008BFF;
+  flex-shrink: 0;
+}
+
+.admin-conteudo-page .lesson-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-conteudo-page .lesson-duration-badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--hover-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.admin-conteudo-page .add-lesson-area {
+  margin-top: 14px;
+}
+
+.admin-conteudo-page .btn-add-lesson {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 1px dashed rgba(0, 139, 255, 0.45);
+  background: var(--hover-bg);
+  color: #008BFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-conteudo-page .btn-add-lesson:hover {
+  background: #008BFF;
+  border-style: solid;
+  border-color: #008BFF;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 139, 255, 0.3);
+}
 
 /* ============================================================
-   MODAL PREMIUM DE CRIAÇÃO (Adaptável ao Tema)
+   MODAL PREMIUM DE CRIAÇÃO / EDIÇÃO
    ============================================================ */
-.premium-modal-overlay {
+.admin-conteudo-page .premium-modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.7);
+  inset: 0;
+  background: rgba(3, 6, 15, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -317,258 +595,130 @@
   justify-content: center;
   z-index: 1000;
   padding: 20px;
+  overflow-y: auto;
 }
 
-.premium-modal-card {
+.admin-conteudo-page .premium-modal-card {
   width: 100%;
-  max-width: 500px;
+  max-width: 560px;
   background: var(--bg-color);
   border: 1px solid var(--card-border);
   border-radius: 20px;
   padding: 32px;
   position: relative;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+  margin: auto;
 }
 
-.btn-close-modal {
+.admin-conteudo-page .btn-close-modal {
   position: absolute;
-  top: 24px;
-  right: 24px;
+  top: 22px;
+  right: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: color 0.2s;
+  transition: all 0.2s ease;
 }
 
-.btn-close-modal:hover {
+.admin-conteudo-page .btn-close-modal:hover:not(:disabled) {
   color: var(--text-primary);
+  background: var(--hover-bg);
+  border-color: var(--card-border);
 }
 
-.modal-header h2 {
-  font-size: 24px;
+.admin-conteudo-page .modal-header h2 {
+  font-size: 22px;
+  font-weight: 800;
   color: var(--text-primary);
-  margin-bottom: 8px;
+  margin: 0 0 6px;
 }
 
-.modal-header p {
+.admin-conteudo-page .modal-header p {
   color: var(--text-secondary);
   font-size: 14px;
-  margin-bottom: 24px;
+  margin: 0 0 24px;
 }
 
-.modal-form {
+.admin-conteudo-page .modal-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
-.modal-form .input-group {
+.admin-conteudo-page .modal-form .input-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.modal-form .input-group label {
-  font-size: 14px;
-  font-weight: 500;
+.admin-conteudo-page .modal-form .input-group label {
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
-.modal-form .input-group input,
-.modal-form .input-group textarea {
+.admin-conteudo-page .modal-form .input-group input,
+.admin-conteudo-page .modal-form .input-group textarea {
   width: 100%;
-  background: var(--card-bg);
+  background: var(--input-bg);
   border: 1px solid var(--border-color);
-  padding: 14px;
+  padding: 12px 14px;
   border-radius: 10px;
   color: var(--text-primary);
   font-size: 14px;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   font-family: inherit;
 }
 
-.modal-form .input-group textarea {
+.admin-conteudo-page .modal-form .input-group textarea {
   resize: vertical;
-  min-height: 100px;
+  min-height: 92px;
 }
 
-.modal-form .input-group input:focus,
-.modal-form .input-group textarea:focus {
+.admin-conteudo-page .modal-form .input-group input:focus,
+.admin-conteudo-page .modal-form .input-group textarea:focus {
   outline: none;
-  border-color: #c952ff;
-  background: var(--hover-bg);
-  box-shadow: 0 0 15px rgba(176, 38, 255, 0.15);
+  border-color: #008BFF;
+  box-shadow: 0 0 0 3px rgba(0, 139, 255, 0.18);
 }
 
-.modal-footer {
+.admin-conteudo-page .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
-.btn-secondary {
-  padding: 12px 24px;
+.admin-conteudo-page .btn-secondary {
+  min-height: 44px;
+  padding: 0 20px;
   background: transparent;
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
-.btn-secondary:hover {
+.admin-conteudo-page .btn-secondary:hover:not(:disabled) {
   background: var(--hover-bg);
   color: var(--text-primary);
 }
 
-/* ============================================================
-   CONSTRUTOR DE CURRÍCULO (MÓDULOS E AULAS)
-   ============================================================ */
-.curriculum-builder {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.admin-module-card {
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  background: var(--card-bg);
-  overflow: hidden;
-  transition: border-color 0.3s;
-}
-
-.admin-module-card.open {
-  border-color: rgba(176, 38, 255, 0.4);
-}
-
-.admin-module-header {
-  display: flex;
-  justify-content: space-between;
+.admin-conteudo-page .btn-submit-modal {
+  display: inline-flex;
   align-items: center;
-  padding: 16px 20px;
-  background: var(--hover-bg);
-  border-bottom: 1px solid transparent;
-}
-
-.admin-module-card.open .admin-module-header {
-  border-bottom-color: var(--border-color);
-}
-
-.module-header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.drag-handle {
-  color: var(--text-secondary);
-  cursor: grab;
-  opacity: 0.5;
-}
-.drag-handle:hover { opacity: 1; color: var(--text-primary); }
-
-.btn-toggle-module {
-  background: transparent;
-  border: none;
-  color: var(--text-primary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-
-.module-title {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.module-header-actions, .lesson-actions {
-  display: flex;
   gap: 8px;
-}
-
-.admin-module-content {
-  display: none;
-  padding: 16px 20px;
-}
-
-.admin-module-content.show {
-  display: block;
-}
-
-.lessons-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.admin-lesson-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  background: var(--bg-color);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-}
-
-.lesson-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.drag-handle-small {
-  color: var(--text-secondary);
-  cursor: grab;
-  opacity: 0.4;
-}
-
-.lesson-icon {
-  color: #c952ff;
-}
-
-.lesson-name {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.lesson-duration-badge {
-  font-size: 12px;
-  padding: 2px 8px;
-  background: var(--hover-bg);
-  border-radius: 50px;
-  color: var(--text-secondary);
-}
-
-.add-lesson-area {
-  padding-top: 8px;
-}
-
-.btn-add-lesson {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px;
-  background: transparent;
-  border: 1px dashed var(--text-secondary);
-  border-radius: 8px;
-  color: var(--text-secondary);
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.btn-add-lesson:hover {
-  border-color: #c952ff;
-  color: #c952ff;
-  background: rgba(176, 38, 255, 0.05);
+  min-height: 44px;
+  padding: 0 22px;
 }
 
 /* ============================================================
@@ -579,7 +729,7 @@
     flex-direction: column;
   }
 
-  .courses-grid {
+  .admin-conteudo-page .courses-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
@@ -588,23 +738,39 @@
     padding: 24px 16px;
   }
 
-  .admin-title {
-    font-size: 24px;
-    margin-top: 24px;
-  }
-
   .admin-header {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: stretch;
+    gap: 14px;
   }
 
-  .admin-header .btn-primary {
+  .admin-conteudo-page .btn-new-course {
+    width: 100%;
+  }
+
+  .admin-conteudo-page .admin-module-header {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .admin-conteudo-page .admin-module-content {
+    padding: 14px 16px 16px;
+  }
+
+  .admin-conteudo-page .admin-lesson-item {
+    padding: 10px 12px;
+  }
+
+  .admin-conteudo-page .premium-modal-card {
+    padding: 24px 20px;
+  }
+
+  .admin-conteudo-page .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .admin-conteudo-page .modal-footer button {
     width: 100%;
     justify-content: center;
-  }
-
-  .premium-modal-card {
-    padding: 24px 20px;
   }
 }

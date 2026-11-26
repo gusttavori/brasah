@@ -1,9 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronUp, PlayCircle, CheckCircle2, Circle, Sun, Moon, LogOut, Loader2, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  PlayCircle,
+  CheckCircle2,
+  Circle,
+  Sun,
+  Moon,
+  LogOut,
+  Loader2,
+  BookOpen,
+} from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { studentService } from "../../services/studentService";
 import { courseService } from "../../services/courseService";
+import logoFallback from "../../assets/absolutemobile.png";
 import "./CursoDetalhes.css";
 
 export default function CursoDetalhes() {
@@ -11,13 +24,18 @@ export default function CursoDetalhes() {
   const { id: routeId } = useParams();
   const [searchParams] = useSearchParams();
   const courseIdParam = routeId || searchParams.get("id");
-  
-  const { usuario, temaEscuro, toggleTema, logout } = useAuth();
-  
+
+  const { usuario, temaEscuro, toggleTema, logout, logoUrl } = useAuth();
+
   const [moduloAberto, setModuloAberto] = useState(null);
   const [curso, setCurso] = useState(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState(null);
+  const [logoErro, setLogoErro] = useState(false);
+
+  useEffect(() => {
+    setLogoErro(false);
+  }, [logoUrl]);
 
   useEffect(() => {
     carregarDados();
@@ -30,7 +48,6 @@ export default function CursoDetalhes() {
 
       let cursoIdFinal = courseIdParam;
 
-      // Se não veio ID nem pela rota nem por param, pega o primeiro curso do dashboard
       if (!cursoIdFinal) {
         const dashData = await studentService.getDashboard();
         const cursos = dashData.todosOsCursos || [];
@@ -42,14 +59,14 @@ export default function CursoDetalhes() {
         }
       }
 
-      // Tenta carregar o conteúdo do curso pelo studentService (aulas + módulos + progresso)
       try {
         const conteudo = await studentService.getConteudoCurso(cursoIdFinal);
         if (conteudo && (conteudo.cursoNome || conteudo.modulos)) {
           setCurso({
             id: cursoIdFinal,
             nome: conteudo.cursoNome || "Curso",
-            modulos: conteudo.modulos || []
+            descricao: conteudo.descricao || "",
+            modulos: conteudo.modulos || [],
           });
           if (conteudo.modulos?.length > 0) {
             setModuloAberto(conteudo.modulos[0].id);
@@ -60,13 +77,13 @@ export default function CursoDetalhes() {
         console.warn("Tentando buscar curso por ID geral:", errConteudo);
       }
 
-      // Fallback: busca informações do curso por ID
       const cursoGeral = await courseService.obterPorId(cursoIdFinal);
       if (cursoGeral) {
         setCurso({
           id: cursoGeral.id,
           nome: cursoGeral.title,
-          modulos: cursoGeral.modules || []
+          descricao: cursoGeral.description || "",
+          modulos: cursoGeral.modules || [],
         });
         if (cursoGeral.modules?.length > 0) {
           setModuloAberto(cursoGeral.modules[0].id);
@@ -87,150 +104,363 @@ export default function CursoDetalhes() {
     navigate("/login");
   };
 
-
   const toggleModulo = (id) => {
-    setModuloAberto(moduloAberto === id ? null : id);
+    setModuloAberto((prev) => (prev === id ? null : id));
   };
 
   const listaModulos = curso?.modulos || [];
-  const totalAulas = listaModulos.reduce((acc, mod) => acc + (mod.lessons?.length || 0), 0);
-  const aulasConcluidas = listaModulos.reduce((acc, mod) => 
-    acc + (mod.lessons?.filter(aula => aula.concluida).length || 0), 0
+  const totalAulas = listaModulos.reduce(
+    (acc, mod) => acc + (mod.lessons?.length || 0),
+    0
   );
-  const progresso = totalAulas > 0 ? Math.round((aulasConcluidas / totalAulas) * 100) : 0;
+  const aulasConcluidas = listaModulos.reduce(
+    (acc, mod) =>
+      acc + (mod.lessons?.filter((aula) => aula.concluida).length || 0),
+    0
+  );
+  const progresso =
+    totalAulas > 0 ? Math.round((aulasConcluidas / totalAulas) * 100) : 0;
+
+  const currentLogo = logoUrl && !logoErro ? logoUrl : logoFallback;
+
+  const avatarUrl =
+    usuario?.avatarUrl ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(
+      usuario?.nome || "Aluno"
+    )}&background=008BFF&color=fff&bold=true`;
 
   return (
-    <div className={`course-details-container ${temaEscuro ? 'dark-mode' : 'light-mode'} futuristic-bg`}>
-      
+    <div
+      className={`course-details-container ${
+        temaEscuro ? "dark-mode" : "light-mode"
+      } futuristic-bg`}
+    >
       {/* NAVBAR */}
       <header className="navbar-student-dashboard">
-        <div className="logo-text" style={{ fontSize: '22px', fontWeight: '900', letterSpacing: '1.5px', color: '#ffffff' }}>
-          BRASAH
-        </div>
-        <nav className="navbar-student-links">
-          <Link to="/dashboard" className="nav-student-link">Início</Link>
-          <Link to="/dashboard" className="nav-student-link active">Cursos</Link>
-          <Link to="/" className="nav-student-link">Vitrine</Link>
-        </nav>
-        <div className="navbar-student-profile">
-          <button onClick={toggleTema} className="btn-theme-toggle" title="Alternar Tema">
-            {temaEscuro ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-          <img src={usuario?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(usuario?.nome || 'Aluno')}&background=9333ea&color=fff`} alt={usuario?.nome} className="profile-avatar" />
-          <div className="profile-info">
-            <span className="profile-name">{usuario?.nome || "Aluno"}</span>
-            <button onClick={handleLogout} className="btn-icon" title="Sair">
-              <LogOut size={16} />
+        <div className="navbar-student-inner">
+          <Link
+            to="/dashboard"
+            className="navbar-logo-link"
+            aria-label="ABSOLUTE MOBILE - Meus Cursos"
+          >
+            <img
+              src={currentLogo}
+              alt="ABSOLUTE MOBILE"
+              className="navbar-logo-img"
+              onError={() => setLogoErro(true)}
+              decoding="async"
+            />
+          </Link>
+
+          <nav
+            className="navbar-student-links"
+            aria-label="Navegação da área do aluno"
+          >
+            <Link to="/dashboard" className="nav-student-link">
+              Início
+            </Link>
+            <Link to="/dashboard" className="nav-student-link active">
+              Cursos
+            </Link>
+            <Link to="/" className="nav-student-link">
+              Vitrine
+            </Link>
+          </nav>
+
+          <div className="navbar-student-profile">
+            <button
+              type="button"
+              onClick={toggleTema}
+              className="btn-theme-toggle"
+              aria-label={
+                temaEscuro ? "Ativar tema claro" : "Ativar tema escuro"
+              }
+              title={temaEscuro ? "Ativar tema claro" : "Ativar tema escuro"}
+            >
+              {temaEscuro ? (
+                <Sun size={20} aria-hidden="true" />
+              ) : (
+                <Moon size={20} aria-hidden="true" />
+              )}
             </button>
+
+            <Link
+              to="/perfil"
+              className="profile-avatar-link"
+              aria-label="Acessar meu perfil"
+              title="Meu Perfil"
+            >
+              <img
+                src={avatarUrl}
+                alt=""
+                aria-hidden="true"
+                className="profile-avatar"
+              />
+            </Link>
+
+            <div className="profile-info">
+              <Link to="/perfil" className="profile-name">
+                {usuario?.nome || "Aluno"}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="btn-icon"
+                aria-label="Encerrar sessão"
+                title="Sair"
+              >
+                <LogOut size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="course-details-main fade-in-up">
-        
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="course-details-main fade-in-up"
+      >
         <div className="course-header-section">
-          <button className="btn-back-dashboard" onClick={() => navigate("/dashboard")}>
-            <ArrowLeft size={18} />
+          <button
+            type="button"
+            className="btn-back-dashboard"
+            onClick={() => navigate("/dashboard")}
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
             Voltar ao Dashboard
           </button>
-          
+
           {loading ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '30px 0', color: 'var(--text-secondary)' }}>
-              <Loader2 size={24} className="spinner-icon" style={{ animation: 'spin 1s linear infinite' }} />
+            <div
+              className="course-loading-state"
+              role="status"
+              aria-live="polite"
+            >
+              <Loader2
+                size={24}
+                className="spinner-icon"
+                aria-hidden="true"
+              />
               <span>Carregando detalhes do curso...</span>
             </div>
           ) : erro ? (
-            <div className="glass-card" style={{ padding: '40px', textAlign: 'center', marginTop: '20px' }}>
+            <div className="course-feedback-card glass-card">
               <h2>Erro ao carregar o curso</h2>
-              <p style={{ color: 'var(--text-secondary)', marginTop: '8px' }}>
-                {erro}
-              </p>
-              <button className="btn-primary" onClick={() => navigate('/dashboard')} style={{ marginTop: '20px' }}>
+              <p>{erro}</p>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => navigate("/dashboard")}
+              >
                 Voltar aos Meus Cursos
               </button>
             </div>
           ) : !curso ? (
-            <div className="glass-card" style={{ padding: '40px', textAlign: 'center', marginTop: '20px' }}>
+            <div className="course-feedback-card glass-card">
               <h2>Curso não encontrado</h2>
-              <p style={{ color: 'var(--text-secondary)', marginTop: '8px' }}>
-                Não foi possível localizar este curso ou seu usuário ainda não possui matrícula ativa nele.
+              <p>
+                Não foi possível localizar este curso ou seu usuário ainda não
+                possui matrícula ativa nele.
               </p>
-              <button className="btn-primary" onClick={() => navigate('/dashboard')} style={{ marginTop: '20px' }}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => navigate("/dashboard")}
+              >
                 Ver Meus Cursos
               </button>
             </div>
           ) : (
-
-            <>
-              <div className="course-title-and-progress">
+            <div className="course-header-content glass-card">
+              <div className="course-title-wrapper">
+                <span className="course-badge">Grade Curricular</span>
                 <h1 className="course-main-title">{curso.nome}</h1>
-                <div className="course-overall-progress">
-                  <span>Progresso Geral: {progresso}%</span>
-                  <div className="progress-bar-container">
-                    <div className="progress-bar" style={{ width: `${progresso}%` }}></div>
-                  </div>
-                </div>
+                {curso.descricao && (
+                  <p className="course-description-text">{curso.descricao}</p>
+                )}
               </div>
 
-              <button 
-                className="btn-primary btn-start-course"
-                onClick={() => navigate(`/curso/${curso.id}/aula`)}
-              >
-                <PlayCircle size={20} /> Continuar Assistindo
-              </button>
-            </>
+              <div className="course-header-right">
+                <div className="course-overall-progress">
+                  <div className="progress-text-row">
+                    <span>Progresso Geral</span>
+                    <strong className="font-bold">{progresso}%</strong>
+                  </div>
+
+                  <div
+                    className="progress-bar-container large"
+                    role="progressbar"
+                    aria-valuenow={progresso}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`Progresso geral no curso: ${progresso}%`}
+                  >
+                    <div
+                      className="progress-bar"
+                      style={{ width: `${progresso}%` }}
+                    ></div>
+                  </div>
+
+                  <span className="progress-lessons-count">
+                    {aulasConcluidas} de {totalAulas} aulas concluídas
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn-primary btn-start-course"
+                  onClick={() => navigate(`/curso/${curso.id}/aula`)}
+                >
+                  <PlayCircle size={20} aria-hidden="true" />
+                  Acessar Aulas
+                </button>
+              </div>
+            </div>
           )}
         </div>
 
         {curso && (
-          <section className="course-curriculum-section">
-            <h2 className="curriculum-title">Grade Curricular</h2>
-            
+          <section
+            className="course-curriculum-section"
+            aria-labelledby="curriculum-heading"
+          >
+            <h2 id="curriculum-heading" className="curriculum-title">
+              Módulos do <span className="text-gradient">Curso</span>
+            </h2>
+
             <div className="curriculum-accordion">
               {listaModulos.length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)', padding: '20px' }}>Nenhum módulo cadastrado neste curso.</p>
+                <div className="course-feedback-card glass-card">
+                  <div className="empty-module-icon" aria-hidden="true">
+                    <BookOpen size={40} />
+                  </div>
+                  <h3>Nenhum módulo cadastrado</h3>
+                  <p>
+                    O conteúdo deste curso está sendo preparado e em breve
+                    estará disponível para você.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => navigate("/dashboard")}
+                  >
+                    Voltar ao Dashboard
+                  </button>
+                </div>
               ) : (
-                listaModulos.map((modulo) => {
+                listaModulos.map((modulo, index) => {
                   const estaAberto = moduloAberto === modulo.id;
                   const aulasMod = modulo.lessons || [];
-                  const concluidasMod = aulasMod.filter(a => a.concluida).length;
+                  const concluidasMod = aulasMod.filter(
+                    (a) => a.concluida
+                  ).length;
+                  const panelId = `modulo-panel-${modulo.id}`;
+                  const headerId = `modulo-header-${modulo.id}`;
 
                   return (
-                    <div key={modulo.id} className="accordion-item glass-card">
-                      <button className="accordion-header" onClick={() => toggleModulo(modulo.id)}>
+                    <div
+                      key={modulo.id}
+                      className={`accordion-item glass-card ${
+                        estaAberto ? "open" : ""
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        id={headerId}
+                        className="accordion-header"
+                        aria-expanded={estaAberto}
+                        aria-controls={panelId}
+                        onClick={() => toggleModulo(modulo.id)}
+                      >
                         <div className="header-info">
-                          <span className="module-title-text">{modulo.title}</span>
-                          <span className="module-counter">{concluidasMod} de {aulasMod.length} aulas concluídas</span>
+                          <span className="module-index-tag">
+                            Módulo {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span className="module-title-text">
+                            {modulo.title}
+                          </span>
+                          <span className="module-counter">
+                            {concluidasMod} de {aulasMod.length} aulas concluídas
+                          </span>
                         </div>
-                        {estaAberto ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+
+                        <span
+                          className="module-header-icon"
+                          aria-hidden="true"
+                        >
+                          {estaAberto ? (
+                            <ChevronUp size={22} />
+                          ) : (
+                            <ChevronDown size={22} />
+                          )}
+                        </span>
                       </button>
 
                       {estaAberto && (
-                        <div className="accordion-content">
+                        <div
+                          id={panelId}
+                          role="region"
+                          aria-labelledby={headerId}
+                          className="accordion-content"
+                        >
                           {aulasMod.length === 0 ? (
-                            <p style={{ color: 'var(--text-secondary)', padding: '12px 20px', fontSize: '13px' }}>Sem aulas neste módulo.</p>
+                            <p className="empty-lessons-text">
+                              Nenhuma aula publicada neste módulo ainda.
+                            </p>
                           ) : (
-                            aulasMod.map((aula) => (
-                              <div 
-                                key={aula.id} 
-                                className="lesson-row"
-                                onClick={() => navigate(`/curso/${curso.id}/aula?lessonId=${aula.id}`)}
-                                style={{ cursor: 'pointer' }}
-                              >
-                                <div className="lesson-row-left">
-                                  {aula.concluida ? (
-                                    <CheckCircle2 size={18} className="icon-completed" style={{ color: '#a855f7' }} />
-                                  ) : (
-                                    <Circle size={18} className="icon-pending" />
-                                  )}
-                                  <span className="lesson-name-text">{aula.title}</span>
-                                </div>
-                                <div className="lesson-row-right">
-                                  {aula.duration && <span className="lesson-time">{aula.duration}</span>}
-                                  <PlayCircle size={18} className="icon-play-row" />
-                                </div>
-                              </div>
-                            ))
+                            <ul className="lesson-list">
+                              {aulasMod.map((aula) => (
+                                <li
+                                  key={aula.id}
+                                  className="lesson-list-item"
+                                >
+                                  <button
+                                    type="button"
+                                    className="lesson-row-btn"
+                                    onClick={() =>
+                                      navigate(
+                                        `/curso/${curso.id}/aula?lessonId=${aula.id}`
+                                      )
+                                    }
+                                  >
+                                    <div className="lesson-row-left">
+                                      {aula.concluida ? (
+                                        <CheckCircle2
+                                          size={19}
+                                          className="icon-completed"
+                                          aria-label="Aula concluída"
+                                        />
+                                      ) : (
+                                        <Circle
+                                          size={19}
+                                          className="icon-pending"
+                                          aria-label="Aula pendente"
+                                        />
+                                      )}
+                                      <span className="lesson-name-text">
+                                        {aula.title}
+                                      </span>
+                                    </div>
+
+                                    <div className="lesson-row-right">
+                                      {aula.duration && (
+                                        <span className="lesson-time">
+                                          {aula.duration} min
+                                        </span>
+                                      )}
+                                      <span className="btn-play-lesson">
+                                        <PlayCircle
+                                          size={16}
+                                          aria-hidden="true"
+                                        />
+                                        Assistir
+                                      </span>
+                                    </div>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
                           )}
                         </div>
                       )}
@@ -241,7 +471,6 @@ export default function CursoDetalhes() {
             </div>
           </section>
         )}
-
       </main>
     </div>
   );

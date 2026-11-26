@@ -7,19 +7,25 @@ datasource db {
 }
 
 model User {
-  id             String           @id @default(uuid())
-  nome           String?
-  email          String           @unique
-  password       String
-  role           Role             @default(STUDENT)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  avatarUrl      String?          @db.Text
-  coursesCreated Course[]         @relation("Author")
-  enrollments    Enrollment[]
-  progress       LessonProgress[]
-  status String @default("Ativo")
-  @@index([email])
+  id                   String               @id @default(uuid())
+  nome                 String?
+  email                String               @unique
+  password             String
+  role                 Role                 @default(STUDENT)
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  avatarUrl            String?              @db.Text
+  coursesCreated       Course[]             @relation("Author")
+  enrollments          Enrollment[]
+  progress             LessonProgress[]
+  passwordResetTokens  PasswordResetToken[]
+  status               String               @default("Ativo")
+  resetPasswordToken   String?              @db.Text
+  resetPasswordExpires DateTime?
+
+  @@index([role])
+  @@index([role, createdAt])
+  @@index([resetPasswordToken])
 }
 
 enum Role {
@@ -39,8 +45,8 @@ model Course {
   updatedAt   DateTime @updatedAt
 
   author      User         @relation("Author", fields: [authorId], references: [id])
-  modules     Module[]     // Relacionamento com os Módulos
-  lessons     Lesson[]     // Relacionamento direto mantido para facilitar queries gerais
+  modules     Module[]
+  lessons     Lesson[]
   enrollments Enrollment[]
 
   @@index([authorId])
@@ -54,8 +60,8 @@ model Module {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lessons   Lesson[]
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
 
   @@index([courseId])
 }
@@ -66,36 +72,43 @@ model Lesson {
   description String?
   content     String?  @db.Text
   videoUrl    String?
-  duration    String?  // <-- CORRIGIDO: Agora é String para aceitar formatos como "51:27"
+  duration    String?
   order       Int      @default(0)
   courseId    String
-  moduleId    String   // Vinculação com o Módulo
+  moduleId    String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  progress    LessonProgress[]
+  course   Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
 
   @@index([courseId])
   @@index([moduleId])
   @@index([courseId, order])
+  @@index([moduleId, order])
 }
 
 model Enrollment {
-  id        String           @id @default(uuid())
-  userId    String
-  courseId  String
-  status    EnrollmentStatus @default(ACTIVE)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  id         String           @id @default(uuid())
+  userId     String
+  courseId   String
+  status     EnrollmentStatus @default(ACTIVE)
+  amountPaid Float            @default(0.0)
+  source     String           @default("MANUAL")
+  orderId    String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
 
-  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId, status])
 }
 
 enum EnrollmentStatus {
@@ -115,12 +128,13 @@ model LessonProgress {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lesson       Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([userId, lessonId])
   @@index([userId])
   @@index([lessonId])
+  @@index([completed])
 }
 
 model PasswordResetToken {
@@ -132,12 +146,41 @@ model PasswordResetToken {
   used      Boolean  @default(false)
   createdAt DateTime @default(now())
 
-  @@index([tokenHash])
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([email])
+  @@index([userId])
 }
 
 model SystemSetting {
   key       String   @id
   value     String   @db.Text
   updatedAt DateTime @updatedAt
+}
+
+model PlatformSettings {
+  id                     String   @id @default("default")
+  logoUrl                String?  @db.Text
+  supportEmail           String   @default("suporte@absolutemobile.com.br")
+  blockSimultaneousLogin Boolean  @default(true)
+  preventScreenCapture   Boolean  @default(false)
+  sendWelcomeEmail       Boolean  @default(true)
+
+  // Integração Kiwify
+  kiwifyEnabled          Boolean  @default(false)
+  kiwifyWebhookToken     String?  @db.Text
+  kiwifyClientId         String?
+  kiwifyClientSecret     String?  @db.Text
+  kiwifyProductMap       Json?
+  kiwifyAutoCreateUser   Boolean  @default(true)
+  kiwifyRevokeOnRefund   Boolean  @default(true)
+
+  // Integração Resend (Disparo de E-mails)
+  resendEnabled          Boolean  @default(true)
+  resendApiKey           String?  @db.Text
+  resendFromEmail        String   @default("acesso@absolutemobile.com.br")
+  resendFromName         String   @default("ABSOLUTE MOBILE")
+
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 }

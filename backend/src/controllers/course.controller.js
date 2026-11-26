@@ -2,6 +2,16 @@ import * as courseService from '../services/course.service.js';
 import { catchAsync } from '../utils/catchAsync.js';
 import { prisma } from '../config/prisma.js';
 
+const parseCoursePrice = (rawPrice) => {
+  if (rawPrice === undefined || rawPrice === null || rawPrice === '') return undefined;
+  const normalized =
+    typeof rawPrice === 'string'
+      ? Number(rawPrice.replace(/[^\d.,-]/g, '').replace(',', '.'))
+      : Number(rawPrice);
+  if (Number.isNaN(normalized) || normalized < 0) return 0;
+  return Number(normalized.toFixed(2));
+};
+
 export const getPublicCourses = catchAsync(async (req, res) => {
   const courses = await prisma.course.findMany({
     orderBy: { createdAt: 'desc' },
@@ -22,24 +32,97 @@ export const getAll = catchAsync(async (req, res) => {
 export const getById = catchAsync(async (req, res) => {
   const { id } = req.params;
   const course = await courseService.getCourseById(id);
+
   if (!course) {
     return res.status(404).json({ error: 'Curso não encontrado' });
   }
-  res.status(200).json(course);
-});
 
+  const role = req.userRole?.toUpperCase();
+  if (role === 'ADMIN' || role === 'INSTRUCTOR') {
+    return res.status(200).json({ ...course, isEnrolled: true });
+  }
+
+  const enrollment = await prisma.enrollment.findFirst({
+    where: {
+      userId: req.userId,
+      courseId: id,
+      status: 'ACTIVE'
+    }
+  });
+
+  if (enrollment) {
+    return res.status(200).json({ ...course, isEnrolled: true });
+  }
+
+  // Usuário sem matrícula ativa: retorna apenas a grade (títulos/duração) sem URLs de vídeo ou conteúdo
+  const sanitizedCourse = {
+    ...course,
+    isEnrolled: false,
+    modules: course.modules?.map((mod) => ({
+      ...mod,
+      lessons: mod.lessons?.map((lesson) => ({
+        id: lesson.id,
+        title: lesson.title,
+        description: lesson.description,
+        duration: lesson.duration,
+        order: lesson.order,
+        moduleId: lesson.moduleId,
+        courseId: lesson.courseId,
+        locked: true
+      }))
+    })),
+    lessons: course.lessons?.map((lesson) => ({
+      id: lesson.id,
+      title: lesson.title,
+      description: lesson.description,
+      duration: lesson.duration,
+      order: lesson.order,
+      moduleId: lesson.moduleId,
+      courseId: lesson.courseId,
+      locked: true
+    }))
+  };
+
+  return res.status(200).json(sanitizedCourse);
+});
 
 export const create = catchAsync(async (req, res) => {
   if (!req.body.title || !req.body.title.trim()) {
     return res.status(400).json({ error: 'O título do curso é obrigatório' });
   }
-  const course = await courseService.createCourse(req.body, req.userId);
-  res.status(201).json(course);
+  const parsedPrice = parseCoursePrice(req.body.price);
+  const created = await courseService.createCourse(
+    { ...req.body, ...(parsedPrice !== undefined ? { price: parsedPrice } : {}) },
+    req.userId
+  );
+
+  if (parsedPrice !== undefined && created?.id) {
+    const updatedWithPrice = await prisma.course.update({
+      where: { id: created.id },
+      data: { price: parsedPrice }
+    });
+    return res.status(201).json(updatedWithPrice);
+  }
+
+  res.status(201).json(created);
 });
 
 export const update = catchAsync(async (req, res) => {
   const { id } = req.params;
-  const course = await courseService.updateCourse(id, req.body);
+  const parsedPrice = parseCoursePrice(req.body.price);
+  const course = await courseService.updateCourse(id, {
+    ...req.body,
+    ...(parsedPrice !== undefined ? { price: parsedPrice } : {})
+  });
+
+  if (parsedPrice !== undefined) {
+    const updatedWithPrice = await prisma.course.update({
+      where: { id },
+      data: { price: parsedPrice }
+    });
+    return res.status(200).json(updatedWithPrice);
+  }
+
   res.status(200).json(course);
 });
 

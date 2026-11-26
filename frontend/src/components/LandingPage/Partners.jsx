@@ -3,22 +3,32 @@ import "./Partners.css";
 
 export default function Partners() {
   const basePartners = [
-    "FLXCHE",
-    "NEXUS",
-    "CYBER",
-    "QUANTUM",
-    "VERTEX",
-    "AURA",
+    "BRASAH",
+    "ABSOLUTE MOBILE"
   ];
 
-  // Multiplicamos o array base várias vezes para garantir que o 
-  // carrossel nunca fique vazio na direita, mesmo em telas 4K.
-  const partners = [...basePartners, ...basePartners, ...basePartners, ...basePartners];
+  // Multiplica o array base para garantir preenchimento contínuo mesmo em telas 4K
+  const partners = [
+    ...basePartners,
+    ...basePartners,
+    ...basePartners,
+    ...basePartners,
+  ];
 
   return (
-    <div className="partners-container">
-      <div className="partners-track">
-        
+    <section
+      className="partners-container"
+      aria-label="Ecossistema e parceiros da formação"
+    >
+      {/* Lista única e limpa para leitores de tela */}
+      <ul className="sr-only">
+        {basePartners.map((partner) => (
+          <li key={partner}>{partner}</li>
+        ))}
+      </ul>
+
+      {/* Trilho visual animado */}
+      <div className="partners-track" aria-hidden="true">
         {/* PRIMEIRA LISTA */}
         <div className="partners-list">
           {partners.map((item, index) => (
@@ -29,8 +39,8 @@ export default function Partners() {
           ))}
         </div>
 
-        {/* SEGUNDA LISTA (Clone exato para o loop invisível) */}
-        <div className="partners-list" aria-hidden="true">
+        {/* SEGUNDA LISTA (Clone exato para loop contínuo) */}
+        <div className="partners-list">
           {partners.map((item, index) => (
             <React.Fragment key={`list2-${index}`}>
               <span className="partner-item">{item}</span>
@@ -38,8 +48,7 @@ export default function Partners() {
             </React.Fragment>
           ))}
         </div>
-
       </div>
-    </div>
+    </section>
   );
 }
