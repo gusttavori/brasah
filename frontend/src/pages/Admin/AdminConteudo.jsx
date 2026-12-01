@@ -44,7 +44,6 @@ export default function AdminConteudo() {
     carregarCursos();
   }, []);
 
-  // Fecha o modal com a tecla Escape
   useEffect(() => {
     if (!isModalOpen) return;
     const handleKeyDown = (e) => {
@@ -321,7 +320,7 @@ export default function AdminConteudo() {
               <h2 id="modal-curso-title">
                 {cursoEmEdicao ? "Editar Curso" : "Cadastrar Novo Curso"}
               </h2>
-              <p>Preencha os dados e anexe a capa visual do produto.</p>
+              <p>Preencha os dados e a capa visual do produto.</p>
             </header>
 
             <form onSubmit={handleSalvarCurso} className="modal-form">

@@ -166,6 +166,10 @@ model PlatformSettings {
   preventScreenCapture   Boolean  @default(false)
   sendWelcomeEmail       Boolean  @default(true)
 
+  // Bônus Geral dos Alunos (Google Drive)
+  bonusTitle             String?
+  bonusUrl               String?  @db.Text
+
   // Integração Kiwify
   kiwifyEnabled          Boolean  @default(false)
   kiwifyWebhookToken     String?  @db.Text

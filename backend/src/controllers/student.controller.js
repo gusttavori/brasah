@@ -60,10 +60,21 @@ export const getDashboard = catchAsync(async (req, res) => {
     ? Math.round(todosOsCursos.reduce((acc, curr) => acc + (curr.totalAulas > 0 ? (curr.aulasConcluidas / curr.totalAulas) * 100 : 0), 0) / cursosMatriculados)
     : 0;
 
+  const platformSettings = cursosMatriculados > 0
+    ? await prisma.platformSettings
+        .findUnique({
+          where: { id: 'default' },
+          select: { bonusTitle: true, bonusUrl: true }
+        })
+        .catch(() => null)
+    : null;
+
   res.status(200).json({
     cursosMatriculados,
     progressoMedio,
     ultimoAcesso: "Hoje",
+    bonusTitle: platformSettings?.bonusTitle || null,
+    bonusUrl: platformSettings?.bonusUrl || null,
     cursoParaContinuar: todosOsCursos.length > 0 ? todosOsCursos[0] : null,
     todosOsCursos
   });

@@ -13,6 +13,11 @@
   --hover-border: rgba(0, 139, 255, 0.45);
   --skeleton-base: #0d162c;
   --skeleton-highlight: #162447;
+  --bonus-bg: rgba(16, 185, 129, 0.12);
+  --bonus-border: rgba(16, 185, 129, 0.35);
+  --bonus-text: #34d399;
+  --bonus-btn-bg: rgba(16, 185, 129, 0.18);
+  --bonus-btn-hover: #10b981;
 }
 
 .dashboard-aluno-container.light-mode {
@@ -27,6 +32,11 @@
   --hover-border: rgba(0, 139, 255, 0.5);
   --skeleton-base: #e2e8f0;
   --skeleton-highlight: #f1f5f9;
+  --bonus-bg: rgba(16, 185, 129, 0.08);
+  --bonus-border: rgba(16, 185, 129, 0.32);
+  --bonus-text: #047857;
+  --bonus-btn-bg: rgba(16, 185, 129, 0.14);
+  --bonus-btn-hover: #059669;
 }
 
 /* ============================================================
@@ -56,7 +66,7 @@
 }
 
 /* ============================================================
-   1. NAVBAR DO ALUNO
+1. NAVBAR DO ALUNO
    ============================================================ */
 .dashboard-aluno-container .navbar-student-dashboard {
   position: sticky;
@@ -207,7 +217,7 @@
 }
 
 /* ============================================================
-   2. CABEÇALHO DE SAUDAÇÃO
+2. CABEÇALHO DE SAUDAÇÃO
    ============================================================ */
 .dashboard-aluno-container .dashboard-student-header {
   padding: 56px 24px 36px;
@@ -231,7 +241,7 @@
 }
 
 /* ============================================================
-   3. GRID DE ESTATÍSTICAS
+3. GRID DE ESTATÍSTICAS
    ============================================================ */
 .dashboard-aluno-container .stats-grid-dashboard {
   display: grid;
@@ -341,11 +351,11 @@
 }
 
 /* ============================================================
-   4. SEÇÃO "CONTINUE ASSISTINDO"
+4. SEÇÃO "CONTINUE ASSISTINDO"
    ============================================================ */
 .dashboard-aluno-container .continue-watching-dashboard {
   max-width: 1200px;
-  margin: 0 auto 60px;
+  margin: 0 auto 36px;
   width: 100%;
   padding: 0 24px;
 }
@@ -444,7 +454,108 @@
 }
 
 /* ============================================================
-   5. SEÇÃO "MEUS CURSOS" (GRID)
+5. SEÇÃO INDEPENDENTE "BÔNUS EXCLUSIVO"
+   ============================================================ */
+.dashboard-aluno-container .bonus-banner-dashboard {
+  max-width: 1200px;
+  margin: 0 auto 56px;
+  width: 100%;
+  padding: 0 24px;
+}
+
+.dashboard-aluno-container .bonus-banner-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--bonus-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 32px -12px rgba(16, 185, 129, 0.22);
+}
+
+.dashboard-aluno-container .bonus-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dashboard-aluno-container .bonus-banner-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  background: var(--bonus-bg);
+  border: 1px solid var(--bonus-border);
+  color: var(--bonus-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dashboard-aluno-container .bonus-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dashboard-aluno-container .bonus-badge-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--bonus-text);
+}
+
+.dashboard-aluno-container .bonus-banner-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+
+.dashboard-aluno-container .bonus-banner-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.dashboard-aluno-container .btn-bonus-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 24px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--bonus-btn-bg);
+  border: 1px solid var(--bonus-border);
+  color: var(--bonus-text);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.dashboard-aluno-container .btn-bonus-banner:hover {
+  background: var(--bonus-btn-hover);
+  border-color: var(--bonus-btn-hover);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+}
+
+/* ============================================================
+6. SEÇÃO "MEUS CURSOS" (GRID)
    ============================================================ */
 .dashboard-aluno-container .student-courses-section-dashboard {
   max-width: 1200px;
@@ -655,6 +766,20 @@
     width: 100%;
   }
 
+  .dashboard-aluno-container .bonus-banner-card {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .dashboard-aluno-container .bonus-banner-left {
+    flex-direction: column;
+  }
+
+  .dashboard-aluno-container .btn-bonus-banner {
+    width: 100%;
+  }
+
   .dashboard-aluno-container .student-courses-grid-dashboard {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -702,7 +827,7 @@
 
   .dashboard-aluno-container .continue-watching-dashboard {
     padding: 0 16px;
-    margin-bottom: 44px;
+    margin-bottom: 28px;
   }
 
   .dashboard-aluno-container .continue-watching-card-dashboard {
@@ -712,6 +837,19 @@
 
   .dashboard-aluno-container .continue-watching-info .course-name {
     font-size: 20px;
+  }
+
+  .dashboard-aluno-container .bonus-banner-dashboard {
+    padding: 0 16px;
+    margin-bottom: 44px;
+  }
+
+  .dashboard-aluno-container .bonus-banner-card {
+    padding: 20px;
+  }
+
+  .dashboard-aluno-container .bonus-banner-title {
+    font-size: 18px;
   }
 
   .dashboard-aluno-container .student-courses-section-dashboard {

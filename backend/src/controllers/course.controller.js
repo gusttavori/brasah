@@ -54,7 +54,6 @@ export const getById = catchAsync(async (req, res) => {
     return res.status(200).json({ ...course, isEnrolled: true });
   }
 
-  // Usuário sem matrícula ativa: retorna apenas a grade (títulos/duração) sem URLs de vídeo ou conteúdo
   const sanitizedCourse = {
     ...course,
     isEnrolled: false,
@@ -90,18 +89,23 @@ export const create = catchAsync(async (req, res) => {
   if (!req.body.title || !req.body.title.trim()) {
     return res.status(400).json({ error: 'O título do curso é obrigatório' });
   }
+
   const parsedPrice = parseCoursePrice(req.body.price);
+
   const created = await courseService.createCourse(
-    { ...req.body, ...(parsedPrice !== undefined ? { price: parsedPrice } : {}) },
+    {
+      ...req.body,
+      ...(parsedPrice !== undefined ? { price: parsedPrice } : {})
+    },
     req.userId
   );
 
   if (parsedPrice !== undefined && created?.id) {
-    const updatedWithPrice = await prisma.course.update({
+    const updatedCourse = await prisma.course.update({
       where: { id: created.id },
       data: { price: parsedPrice }
     });
-    return res.status(201).json(updatedWithPrice);
+    return res.status(201).json(updatedCourse);
   }
 
   res.status(201).json(created);
@@ -110,17 +114,18 @@ export const create = catchAsync(async (req, res) => {
 export const update = catchAsync(async (req, res) => {
   const { id } = req.params;
   const parsedPrice = parseCoursePrice(req.body.price);
+
   const course = await courseService.updateCourse(id, {
     ...req.body,
     ...(parsedPrice !== undefined ? { price: parsedPrice } : {})
   });
 
   if (parsedPrice !== undefined) {
-    const updatedWithPrice = await prisma.course.update({
+    const updatedCourse = await prisma.course.update({
       where: { id },
       data: { price: parsedPrice }
     });
-    return res.status(200).json(updatedWithPrice);
+    return res.status(200).json(updatedCourse);
   }
 
   res.status(200).json(course);

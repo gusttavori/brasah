@@ -9,6 +9,8 @@ import {
   Sun,
   Moon,
   Smartphone,
+  Gift,
+  ExternalLink,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { studentService } from "../../services/studentService";
@@ -331,7 +333,45 @@ export default function DashboardAluno() {
               </section>
             )}
 
-            {/* 5. SEÇÃO "MEUS CURSOS" */}
+            {/* 5. SEÇÃO INDEPENDENTE "BÔNUS EXCLUSIVO" */}
+            {dadosDashboard?.bonusUrl && (
+              <section
+                className="bonus-banner-dashboard fade-in-up"
+                style={{ animationDelay: "0.25s" }}
+                aria-label="Material bônus exclusivo"
+              >
+                <div className="bonus-banner-card glass-card">
+                  <div className="bonus-banner-left">
+                    <div className="bonus-banner-icon" aria-hidden="true">
+                      <Gift size={26} />
+                    </div>
+                    <div className="bonus-banner-text">
+                      <span className="bonus-badge-label">Bônus Exclusivo</span>
+                      <h2 className="bonus-banner-title">
+                        {dadosDashboard.bonusTitle ||
+                          "Pack de Imagens e Elementos de Edição"}
+                      </h2>
+                      <p className="bonus-banner-desc">
+                        Acesse a pasta oficial no Google Drive com imagens,
+                        elementos e recursos extras disponíveis para alunos.
+                      </p>
+                    </div>
+                  </div>
+
+                  <a
+                    href={dadosDashboard.bonusUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-bonus-banner"
+                  >
+                    <span>Acessar no Google Drive</span>
+                    <ExternalLink size={17} aria-hidden="true" />
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {/* 6. SEÇÃO "MEUS CURSOS" */}
             <section
               className="student-courses-section-dashboard fade-in-up"
               style={{ animationDelay: "0.3s" }}

@@ -13,6 +13,7 @@ import {
   EyeOff,
   Plus,
   Trash2,
+  Gift,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
@@ -31,6 +32,10 @@ export default function AdminConfiguracoes() {
   const [bloquearCapturas, setBloquearCapturas] = useState(false);
   const [emailSuporte, setEmailSuporte] = useState("suporte@absolutemobile.com.br");
   const [boasVindasEmail, setBoasVindasEmail] = useState(true);
+
+  // Estado Bônus Geral (Google Drive)
+  const [bonusTitle, setBonusTitle] = useState("");
+  const [bonusUrl, setBonusUrl] = useState("");
 
   // Estados Integração Kiwify
   const [kiwifyEnabled, setKiwifyEnabled] = useState(false);
@@ -58,7 +63,6 @@ export default function AdminConfiguracoes() {
     resendKey: false,
   });
 
-  // Monta a URL completa do Webhook com base na baseURL do axios
   const baseApiUrl = (api.defaults.baseURL || window.location.origin).replace(/\/$/, "");
   const webhookUrl = `${baseApiUrl}/webhooks/kiwify`;
 
@@ -103,6 +107,10 @@ export default function AdminConfiguracoes() {
             ? Boolean(data.sendWelcomeEmail)
             : Boolean(data.boasVindasEmail ?? true)
         );
+
+        // Bônus Geral
+        setBonusTitle(data.bonusTitle || "");
+        setBonusUrl(data.bonusUrl || "");
 
         // Kiwify
         setKiwifyEnabled(Boolean(data.kiwifyEnabled));
@@ -168,7 +176,13 @@ export default function AdminConfiguracoes() {
       return toast.error("Por favor, insira um e-mail remetente válido para o Resend.");
     }
 
-    // Filtra linhas incompletas do mapeamento
+    const cleanBonusUrl = bonusUrl.trim();
+    const normalizedBonusUrl = cleanBonusUrl
+      ? /^https?:\/\//i.test(cleanBonusUrl)
+        ? cleanBonusUrl
+        : `https://${cleanBonusUrl}`
+      : "";
+
     const mapeamentoLimpo = kiwifyProductMap
       .filter((item) => item.kiwifyProductId?.trim() && item.courseId?.trim())
       .map((item) => ({
@@ -184,6 +198,10 @@ export default function AdminConfiguracoes() {
         blockSimultaneousLogin: Boolean(bloquearAcessosSimultaneos),
         preventScreenCapture: Boolean(bloquearCapturas),
         sendWelcomeEmail: Boolean(boasVindasEmail),
+
+        // Bônus Geral
+        bonusTitle: bonusTitle.trim(),
+        bonusUrl: normalizedBonusUrl,
 
         // Aliases retroativos
         emailSuporte: emailSuporte.trim(),
@@ -209,8 +227,9 @@ export default function AdminConfiguracoes() {
 
       const res = await adminService.salvarConfiguracoes(payload);
 
-      // Atualiza os campos com a resposta mascarada do servidor
       if (res) {
+        if (res.bonusTitle !== undefined) setBonusTitle(res.bonusTitle || "");
+        if (res.bonusUrl !== undefined) setBonusUrl(res.bonusUrl || "");
         if (res.kiwifyWebhookToken !== undefined) setKiwifyWebhookToken(res.kiwifyWebhookToken);
         if (res.kiwifyClientSecret !== undefined) setKiwifyClientSecret(res.kiwifyClientSecret);
         if (res.resendApiKey !== undefined) setResendApiKey(res.resendApiKey);
@@ -241,7 +260,7 @@ export default function AdminConfiguracoes() {
           <div>
             <h1 className="admin-title">Configurações Gerais</h1>
             <p className="admin-subtitle">
-              Gerencie identidade visual, segurança, e-mails transacionais e integração com a Kiwify.
+              Gerencie identidade visual, bônus dos alunos, segurança, e-mails e integração com a Kiwify.
             </p>
           </div>
           <button
@@ -294,6 +313,46 @@ export default function AdminConfiguracoes() {
                     helperText="Recomendamos PNG ou SVG com fundo transparente (máx 5MB)"
                     maxSizeMB={5}
                   />
+                </div>
+              </section>
+
+              {/* BÔNUS EXCLUSIVO DOS ALUNOS */}
+              <section
+                className="settings-card glass-card"
+                aria-labelledby="heading-bonus"
+              >
+                <div className="settings-card-header">
+                  <div className="settings-icon-badge" aria-hidden="true">
+                    <Gift size={18} />
+                  </div>
+                  <h2 id="heading-bonus">Bônus Exclusivo dos Alunos</h2>
+                </div>
+                <div className="settings-form">
+                  <div className="input-group">
+                    <label htmlFor="bonus-url-input">
+                      Link do Google Drive (Pack de Bônus)
+                    </label>
+                    <input
+                      id="bonus-url-input"
+                      type="url"
+                      placeholder="https://drive.google.com/drive/folders/..."
+                      value={bonusUrl}
+                      onChange={(e) => setBonusUrl(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="input-group">
+                    <label htmlFor="bonus-title-input">
+                      Título do Bônus no Painel do Aluno
+                    </label>
+                    <input
+                      id="bonus-title-input"
+                      type="text"
+                      placeholder="Ex: Pack de Imagens e Elementos de Edição"
+                      value={bonusTitle}
+                      onChange={(e) => setBonusTitle(e.target.value)}
+                    />
+                  </div>
                 </div>
               </section>
 
@@ -499,7 +558,6 @@ export default function AdminConfiguracoes() {
                     </div>
                   </div>
 
-                  {/* URL DO WEBHOOK PARA COLAR NA KIWIFY */}
                   <div className="input-group">
                     <label htmlFor="kiwify-webhook-url">
                       URL do Webhook (Cole em Apps &gt; Webhooks no painel da Kiwify)
@@ -530,7 +588,6 @@ export default function AdminConfiguracoes() {
                     </div>
                   </div>
 
-                  {/* TOKEN DO WEBHOOK */}
                   <div className="input-group">
                     <label htmlFor="kiwify-webhook-token">
                       Token de Segurança do Webhook Kiwify
@@ -561,7 +618,6 @@ export default function AdminConfiguracoes() {
                     </div>
                   </div>
 
-                  {/* CREDENCIAIS API OPCIONAIS */}
                   <div
                     style={{
                       display: "grid",
@@ -615,7 +671,6 @@ export default function AdminConfiguracoes() {
                     </div>
                   </div>
 
-                  {/* REGRAS DE AUTOMAÇÃO */}
                   <div className="checkbox-group">
                     <input
                       type="checkbox"
@@ -650,7 +705,6 @@ export default function AdminConfiguracoes() {
                     </div>
                   </div>
 
-                  {/* MAPEAMENTO DE PRODUTOS KIWIFY -> CURSOS */}
                   <div className="input-group" style={{ marginTop: "8px" }}>
                     <div
                       style={{
