@@ -14,12 +14,12 @@ export default function Problems() {
 
         <h2 id="problems-heading">
           Por que 90% das pessoas <span className="text-gradient">desistem</span>
-          <br /> de dominar o cinema no celular?
+          <br /> de gravar vídeos profissionais no celular?
         </h2>
 
         <p className="problems-subtitle">
-          A barreira de entrada parece enorme, mas o problema não é você.
-          O problema é o método tradicional.
+          A barreira de entrada parece enorme, mas o problema não é o seu
+          aparelho. O problema é tentar copiar estruturas pesadas e lentas.
         </p>
       </div>
 
@@ -28,10 +28,10 @@ export default function Problems() {
           <div className="icon-wrapper">
             <Layers className="icon" size={26} aria-hidden="true" />
           </div>
-          <h3>Imagem Sem Controle</h3>
+          <h3>Captação Sem Direção</h3>
           <p>
-            Modo automático, foco perdido e ajustes no escuro
-            travam seus primeiros vídeos antes mesmo de ficarem profissionais.
+            Modo automático, enquadramento perdido e gravações no escuro do
+            evento travam seus vídeos antes mesmo de chamarem atenção.
           </p>
         </article>
 
@@ -39,10 +39,10 @@ export default function Problems() {
           <div className="icon-wrapper">
             <Cpu className="icon" size={26} aria-hidden="true" />
           </div>
-          <h3>Luz e Cor Sem Vida</h3>
+          <h3>Edição Sem Energia</h3>
           <p>
-            Falta de intenção. Seus vídeos perdem impacto por causa de
-            luz chapada, contraste fraco e cores sem atmosfera de cinema.
+            Falta de ritmo. Seus vídeos perdem retenção por causa de cortes
+            lentos, cor apagada e ausência de impacto nos primeiros segundos.
           </p>
         </article>
 
@@ -50,10 +50,10 @@ export default function Problems() {
           <div className="icon-wrapper">
             <Clock className="icon" size={26} aria-hidden="true" />
           </div>
-          <h3>Perda de Tempo</h3>
+          <h3>Entrega Atrasada</h3>
           <p>
-            Você passa horas regravando e reeditando o que um
-            videomaker experiente resolve em minutos com o fluxo certo.
+            Você passa horas editando um único vídeo enquanto quem domina o
+            fluxo mobile entrega reels e stories no calor do evento.
           </p>
         </article>
       </div>

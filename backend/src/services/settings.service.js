@@ -15,11 +15,19 @@ const DEFAULT_SETTINGS = {
   kiwifyProductMap: [],
   kiwifyAutoCreateUser: true,
   kiwifyRevokeOnRefund: true,
-  // Resend
+  // SMTP / Brevo
+  smtpEnabled: true,
+  smtpHost: process.env.SMTP_HOST || 'smtp-relay.brevo.com',
+  smtpPort: Number(process.env.SMTP_PORT || 587),
+  smtpUser: process.env.SMTP_USER || '',
+  smtpPass: process.env.SMTP_PASS || process.env.BREVO_SMTP_KEY || process.env.RESEND_API_KEY || '',
+  smtpFromEmail: process.env.SMTP_FROM_EMAIL || '',
+  smtpFromName: 'ABSOLUTE MOBILE',
+  // Legado / Compatibilidade
   resendEnabled: true,
-  resendApiKey: process.env.RESEND_API_KEY || '',
-  resendFromEmail: 'acesso@absolutemobile.com.br',
-  resendFromName: 'ABSOLUTE MOBILE'
+  resendApiKey: process.env.SMTP_PASS || process.env.BREVO_SMTP_KEY || process.env.RESEND_API_KEY || '',
+  resendFromEmail: process.env.SMTP_FROM_EMAIL || 'acesso@absolutemobile.com.br',
+  resendFromName: 'ABSOLUTE MOBILE',
 };
 
 const maskSecret = (value) => {
@@ -37,7 +45,7 @@ const normalizeProductMap = (map) => {
   if (map && typeof map === 'object') {
     return Object.entries(map).map(([kiwifyProductId, courseId]) => ({
       kiwifyProductId,
-      courseId
+      courseId,
     }));
   }
   return [];
@@ -46,7 +54,36 @@ const normalizeProductMap = (map) => {
 const formatSettingsResponse = (settings, { includeSecrets = false } = {}) => {
   const rawKiwifyToken = settings.kiwifyWebhookToken ?? process.env.KIWIFY_WEBHOOK_TOKEN ?? '';
   const rawKiwifySecret = settings.kiwifyClientSecret ?? '';
-  const rawResendKey = settings.resendApiKey ?? process.env.RESEND_API_KEY ?? '';
+
+  const rawSmtpPass =
+    settings.smtpPass ||
+    settings.resendApiKey ||
+    process.env.SMTP_PASS ||
+    process.env.BREVO_SMTP_KEY ||
+    process.env.RESEND_API_KEY ||
+    '';
+
+  const rawSmtpUser = settings.smtpUser || process.env.SMTP_USER || '';
+  const rawSmtpHost = settings.smtpHost || process.env.SMTP_HOST || 'smtp-relay.brevo.com';
+  const rawSmtpPort = Number(settings.smtpPort || process.env.SMTP_PORT || 587);
+
+  const rawFromEmail =
+    settings.smtpFromEmail ||
+    settings.resendFromEmail ||
+    process.env.SMTP_FROM_EMAIL ||
+    '';
+
+  const rawFromName =
+    settings.smtpFromName ||
+    settings.resendFromName ||
+    'ABSOLUTE MOBILE';
+
+  const isMailEnabled =
+    settings.smtpEnabled !== undefined
+      ? Boolean(settings.smtpEnabled)
+      : settings.resendEnabled !== false;
+
+  const formattedPass = includeSecrets ? rawSmtpPass : maskSecret(rawSmtpPass);
 
   return {
     id: settings.id || 'default',
@@ -73,12 +110,26 @@ const formatSettingsResponse = (settings, { includeSecrets = false } = {}) => {
     kiwifyAutoCreateUser: settings.kiwifyAutoCreateUser !== false,
     kiwifyRevokeOnRefund: settings.kiwifyRevokeOnRefund !== false,
 
-    // Resend
-    resendEnabled: settings.resendEnabled !== false,
-    resendApiKey: includeSecrets ? rawResendKey : maskSecret(rawResendKey),
-    hasResendApiKey: Boolean(rawResendKey),
-    resendFromEmail: settings.resendFromEmail || 'acesso@absolutemobile.com.br',
-    resendFromName: settings.resendFromName || 'ABSOLUTE MOBILE'
+    // SMTP / Brevo
+    smtpEnabled: isMailEnabled,
+    smtpHost: rawSmtpHost,
+    smtpPort: rawSmtpPort,
+    smtpUser: rawSmtpUser,
+    smtpPass: formattedPass,
+    hasSmtpPass: Boolean(rawSmtpPass),
+    smtpFromEmail: rawFromEmail,
+    smtpFromName: rawFromName,
+
+    // Aliases Brevo / Resend (compatibilidade com serviços internos)
+    brevoEnabled: isMailEnabled,
+    brevoApiKey: formattedPass,
+    brevoFromEmail: rawFromEmail,
+    brevoFromName: rawFromName,
+    resendEnabled: isMailEnabled,
+    resendApiKey: formattedPass,
+    hasResendApiKey: Boolean(rawSmtpPass),
+    resendFromEmail: rawFromEmail,
+    resendFromName: rawFromName,
   };
 };
 
@@ -89,19 +140,19 @@ export const getPublicSettings = async () => {
       where: { id: 'default' },
       select: {
         logoUrl: true,
-        supportEmail: true
-      }
+        supportEmail: true,
+      },
     });
 
     return {
       logoUrl: settings?.logoUrl || '',
-      supportEmail: settings?.supportEmail || 'suporte@absolutemobile.com.br'
+      supportEmail: settings?.supportEmail || 'suporte@absolutemobile.com.br',
     };
   } catch (error) {
     console.warn('Falha ao buscar configurações públicas, usando fallback padrão:', error.message);
     return {
       logoUrl: DEFAULT_SETTINGS.logoUrl,
-      supportEmail: DEFAULT_SETTINGS.supportEmail
+      supportEmail: DEFAULT_SETTINGS.supportEmail,
     };
   }
 };
@@ -110,12 +161,12 @@ export const getPublicSettings = async () => {
 export const getRawSystemSettings = async () => {
   try {
     let settings = await prisma.platformSettings.findUnique({
-      where: { id: 'default' }
+      where: { id: 'default' },
     });
 
     if (!settings) {
       settings = await prisma.platformSettings.create({
-        data: DEFAULT_SETTINGS
+        data: DEFAULT_SETTINGS,
       });
     }
 
@@ -130,12 +181,12 @@ export const getRawSystemSettings = async () => {
 export const getSystemSettings = async () => {
   try {
     let settings = await prisma.platformSettings.findUnique({
-      where: { id: 'default' }
+      where: { id: 'default' },
     });
 
     if (!settings) {
       settings = await prisma.platformSettings.create({
-        data: DEFAULT_SETTINGS
+        data: DEFAULT_SETTINGS,
       });
     }
 
@@ -178,15 +229,25 @@ export const updateSystemSettings = async (data) => {
 
   if (data.logoUrl !== undefined) updatePayload.logoUrl = data.logoUrl;
   if (supportEmail !== undefined) updatePayload.supportEmail = supportEmail;
-  if (blockSimultaneousLogin !== undefined) updatePayload.blockSimultaneousLogin = Boolean(blockSimultaneousLogin);
-  if (preventScreenCapture !== undefined) updatePayload.preventScreenCapture = Boolean(preventScreenCapture);
-  if (sendWelcomeEmail !== undefined) updatePayload.sendWelcomeEmail = Boolean(sendWelcomeEmail);
+  if (blockSimultaneousLogin !== undefined) {
+    updatePayload.blockSimultaneousLogin = Boolean(blockSimultaneousLogin);
+  }
+  if (preventScreenCapture !== undefined) {
+    updatePayload.preventScreenCapture = Boolean(preventScreenCapture);
+  }
+  if (sendWelcomeEmail !== undefined) {
+    updatePayload.sendWelcomeEmail = Boolean(sendWelcomeEmail);
+  }
 
   // Kiwify
   if (data.kiwifyEnabled !== undefined) updatePayload.kiwifyEnabled = Boolean(data.kiwifyEnabled);
   if (data.kiwifyClientId !== undefined) updatePayload.kiwifyClientId = data.kiwifyClientId;
-  if (data.kiwifyAutoCreateUser !== undefined) updatePayload.kiwifyAutoCreateUser = Boolean(data.kiwifyAutoCreateUser);
-  if (data.kiwifyRevokeOnRefund !== undefined) updatePayload.kiwifyRevokeOnRefund = Boolean(data.kiwifyRevokeOnRefund);
+  if (data.kiwifyAutoCreateUser !== undefined) {
+    updatePayload.kiwifyAutoCreateUser = Boolean(data.kiwifyAutoCreateUser);
+  }
+  if (data.kiwifyRevokeOnRefund !== undefined) {
+    updatePayload.kiwifyRevokeOnRefund = Boolean(data.kiwifyRevokeOnRefund);
+  }
 
   if (data.kiwifyProductMap !== undefined) {
     updatePayload.kiwifyProductMap = normalizeProductMap(data.kiwifyProductMap);
@@ -200,13 +261,52 @@ export const updateSystemSettings = async (data) => {
     updatePayload.kiwifyClientSecret = data.kiwifyClientSecret.trim();
   }
 
-  // Resend
-  if (data.resendEnabled !== undefined) updatePayload.resendEnabled = Boolean(data.resendEnabled);
-  if (data.resendFromEmail !== undefined) updatePayload.resendFromEmail = data.resendFromEmail.trim();
-  if (data.resendFromName !== undefined) updatePayload.resendFromName = data.resendFromName.trim();
+  // SMTP / Brevo (mantendo aliases legados sincronizados)
+  const resolvedMailEnabled =
+    data.smtpEnabled !== undefined
+      ? Boolean(data.smtpEnabled)
+      : data.brevoEnabled !== undefined
+      ? Boolean(data.brevoEnabled)
+      : data.resendEnabled !== undefined
+      ? Boolean(data.resendEnabled)
+      : undefined;
 
-  if (data.resendApiKey !== undefined && !isMaskedValue(data.resendApiKey)) {
-    updatePayload.resendApiKey = data.resendApiKey.trim();
+  if (resolvedMailEnabled !== undefined) {
+    updatePayload.smtpEnabled = resolvedMailEnabled;
+    updatePayload.resendEnabled = resolvedMailEnabled;
+  }
+
+  if (data.smtpHost !== undefined && String(data.smtpHost).trim()) {
+    updatePayload.smtpHost = String(data.smtpHost).trim();
+  }
+
+  if (data.smtpPort !== undefined && data.smtpPort !== '' && !Number.isNaN(Number(data.smtpPort))) {
+    updatePayload.smtpPort = Number(data.smtpPort);
+  }
+
+  if (data.smtpUser !== undefined) {
+    updatePayload.smtpUser = String(data.smtpUser).trim();
+  }
+
+  const rawSecret = data.smtpPass ?? data.brevoApiKey ?? data.resendApiKey;
+  if (rawSecret !== undefined && !isMaskedValue(rawSecret)) {
+    const cleanSecret = String(rawSecret).trim();
+    updatePayload.smtpPass = cleanSecret;
+    updatePayload.resendApiKey = cleanSecret;
+  }
+
+  const rawFromEmail = data.smtpFromEmail ?? data.brevoFromEmail ?? data.resendFromEmail;
+  if (rawFromEmail !== undefined) {
+    const cleanEmail = String(rawFromEmail).trim();
+    updatePayload.smtpFromEmail = cleanEmail;
+    updatePayload.resendFromEmail = cleanEmail;
+  }
+
+  const rawFromName = data.smtpFromName ?? data.brevoFromName ?? data.resendFromName;
+  if (rawFromName !== undefined) {
+    const cleanName = String(rawFromName).trim();
+    updatePayload.smtpFromName = cleanName;
+    updatePayload.resendFromName = cleanName;
   }
 
   try {
@@ -216,8 +316,8 @@ export const updateSystemSettings = async (data) => {
       create: {
         id: 'default',
         ...DEFAULT_SETTINGS,
-        ...updatePayload
-      }
+        ...updatePayload,
+      },
     });
 
     return formatSettingsResponse(updated, { includeSecrets: false });
@@ -228,7 +328,7 @@ export const updateSystemSettings = async (data) => {
         await prisma.systemSetting.upsert({
           where: { key },
           update: { value: JSON.stringify(value) },
-          create: { key, value: JSON.stringify(value) }
+          create: { key, value: JSON.stringify(value) },
         });
       } catch {
         // Ignora erro individual no fallback

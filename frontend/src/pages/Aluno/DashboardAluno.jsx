@@ -11,6 +11,7 @@ import {
   Smartphone,
   Gift,
   ExternalLink,
+  Users,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { studentService } from "../../services/studentService";
@@ -27,10 +28,15 @@ export default function DashboardAluno() {
   const [dadosDashboard, setDadosDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [logoErro, setLogoErro] = useState(false);
+  const [bonusCoverErro, setBonusCoverErro] = useState(false);
 
   useEffect(() => {
     setLogoErro(false);
   }, [logoUrl]);
+
+  useEffect(() => {
+    setBonusCoverErro(false);
+  }, [dadosDashboard?.bonusCoverUrl]);
 
   useEffect(() => {
     carregarDashboard();
@@ -107,6 +113,9 @@ export default function DashboardAluno() {
         cursoContinuar.totalAulas
       )
     : 0;
+
+  const temBonus = Boolean(dadosDashboard?.bonusUrl);
+  const temVip = Boolean(dadosDashboard?.vipGroupUrl);
 
   return (
     <div
@@ -333,48 +342,97 @@ export default function DashboardAluno() {
               </section>
             )}
 
-            {/* 5. SEÇÃO INDEPENDENTE "BÔNUS EXCLUSIVO" */}
-            {dadosDashboard?.bonusUrl && (
+            {/* 5. MÓDULO BÔNUS + GRUPO VIP LADO A LADO */}
+            {(temBonus || temVip) && (
               <section
-                className="bonus-banner-dashboard fade-in-up"
+                className="perks-grid-dashboard fade-in-up"
                 style={{ animationDelay: "0.25s" }}
-                aria-label="Material bônus exclusivo"
+                aria-label="Benefícios exclusivos do aluno"
               >
-                <div className="bonus-banner-card glass-card">
-                  <div className="bonus-banner-left">
-                    <div className="bonus-banner-icon" aria-hidden="true">
-                      <Gift size={26} />
-                    </div>
-                    <div className="bonus-banner-text">
-                      <span className="bonus-badge-label">Bônus Exclusivo</span>
-                      <h2 className="bonus-banner-title">
-                        {dadosDashboard.bonusTitle ||
-                          "Pack de Imagens e Elementos de Edição"}
-                      </h2>
-                      <p className="bonus-banner-desc">
-                        Acesse a pasta oficial no Google Drive com imagens,
-                        elementos e recursos extras disponíveis para alunos.
-                      </p>
-                    </div>
-                  </div>
+                {temBonus && (
+                  <article className="perk-card-dashboard perk-card-bonus glass-card">
+                    <div className="perk-card-top">
+                      {dadosDashboard.bonusCoverUrl && !bonusCoverErro ? (
+                        <img
+                          src={dadosDashboard.bonusCoverUrl}
+                          alt={
+                            dadosDashboard.bonusTitle ||
+                            "Capa do Módulo Bônus Exclusivo"
+                          }
+                          className="perk-cover-img"
+                          onError={() => setBonusCoverErro(true)}
+                        />
+                      ) : (
+                        <div className="perk-icon-box" aria-hidden="true">
+                          <Gift size={25} />
+                        </div>
+                      )}
 
-                  <a
-                    href={dadosDashboard.bonusUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-bonus-banner"
-                  >
-                    <span>Acessar no Google Drive</span>
-                    <ExternalLink size={17} aria-hidden="true" />
-                  </a>
-                </div>
+                      <div className="perk-card-body">
+                        <span className="perk-badge">Módulo Bônus</span>
+                        <h2 className="perk-title">
+                          {dadosDashboard.bonusTitle ||
+                            "Pack de Imagens e Elementos de Edição"}
+                        </h2>
+                        <p className="perk-desc">
+                          {dadosDashboard.bonusDescription ||
+                            "Acesse a pasta oficial no Google Drive com imagens, elementos e recursos extras disponíveis para alunos."}
+                        </p>
+                      </div>
+                    </div>
+
+                    <a
+                      href={dadosDashboard.bonusUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="perk-action-btn"
+                    >
+                      <span>Acessar no Google Drive</span>
+                      <ExternalLink size={16} aria-hidden="true" />
+                    </a>
+                  </article>
+                )}
+
+                {temVip && (
+                  <article className="perk-card-dashboard perk-card-vip glass-card">
+                    <div className="perk-card-top">
+                      <div className="perk-icon-box" aria-hidden="true">
+                        <Users size={25} />
+                      </div>
+
+                      <div className="perk-card-body">
+                        <span className="perk-badge">
+                          Comunidade Exclusiva
+                        </span>
+                        <h2 className="perk-title">
+                          {dadosDashboard.vipGroupTitle ||
+                            "Grupo VIP de Alunos"}
+                        </h2>
+                        <p className="perk-desc">
+                          {dadosDashboard.vipGroupDescription ||
+                            "Entre no grupo oficial para tirar dúvidas, compartilhar seus projetos e receber feedbacks exclusivos."}
+                        </p>
+                      </div>
+                    </div>
+
+                    <a
+                      href={dadosDashboard.vipGroupUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="perk-action-btn"
+                    >
+                      <span>Entrar no Grupo VIP</span>
+                      <ExternalLink size={16} aria-hidden="true" />
+                    </a>
+                  </article>
+                )}
               </section>
             )}
 
             {/* 6. SEÇÃO "MEUS CURSOS" */}
             <section
               className="student-courses-section-dashboard fade-in-up"
-              style={{ animationDelay: "0.3s" }}
+              style={{ animationDelay: "0.32s" }}
               aria-labelledby="my-courses-heading"
             >
               <h2

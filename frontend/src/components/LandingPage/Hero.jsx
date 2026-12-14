@@ -67,17 +67,17 @@ export default function Hero() {
       <div className={`${styles.heroContent} ${styles.fadeInUp}`}>
         <div className={styles.badge}>
           <span className={styles.badgeDot} aria-hidden="true"></span>
-          Vagas Abertas - Turma 2026
+          Vagas Abertas - Turma 2027
         </div>
 
         <h1 id="hero-heading">
-          Cinema no Celular em <br />
+          VideoMaker Mobile em <br />
           <span className={styles.textGradient}>Nível Absoluto</span>.
         </h1>
 
         <p>
-          O método prático definitivo. Domine captação, luz e cor e transforme
-          o celular em uma câmera de cinema de alto nível.
+          Domine captação, drone e edição no CapCut para shows, mundo agro e
+          negócios locais.
         </p>
 
         <div className={styles.ctaGroup}>

@@ -2,28 +2,25 @@ import React from "react";
 import "./Partners.css";
 
 export default function Partners() {
-  const basePartners = [
-    "BRASAH",
-    "ABSOLUTE MOBILE"
+  const baseHighlights = [
+    "+800 VÍDEOS PRODUZIDOS",
+    "PRÊMIO MELHORES DO ANO 2025",
+    "AFTERMOVIES • SHOWS • MUNDO AGRO",
+    "MÉTODO @BRASAH7",
   ];
 
   // Multiplica o array base para garantir preenchimento contínuo mesmo em telas 4K
-  const partners = [
-    ...basePartners,
-    ...basePartners,
-    ...basePartners,
-    ...basePartners,
-  ];
+  const highlights = [...baseHighlights, ...baseHighlights];
 
   return (
     <section
       className="partners-container"
-      aria-label="Ecossistema e parceiros da formação"
+      aria-label="Provas sociais e autoridade do método @brasah7"
     >
       {/* Lista única e limpa para leitores de tela */}
       <ul className="sr-only">
-        {basePartners.map((partner) => (
-          <li key={partner}>{partner}</li>
+        {baseHighlights.map((item) => (
+          <li key={item}>{item}</li>
         ))}
       </ul>
 
@@ -31,7 +28,7 @@ export default function Partners() {
       <div className="partners-track" aria-hidden="true">
         {/* PRIMEIRA LISTA */}
         <div className="partners-list">
-          {partners.map((item, index) => (
+          {highlights.map((item, index) => (
             <React.Fragment key={`list1-${index}`}>
               <span className="partner-item">{item}</span>
               <span className="dot">•</span>
@@ -41,7 +38,7 @@ export default function Partners() {
 
         {/* SEGUNDA LISTA (Clone exato para loop contínuo) */}
         <div className="partners-list">
-          {partners.map((item, index) => (
+          {highlights.map((item, index) => (
             <React.Fragment key={`list2-${index}`}>
               <span className="partner-item">{item}</span>
               <span className="dot">•</span>

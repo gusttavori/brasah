@@ -12,6 +12,27 @@ const parseCoursePrice = (rawPrice) => {
   return Number(normalized.toFixed(2));
 };
 
+const fetchBonusSettings = async () => {
+  const platformSettings = await prisma.platformSettings
+    .findUnique({
+      where: { id: 'default' },
+      select: {
+        bonusTitle: true,
+        bonusDescription: true,
+        bonusCoverUrl: true,
+        bonusUrl: true,
+      }
+    })
+    .catch(() => null);
+
+  return {
+    bonusTitle: platformSettings?.bonusTitle || null,
+    bonusDescription: platformSettings?.bonusDescription || null,
+    bonusCoverUrl: platformSettings?.bonusCoverUrl || null,
+    bonusUrl: platformSettings?.bonusUrl || null,
+  };
+};
+
 export const getPublicCourses = catchAsync(async (req, res) => {
   const courses = await prisma.course.findMany({
     orderBy: { createdAt: 'desc' },
@@ -39,7 +60,8 @@ export const getById = catchAsync(async (req, res) => {
 
   const role = req.userRole?.toUpperCase();
   if (role === 'ADMIN' || role === 'INSTRUCTOR') {
-    return res.status(200).json({ ...course, isEnrolled: true });
+    const bonusData = await fetchBonusSettings();
+    return res.status(200).json({ ...course, isEnrolled: true, ...bonusData });
   }
 
   const enrollment = await prisma.enrollment.findFirst({
@@ -51,7 +73,8 @@ export const getById = catchAsync(async (req, res) => {
   });
 
   if (enrollment) {
-    return res.status(200).json({ ...course, isEnrolled: true });
+    const bonusData = await fetchBonusSettings();
+    return res.status(200).json({ ...course, isEnrolled: true, ...bonusData });
   }
 
   const sanitizedCourse = {

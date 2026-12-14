@@ -44,8 +44,9 @@ const Rodape = () => {
               />
             </div>
             <p className="rodape-descricao">
-              A nova era do cinema no celular. Transformando iniciantes e criadores
-              em referências no mercado audiovisual.
+              A nova era do VideoMaker Mobile por Gustavo Messeder (@brasah7).
+              Transformando iniciantes em referências em aftermovies, eventos e
+              vídeos comerciais.
             </p>
           </div>
 
@@ -78,10 +79,10 @@ const Rodape = () => {
             <h3>Redes Sociais</h3>
             <div className="rodape-icones">
               <a
-                href="https://instagram.com/seu_perfil"
+                href="https://instagram.com/brasah7"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram da ABSOLUTE MOBILE (abre em nova aba)"
+                aria-label="Instagram do @brasah7 (abre em nova aba)"
                 className="social-icon"
               >
                 <FaInstagram size={22} aria-hidden="true" />

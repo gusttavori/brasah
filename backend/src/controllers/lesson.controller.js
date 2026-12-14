@@ -43,7 +43,7 @@ export const createLesson = catchAsync(async (req, res) => {
   res.status(201).json(lesson);
 });
 
-// 3. Buscar Conteúdo do Curso (Módulos + Aulas + Progresso + Retomada)
+// 3. Buscar Conteúdo do Curso (Módulos + Aulas + Progresso + Retomada + Bônus)
 export const getCourseContent = catchAsync(async (req, res) => {
   const { courseId } = req.params;
   const userId = req.userId;
@@ -98,6 +98,29 @@ export const getCourseContent = catchAsync(async (req, res) => {
     }
   }
 
+  // Busca o Módulo Bônus apenas para rotas autenticadas (nunca expõe o link do Drive na rota pública)
+  let bonusData = {};
+  if (!isPublicRoute) {
+    const platformSettings = await prisma.platformSettings
+      .findUnique({
+        where: { id: 'default' },
+        select: {
+          bonusTitle: true,
+          bonusDescription: true,
+          bonusCoverUrl: true,
+          bonusUrl: true,
+        }
+      })
+      .catch(() => null);
+
+    bonusData = {
+      bonusTitle: platformSettings?.bonusTitle || null,
+      bonusDescription: platformSettings?.bonusDescription || null,
+      bonusCoverUrl: platformSettings?.bonusCoverUrl || null,
+      bonusUrl: platformSettings?.bonusUrl || null,
+    };
+  }
+
   // Formata os módulos com dados de conclusão e playback
   const formattedModules = content.map(module => ({
     id: module.id,
@@ -128,6 +151,7 @@ export const getCourseContent = catchAsync(async (req, res) => {
     cursoNome: course.title,
     cursoDescricao: course.description,
     cursoThumbnail: course.thumbnail,
+    ...bonusData,
     modulos: formattedModules
   });
 });

@@ -5,24 +5,45 @@ import { prisma } from '../config/prisma.js';
 const isMaskedSecret = (value) =>
   typeof value === 'string' && value.trim().length > 0 && /^[•*]+$/.test(value.trim());
 
-const normalizeBonusUrl = (rawUrl) => {
+const normalizeUrl = (rawUrl) => {
   if (rawUrl === undefined) return undefined;
   if (rawUrl === null) return null;
   const trimmed = String(rawUrl).trim();
   if (!trimmed) return null;
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  if (trimmed.startsWith('/') || /^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
 };
 
-const normalizeBonusTitle = (rawTitle) => {
-  if (rawTitle === undefined) return undefined;
-  if (rawTitle === null) return null;
-  const trimmed = String(rawTitle).trim();
+const normalizeText = (rawText) => {
+  if (rawText === undefined) return undefined;
+  if (rawText === null) return null;
+  const trimmed = String(rawText).trim();
   return trimmed || null;
 };
 
 export const getPublicSettings = catchAsync(async (req, res) => {
-  const publicSettings = await settingsService.getPublicSettings();
-  res.status(200).json(publicSettings);
+  const [publicSettings, platformRow] = await Promise.all([
+    settingsService.getPublicSettings(),
+    prisma.platformSettings
+      .findUnique({
+        where: { id: 'default' },
+        select: {
+          bonusTitle: true,
+          bonusDescription: true,
+          bonusCoverUrl: true,
+          bonusUrl: true,
+        },
+      })
+      .catch(() => null),
+  ]);
+
+  res.status(200).json({
+    ...publicSettings,
+    bonusTitle: platformRow?.bonusTitle || '',
+    bonusDescription: platformRow?.bonusDescription || '',
+    bonusCoverUrl: platformRow?.bonusCoverUrl || '',
+    hasBonus: Boolean(platformRow?.bonusUrl || platformRow?.bonusTitle),
+  });
 });
 
 export const getSettings = catchAsync(async (req, res) => {
@@ -31,7 +52,15 @@ export const getSettings = catchAsync(async (req, res) => {
     prisma.platformSettings
       .findUnique({
         where: { id: 'default' },
-        select: { bonusTitle: true, bonusUrl: true },
+        select: {
+          bonusTitle: true,
+          bonusDescription: true,
+          bonusCoverUrl: true,
+          bonusUrl: true,
+          vipGroupTitle: true,
+          vipGroupDescription: true,
+          vipGroupUrl: true,
+        },
       })
       .catch(() => null),
   ]);
@@ -39,7 +68,13 @@ export const getSettings = catchAsync(async (req, res) => {
   res.status(200).json({
     ...settings,
     bonusTitle: platformRow?.bonusTitle ?? settings?.bonusTitle ?? '',
+    bonusDescription: platformRow?.bonusDescription ?? settings?.bonusDescription ?? '',
+    bonusCoverUrl: platformRow?.bonusCoverUrl ?? settings?.bonusCoverUrl ?? '',
     bonusUrl: platformRow?.bonusUrl ?? settings?.bonusUrl ?? '',
+    vipGroupTitle: platformRow?.vipGroupTitle ?? settings?.vipGroupTitle ?? '',
+    vipGroupDescription:
+      platformRow?.vipGroupDescription ?? settings?.vipGroupDescription ?? '',
+    vipGroupUrl: platformRow?.vipGroupUrl ?? settings?.vipGroupUrl ?? '',
   });
 });
 
@@ -55,9 +90,16 @@ export const updateSettings = catchAsync(async (req, res) => {
     sendWelcomeEmail,
     boasVindasEmail,
 
-    // Bônus Geral
+    // Módulo Bônus Exclusivo (Google Drive + Capa)
     bonusTitle,
+    bonusDescription,
+    bonusCoverUrl,
     bonusUrl,
+
+    // Grupo VIP dos Alunos
+    vipGroupTitle,
+    vipGroupDescription,
+    vipGroupUrl,
 
     // Kiwify
     kiwifyEnabled,
@@ -68,7 +110,20 @@ export const updateSettings = catchAsync(async (req, res) => {
     kiwifyRevokeOnRefund,
     kiwifyProductMap,
 
-    // Resend
+    // SMTP / Brevo (novos campos)
+    smtpEnabled,
+    smtpHost,
+    smtpPort,
+    smtpUser,
+    smtpPass,
+    smtpFromEmail,
+    smtpFromName,
+
+    // Aliases Brevo / Resend (legado)
+    brevoEnabled,
+    brevoApiKey,
+    brevoFromEmail,
+    brevoFromName,
     resendEnabled,
     resendApiKey,
     resendFromEmail,
@@ -82,13 +137,43 @@ export const updateSettings = catchAsync(async (req, res) => {
     return res.status(400).json({ error: 'O e-mail de suporte fornecido é inválido' });
   }
 
-  const fromEmail = typeof resendFromEmail === 'string' ? resendFromEmail.trim() : undefined;
+  const rawFromEmail = smtpFromEmail ?? brevoFromEmail ?? resendFromEmail;
+  const fromEmail = typeof rawFromEmail === 'string' ? rawFromEmail.trim() : undefined;
   if (fromEmail && !emailRegex.test(fromEmail)) {
-    return res.status(400).json({ error: 'O e-mail remetente do Resend é inválido' });
+    return res.status(400).json({ error: 'O e-mail remetente fornecido é inválido' });
   }
 
-  const normalizedBonusUrl = normalizeBonusUrl(bonusUrl);
-  const normalizedBonusTitle = normalizeBonusTitle(bonusTitle);
+  const resolvedMailEnabled =
+    smtpEnabled !== undefined
+      ? Boolean(smtpEnabled)
+      : brevoEnabled !== undefined
+      ? Boolean(brevoEnabled)
+      : resendEnabled !== undefined
+      ? Boolean(resendEnabled)
+      : undefined;
+
+  const rawMailSecret = smtpPass ?? brevoApiKey ?? resendApiKey;
+  const validMailSecret =
+    typeof rawMailSecret === 'string' && !isMaskedSecret(rawMailSecret)
+      ? rawMailSecret.trim()
+      : undefined;
+
+  const rawFromName = smtpFromName ?? brevoFromName ?? resendFromName;
+  const fromName = typeof rawFromName === 'string' ? rawFromName.trim() : undefined;
+
+  const parsedPort =
+    smtpPort !== undefined && smtpPort !== '' && !Number.isNaN(Number(smtpPort))
+      ? Number(smtpPort)
+      : undefined;
+
+  const normalizedBonusTitle = normalizeText(bonusTitle);
+  const normalizedBonusDescription = normalizeText(bonusDescription);
+  const normalizedBonusCoverUrl = normalizeUrl(bonusCoverUrl);
+  const normalizedBonusUrl = normalizeUrl(bonusUrl);
+
+  const normalizedVipGroupTitle = normalizeText(vipGroupTitle);
+  const normalizedVipGroupDescription = normalizeText(vipGroupDescription);
+  const normalizedVipGroupUrl = normalizeUrl(vipGroupUrl);
 
   const payload = {
     logoUrl: typeof logoUrl === 'string' ? logoUrl.trim() : undefined,
@@ -113,8 +198,24 @@ export const updateSettings = catchAsync(async (req, res) => {
         ? Boolean(boasVindasEmail)
         : undefined,
 
-    ...(normalizedBonusUrl !== undefined && { bonusUrl: normalizedBonusUrl }),
+    // Módulo Bônus Exclusivo
     ...(normalizedBonusTitle !== undefined && { bonusTitle: normalizedBonusTitle }),
+    ...(normalizedBonusDescription !== undefined && {
+      bonusDescription: normalizedBonusDescription,
+    }),
+    ...(normalizedBonusCoverUrl !== undefined && {
+      bonusCoverUrl: normalizedBonusCoverUrl,
+    }),
+    ...(normalizedBonusUrl !== undefined && { bonusUrl: normalizedBonusUrl }),
+
+    // Grupo VIP
+    ...(normalizedVipGroupTitle !== undefined && {
+      vipGroupTitle: normalizedVipGroupTitle,
+    }),
+    ...(normalizedVipGroupDescription !== undefined && {
+      vipGroupDescription: normalizedVipGroupDescription,
+    }),
+    ...(normalizedVipGroupUrl !== undefined && { vipGroupUrl: normalizedVipGroupUrl }),
 
     // Kiwify
     ...(kiwifyEnabled !== undefined && { kiwifyEnabled: Boolean(kiwifyEnabled) }),
@@ -142,46 +243,94 @@ export const updateSettings = catchAsync(async (req, res) => {
         })),
     }),
 
-    // Resend
-    ...(resendEnabled !== undefined && { resendEnabled: Boolean(resendEnabled) }),
-    ...(typeof resendApiKey === 'string' &&
-      !isMaskedSecret(resendApiKey) && {
-        resendApiKey: resendApiKey.trim(),
-      }),
-    ...(fromEmail !== undefined && { resendFromEmail: fromEmail }),
-    ...(typeof resendFromName === 'string' && { resendFromName: resendFromName.trim() }),
+    // SMTP / Brevo
+    ...(resolvedMailEnabled !== undefined && {
+      smtpEnabled: resolvedMailEnabled,
+      brevoEnabled: resolvedMailEnabled,
+      resendEnabled: resolvedMailEnabled,
+    }),
+    ...(typeof smtpHost === 'string' &&
+      smtpHost.trim() && { smtpHost: smtpHost.trim() }),
+    ...(parsedPort !== undefined && { smtpPort: parsedPort }),
+    ...(typeof smtpUser === 'string' && { smtpUser: smtpUser.trim() }),
+    ...(validMailSecret !== undefined && {
+      smtpPass: validMailSecret,
+      brevoApiKey: validMailSecret,
+      resendApiKey: validMailSecret,
+    }),
+    ...(fromEmail !== undefined && {
+      smtpFromEmail: fromEmail,
+      brevoFromEmail: fromEmail,
+      resendFromEmail: fromEmail,
+    }),
+    ...(fromName !== undefined && {
+      smtpFromName: fromName,
+      brevoFromName: fromName,
+      resendFromName: fromName,
+    }),
   };
 
   const updated = await settingsService.updateSystemSettings(payload);
 
-  let savedBonus = {
-    bonusTitle: updated?.bonusTitle ?? null,
-    bonusUrl: updated?.bonusUrl ?? null,
+  const platformExtrasData = {
+    ...(normalizedBonusTitle !== undefined ? { bonusTitle: normalizedBonusTitle } : {}),
+    ...(normalizedBonusDescription !== undefined
+      ? { bonusDescription: normalizedBonusDescription }
+      : {}),
+    ...(normalizedBonusCoverUrl !== undefined
+      ? { bonusCoverUrl: normalizedBonusCoverUrl }
+      : {}),
+    ...(normalizedBonusUrl !== undefined ? { bonusUrl: normalizedBonusUrl } : {}),
+    ...(normalizedVipGroupTitle !== undefined
+      ? { vipGroupTitle: normalizedVipGroupTitle }
+      : {}),
+    ...(normalizedVipGroupDescription !== undefined
+      ? { vipGroupDescription: normalizedVipGroupDescription }
+      : {}),
+    ...(normalizedVipGroupUrl !== undefined ? { vipGroupUrl: normalizedVipGroupUrl } : {}),
   };
 
-  if (normalizedBonusUrl !== undefined || normalizedBonusTitle !== undefined) {
-    const bonusData = {
-      ...(normalizedBonusUrl !== undefined ? { bonusUrl: normalizedBonusUrl } : {}),
-      ...(normalizedBonusTitle !== undefined ? { bonusTitle: normalizedBonusTitle } : {}),
-    };
+  let savedExtras = {
+    bonusTitle: updated?.bonusTitle ?? null,
+    bonusDescription: updated?.bonusDescription ?? null,
+    bonusCoverUrl: updated?.bonusCoverUrl ?? null,
+    bonusUrl: updated?.bonusUrl ?? null,
+    vipGroupTitle: updated?.vipGroupTitle ?? null,
+    vipGroupDescription: updated?.vipGroupDescription ?? null,
+    vipGroupUrl: updated?.vipGroupUrl ?? null,
+  };
 
+  if (Object.keys(platformExtrasData).length > 0) {
     const platformRow = await prisma.platformSettings.upsert({
       where: { id: 'default' },
-      update: bonusData,
+      update: platformExtrasData,
       create: {
         id: 'default',
-        ...bonusData,
+        ...platformExtrasData,
       },
-      select: { bonusTitle: true, bonusUrl: true },
+      select: {
+        bonusTitle: true,
+        bonusDescription: true,
+        bonusCoverUrl: true,
+        bonusUrl: true,
+        vipGroupTitle: true,
+        vipGroupDescription: true,
+        vipGroupUrl: true,
+      },
     });
 
-    savedBonus = platformRow;
+    savedExtras = platformRow;
   }
 
   const finalSettings = {
     ...updated,
-    bonusTitle: savedBonus.bonusTitle || '',
-    bonusUrl: savedBonus.bonusUrl || '',
+    bonusTitle: savedExtras.bonusTitle || '',
+    bonusDescription: savedExtras.bonusDescription || '',
+    bonusCoverUrl: savedExtras.bonusCoverUrl || '',
+    bonusUrl: savedExtras.bonusUrl || '',
+    vipGroupTitle: savedExtras.vipGroupTitle || '',
+    vipGroupDescription: savedExtras.vipGroupDescription || '',
+    vipGroupUrl: savedExtras.vipGroupUrl || '',
   };
 
   res.status(200).json({

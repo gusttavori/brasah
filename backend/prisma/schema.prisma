@@ -166,9 +166,16 @@ model PlatformSettings {
   preventScreenCapture   Boolean  @default(false)
   sendWelcomeEmail       Boolean  @default(true)
 
-  // Bônus Geral dos Alunos (Google Drive)
+  // Módulo Bônus Exclusivo dos Alunos (Google Drive + Capa)
   bonusTitle             String?
+  bonusDescription       String?  @db.Text
+  bonusCoverUrl          String?  @db.Text
   bonusUrl               String?  @db.Text
+
+  // Card de Grupo VIP dos Alunos
+  vipGroupTitle          String?
+  vipGroupDescription    String?  @db.Text
+  vipGroupUrl            String?  @db.Text
 
   // Integração Kiwify
   kiwifyEnabled          Boolean  @default(false)
@@ -179,11 +186,20 @@ model PlatformSettings {
   kiwifyAutoCreateUser   Boolean  @default(true)
   kiwifyRevokeOnRefund   Boolean  @default(true)
 
-  // Integração Resend (Disparo de E-mails)
+// Integração Resend (Legado / Compatibilidade)
   resendEnabled          Boolean  @default(true)
   resendApiKey           String?  @db.Text
   resendFromEmail        String   @default("acesso@absolutemobile.com.br")
   resendFromName         String   @default("ABSOLUTE MOBILE")
+
+  // Integração SMTP (Brevo)
+  smtpEnabled            Boolean  @default(true)
+  smtpHost               String   @default("smtp-relay.brevo.com")
+  smtpPort               Int      @default(587)
+  smtpUser               String?
+  smtpPass               String?  @db.Text
+  smtpFromEmail          String?
+  smtpFromName           String   @default("ABSOLUTE MOBILE")
 
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt

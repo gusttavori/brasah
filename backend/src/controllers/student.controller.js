@@ -64,7 +64,15 @@ export const getDashboard = catchAsync(async (req, res) => {
     ? await prisma.platformSettings
         .findUnique({
           where: { id: 'default' },
-          select: { bonusTitle: true, bonusUrl: true }
+          select: {
+            bonusTitle: true,
+            bonusDescription: true,
+            bonusCoverUrl: true,
+            bonusUrl: true,
+            vipGroupTitle: true,
+            vipGroupDescription: true,
+            vipGroupUrl: true,
+          }
         })
         .catch(() => null)
     : null;
@@ -74,7 +82,12 @@ export const getDashboard = catchAsync(async (req, res) => {
     progressoMedio,
     ultimoAcesso: "Hoje",
     bonusTitle: platformSettings?.bonusTitle || null,
+    bonusDescription: platformSettings?.bonusDescription || null,
+    bonusCoverUrl: platformSettings?.bonusCoverUrl || null,
     bonusUrl: platformSettings?.bonusUrl || null,
+    vipGroupTitle: platformSettings?.vipGroupTitle || null,
+    vipGroupDescription: platformSettings?.vipGroupDescription || null,
+    vipGroupUrl: platformSettings?.vipGroupUrl || null,
     cursoParaContinuar: todosOsCursos.length > 0 ? todosOsCursos[0] : null,
     todosOsCursos
   });
@@ -177,7 +190,6 @@ export const createStudentManual = catchAsync(async (req, res) => {
     }
   });
 
-  // Se o e-mail já existe no sistema
   if (existingUser) {
     if (existingUser.role !== 'STUDENT') {
       return res.status(400).json({
@@ -239,7 +251,6 @@ export const createStudentManual = catchAsync(async (req, res) => {
     });
   }
 
-  // Novo aluno: gera senha provisória se nenhuma foi informada
   const plainPassword = password?.trim() || `Abs@${crypto.randomBytes(3).toString('hex')}`;
   const hashedPassword = await bcrypt.hash(plainPassword, 10);
 
@@ -464,7 +475,7 @@ export const generateStudentResetLink = catchAsync(async (req, res) => {
 
   const rawToken = crypto.randomBytes(32).toString('hex');
   const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-  const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hora de validade
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
   await prisma.user.update({
     where: { id: student.id },

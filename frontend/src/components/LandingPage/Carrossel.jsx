@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { courseService } from "../../services/courseService";
 import { lessonService } from "../../services/lessonService";
-import { Loader2, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import api from "../../services/api";
+import { Loader2, ChevronLeft, ChevronRight, Play, Gift } from "lucide-react";
 import "./carrossel.css";
 
 // Imagens premium que revezam nos módulos dinâmicos
@@ -23,24 +24,35 @@ const CarrosselModulosHolo = () => {
 
   const linkKiwify = "https://pay.kiwify.com.br/SEU_LINK_AQUI";
 
-  // Busca os dados reais do banco ao carregar a Landing Page
+  // Busca os módulos reais e o Módulo Bônus configurado no Admin
   useEffect(() => {
     let ativo = true;
 
     async function carregarModulosReais() {
       try {
         setLoading(true);
-        const cursos = await courseService.listarPublicos();
+        const [cursos, publicSettingsRes] = await Promise.all([
+          courseService.listarPublicos(),
+          api.get("/settings/public").catch(() => null),
+        ]);
+
+        const publicSettings =
+          publicSettingsRes?.data || publicSettingsRes || null;
+        let modulosFormatados = [];
 
         if (ativo && cursos && cursos.length > 0) {
           const cursoPrincipalId = cursos[0].id;
-          const dados = await lessonService.listarPorCursoPublico(cursoPrincipalId);
+          const dados = await lessonService.listarPorCursoPublico(
+            cursoPrincipalId
+          );
           const modulosReais = dados?.modulos || [];
 
-          const modulosFormatados = modulosReais.map((mod, index) => {
-            const tituloModulo = mod.title || mod.titulo || `Módulo ${index + 1}`;
+          modulosFormatados = modulosReais.map((mod, index) => {
+            const tituloModulo =
+              mod.title || mod.titulo || `Módulo ${index + 1}`;
             return {
               id: mod.id || `mod-${index}`,
+              isBonus: false,
               numero: (index + 1).toString(),
               titulo: tituloModulo,
               descricao:
@@ -50,10 +62,28 @@ const CarrosselModulosHolo = () => {
               imagemUrl: imagensFallback[index % imagensFallback.length],
             };
           });
+        }
 
-          if (ativo) {
-            setItens(modulosFormatados);
-          }
+        // Adiciona o Módulo Bônus (Google Drive + Capa) ao final da trilha na tela inicial
+        if (ativo && publicSettings?.hasBonus) {
+          modulosFormatados.push({
+            id: "modulo-bonus-exclusivo",
+            isBonus: true,
+            numero: "Bônus",
+            titulo:
+              publicSettings.bonusTitle ||
+              "Pack Exclusivo de Edição e Recursos",
+            descricao:
+              publicSettings.bonusDescription ||
+              "Acesso exclusivo à pasta oficial no Google Drive com packs, overlays, presets e materiais extras para alunos.",
+            imagemUrl:
+              publicSettings.bonusCoverUrl ||
+              imagensFallback[modulosFormatados.length % imagensFallback.length],
+          });
+        }
+
+        if (ativo) {
+          setItens(modulosFormatados);
         }
       } catch (error) {
         console.error("Erro ao puxar módulos para a Landing Page:", error);
@@ -149,6 +179,7 @@ const CarrosselModulosHolo = () => {
 
   // Identifica qual item está no centro da tela
   const itemAtivo = itens.length >= 3 ? itens[1] : itens[0];
+  const totalModulosRegulares = itens.filter((item) => !item.isBonus).length;
 
   const obterClassePosicao = (index, total) => {
     if (total === 1) return "holo-item-front";
@@ -222,13 +253,28 @@ const CarrosselModulosHolo = () => {
                     className={`holo-item ${classePosicao}`}
                     aria-hidden={!isFront}
                   >
-                    <div className="holo-card">
+                    <div
+                      className="holo-card"
+                      style={
+                        item.isBonus
+                          ? {
+                              borderColor: "rgba(56, 189, 248, 0.55)",
+                              boxShadow:
+                                "0 18px 45px rgba(0, 139, 255, 0.22)",
+                            }
+                          : undefined
+                      }
+                    >
                       <img
                         src={item.imagemUrl}
                         alt=""
                         aria-hidden="true"
                         className="holo-card-bg"
                         loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.src =
+                            imagensFallback[index % imagensFallback.length];
+                        }}
                       />
 
                       {isFront && (
@@ -239,7 +285,21 @@ const CarrosselModulosHolo = () => {
                       )}
 
                       <div className="holo-card-content">
-                        <div className="holo-modulo-id">
+                        <div
+                          className="holo-modulo-id"
+                          style={
+                            item.isBonus
+                              ? {
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "6px",
+                                }
+                              : undefined
+                          }
+                        >
+                          {item.isBonus && (
+                            <Gift size={14} aria-hidden="true" />
+                          )}
                           Módulo <span>{item.numero}</span>
                         </div>
                         <h3 className="holo-modulo-title">{item.titulo}</h3>
@@ -265,7 +325,9 @@ const CarrosselModulosHolo = () => {
 
                 {itemAtivo && (
                   <span className="holo-counter" aria-live="polite">
-                    Módulo {itemAtivo.numero} de {itens.length}
+                    {itemAtivo.isBonus
+                      ? "Módulo Bônus • Exclusivo"
+                      : `Módulo ${itemAtivo.numero} de ${totalModulosRegulares}`}
                   </span>
                 )}
 
@@ -284,10 +346,11 @@ const CarrosselModulosHolo = () => {
         )}
 
         <div className="holo-footer-text fade-in-up">
-          <h2>Preparado para filmar no celular do absoluto zero?</h2>
+          <h2>Preparado para gravar e editar no celular do absoluto zero?</h2>
           <p>
-            O mercado precisa de videomakers de alta performance. Garanta sua vaga
-            agora e comece a entregar imagens cinematográficas hoje mesmo.
+            O mercado precisa de videomakers ágeis que entregam resultado.
+            Garanta sua vaga agora e comece a produzir vídeos de alto impacto
+            hoje mesmo.
           </p>
           <a
             href={linkKiwify}

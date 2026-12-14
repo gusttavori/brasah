@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from "react";
 import "./Learn.css";
 import { CheckCircle2, Play, X } from "lucide-react";
-// No topo do arquivo (ajuste o caminho relativo e o nome do arquivo)
-import fotoApresentacao from "../../assets/absolute.jpeg"; // ou ../assets/...
+import fotoApresentacao from "../../assets/absolute.jpeg";
 
 export default function Learn() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   const linkKiwify = "https://pay.kiwify.com.br/SEU_LINK_AQUI";
-  const videoEmbedUrl = "https://www.youtube.com/embed/SEU_VIDEO_ID?autoplay=1&rel=0";
 
   useEffect(() => {
     if (!isVideoOpen) return;
@@ -39,39 +37,62 @@ export default function Learn() {
           </div>
 
           <h2 id="learn-heading">
-            Domine a imagem cinematográfica em <br />
+            Domine o audiovisual mobile em <br />
             <span className="text-gradient">alta performance.</span>
           </h2>
 
           <p className="learn-description">
-            O método prático definitivo da ABSOLUTE MOBILE. Você vai aprender a captar,
-            iluminar e editar vídeos cinematográficos direto no celular.
+            O método prático definitivo da ABSOLUTE MOBILE. Você vai aprender a
+            gravar e editar vídeos energéticos, rápidos e prontos para viralizar
+            usando o celular.
           </p>
 
-          {/* Lista de Habilidades */}
+          {/* Lista de Habilidades / 4 Pilares */}
           <ul className="skill-list">
             <li>
-              <CheckCircle2 className="check-icon" size={22} aria-hidden="true" />
+              <CheckCircle2
+                className="check-icon"
+                size={22}
+                aria-hidden="true"
+              />
               <span>
-                <strong>Captação Manual:</strong> FPS, obturador, ISO, foco, exposição e balanço de branco.
+                <strong>Aftermovies de Shows e Festivais:</strong> Palco,
+                multidão, pirotecnia, drone e cortes no ritmo da música.
               </span>
             </li>
             <li>
-              <CheckCircle2 className="check-icon" size={22} aria-hidden="true" />
+              <CheckCircle2
+                className="check-icon"
+                size={22}
+                aria-hidden="true"
+              />
               <span>
-                <strong>Luz e Enquadramento:</strong> Recortes, contraste, composição e atmosfera de cinema.
+                <strong>Cobertura em Tempo Real (Storymaker):</strong> Stories
+                durante o evento e reels com os melhores momentos logo após a
+                festa.
               </span>
             </li>
             <li>
-              <CheckCircle2 className="check-icon" size={22} aria-hidden="true" />
+              <CheckCircle2
+                className="check-icon"
+                size={22}
+                aria-hidden="true"
+              />
               <span>
-                <strong>Edição e Som:</strong> Ritmo, cortes invisíveis, transições, SFX e trilhas no celular.
+                <strong>Mundo Agro e Vaquejada:</strong> Coberturas de vários
+                dias na arena e no campo, com bastidores reais e tomadas aéreas.
               </span>
             </li>
             <li>
-              <CheckCircle2 className="check-icon" size={22} aria-hidden="true" />
+              <CheckCircle2
+                className="check-icon"
+                size={22}
+                aria-hidden="true"
+              />
               <span>
-                <strong>Cor e Entrega:</strong> LUTs, skin tones e exportação nítida para redes e clientes.
+                <strong>Vídeos Comerciais Locais:</strong> Apresentação de
+                lojas e ofertas com texto grande na tela e chamada direta para
+                venda.
               </span>
             </li>
           </ul>
@@ -87,7 +108,10 @@ export default function Learn() {
         </div>
 
         {/* Lado Direito: Card de Vídeo */}
-        <div className="learn-video fade-in-up" style={{ animationDelay: "0.2s" }}>
+        <div
+          className="learn-video fade-in-up"
+          style={{ animationDelay: "0.2s" }}
+        >
           <div className="video-card-wrapper">
             {/* Brilho azul atrás do card */}
             <div className="video-glow" aria-hidden="true"></div>
@@ -95,47 +119,13 @@ export default function Learn() {
             <div className="video-card">
               <img
                 src={fotoApresentacao}
-                alt="Bastidores e produção audiovisual mobile da formação ABSOLUTE MOBILE"
+                alt="Bastidores e produção mobile do método ABSOLUTE MOBILE"
                 loading="lazy"
               />
             </div>
           </div>
         </div>
       </div>
-
-      {/* Modal de Vídeo de Apresentação */}
-      {isVideoOpen && (
-        <div
-          className="video-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Vídeo de apresentação ABSOLUTE MOBILE"
-          onClick={() => setIsVideoOpen(false)}
-        >
-          <div
-            className="video-modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="video-modal-close"
-              onClick={() => setIsVideoOpen(false)}
-              aria-label="Fechar vídeo de apresentação"
-            >
-              <X size={22} aria-hidden="true" />
-            </button>
-
-            <div className="video-iframe-wrapper">
-              <iframe
-                src={videoEmbedUrl}
-                title="Apresentação do Método ABSOLUTE MOBILE"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

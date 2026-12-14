@@ -13,11 +13,16 @@
   --hover-border: rgba(0, 139, 255, 0.45);
   --skeleton-base: #0d162c;
   --skeleton-highlight: #162447;
-  --bonus-bg: rgba(16, 185, 129, 0.12);
-  --bonus-border: rgba(16, 185, 129, 0.35);
-  --bonus-text: #34d399;
-  --bonus-btn-bg: rgba(16, 185, 129, 0.18);
-  --bonus-btn-hover: #10b981;
+  --bonus-bg: rgba(0, 139, 255, 0.14);
+  --bonus-border: rgba(0, 139, 255, 0.34);
+  --bonus-text: #38bdf8;
+  --bonus-btn-bg: rgba(0, 139, 255, 0.16);
+  --bonus-btn-hover: #008bff;
+  --vip-bg: rgba(16, 185, 129, 0.14);
+  --vip-border: rgba(16, 185, 129, 0.34);
+  --vip-text: #34d399;
+  --vip-btn-bg: #10b981;
+  --vip-btn-hover: #059669;
 }
 
 .dashboard-aluno-container.light-mode {
@@ -32,11 +37,16 @@
   --hover-border: rgba(0, 139, 255, 0.5);
   --skeleton-base: #e2e8f0;
   --skeleton-highlight: #f1f5f9;
-  --bonus-bg: rgba(16, 185, 129, 0.08);
-  --bonus-border: rgba(16, 185, 129, 0.32);
-  --bonus-text: #047857;
-  --bonus-btn-bg: rgba(16, 185, 129, 0.14);
-  --bonus-btn-hover: #059669;
+  --bonus-bg: rgba(0, 139, 255, 0.1);
+  --bonus-border: rgba(0, 139, 255, 0.28);
+  --bonus-text: #0284c7;
+  --bonus-btn-bg: rgba(0, 139, 255, 0.12);
+  --bonus-btn-hover: #008bff;
+  --vip-bg: rgba(16, 185, 129, 0.1);
+  --vip-border: rgba(16, 185, 129, 0.3);
+  --vip-text: #047857;
+  --vip-btn-bg: #10b981;
+  --vip-btn-hover: #059669;
 }
 
 /* ============================================================
@@ -355,7 +365,7 @@
    ============================================================ */
 .dashboard-aluno-container .continue-watching-dashboard {
   max-width: 1200px;
-  margin: 0 auto 36px;
+  margin: 0 auto 28px;
   width: 100%;
   padding: 0 24px;
 }
@@ -454,103 +464,160 @@
 }
 
 /* ============================================================
-5. SEÇÃO INDEPENDENTE "BÔNUS EXCLUSIVO"
+5. SEÇÃO LADO A LADO "MÓDULO BÔNUS" + "GRUPO VIP"
    ============================================================ */
-.dashboard-aluno-container .bonus-banner-dashboard {
+.dashboard-aluno-container .perks-grid-dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 24px;
   max-width: 1200px;
   margin: 0 auto 56px;
   width: 100%;
   padding: 0 24px;
 }
 
-.dashboard-aluno-container .bonus-banner-card {
+.dashboard-aluno-container .perk-card-dashboard {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
-  padding: 24px 28px;
+  gap: 20px;
+  padding: 24px;
   border-radius: 18px;
   background: var(--card-bg);
-  border: 1px solid var(--bonus-border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 14px 32px -12px rgba(16, 185, 129, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.dashboard-aluno-container .bonus-banner-left {
+.dashboard-aluno-container .perk-card-dashboard:hover {
+  transform: translateY(-3px);
+}
+
+.dashboard-aluno-container .perk-card-bonus {
+  border: 1px solid var(--bonus-border);
+  box-shadow: 0 14px 32px -14px rgba(0, 139, 255, 0.24);
+}
+
+.dashboard-aluno-container .perk-card-vip {
+  border: 1px solid var(--vip-border);
+  box-shadow: 0 14px 32px -14px rgba(16, 185, 129, 0.24);
+}
+
+.dashboard-aluno-container .perk-card-top {
   display: flex;
-  align-items: center;
-  gap: 20px;
+  align-items: flex-start;
+  gap: 16px;
   min-width: 0;
 }
 
-.dashboard-aluno-container .bonus-banner-icon {
-  width: 58px;
-  height: 58px;
-  border-radius: 15px;
-  background: var(--bonus-bg);
+.dashboard-aluno-container .perk-cover-img {
+  width: 112px;
+  height: 74px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
   border: 1px solid var(--bonus-border);
-  color: var(--bonus-text);
+  display: block;
+}
+
+.dashboard-aluno-container .perk-icon-box {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.dashboard-aluno-container .bonus-banner-text {
+.dashboard-aluno-container .perk-card-bonus .perk-icon-box {
+  background: var(--bonus-bg);
+  border: 1px solid var(--bonus-border);
+  color: var(--bonus-text);
+}
+
+.dashboard-aluno-container .perk-card-vip .perk-icon-box {
+  background: var(--vip-bg);
+  border: 1px solid var(--vip-border);
+  color: var(--vip-text);
+}
+
+.dashboard-aluno-container .perk-card-body {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
 
-.dashboard-aluno-container .bonus-badge-label {
-  font-size: 12px;
+.dashboard-aluno-container .perk-badge {
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
+}
+
+.dashboard-aluno-container .perk-card-bonus .perk-badge {
   color: var(--bonus-text);
 }
 
-.dashboard-aluno-container .bonus-banner-title {
-  font-size: 20px;
+.dashboard-aluno-container .perk-card-vip .perk-badge {
+  color: var(--vip-text);
+}
+
+.dashboard-aluno-container .perk-title {
+  font-size: 18px;
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
 }
 
-.dashboard-aluno-container .bonus-banner-desc {
-  font-size: 14px;
+.dashboard-aluno-container .perk-desc {
+  font-size: 13.5px;
   color: var(--text-secondary);
-  margin: 0;
+  margin: 2px 0 0;
   line-height: 1.5;
 }
 
-.dashboard-aluno-container .btn-bonus-banner {
+.dashboard-aluno-container .perk-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 0 24px;
-  height: 48px;
+  gap: 9px;
+  width: 100%;
+  height: 44px;
+  padding: 0 20px;
   border-radius: 12px;
-  background: var(--bonus-btn-bg);
-  border: 1px solid var(--bonus-border);
-  color: var(--bonus-text);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
   transition: all 0.2s ease;
 }
 
-.dashboard-aluno-container .btn-bonus-banner:hover {
+.dashboard-aluno-container .perk-card-bonus .perk-action-btn {
+  background: var(--bonus-btn-bg);
+  border: 1px solid var(--bonus-border);
+  color: var(--bonus-text);
+}
+
+.dashboard-aluno-container .perk-card-bonus .perk-action-btn:hover {
   background: var(--bonus-btn-hover);
   border-color: var(--bonus-btn-hover);
   color: #ffffff;
-  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -6px rgba(0, 139, 255, 0.45);
+}
+
+.dashboard-aluno-container .perk-card-vip .perk-action-btn {
+  background: var(--vip-btn-bg);
+  border: 1px solid var(--vip-btn-bg);
+  color: #ffffff;
+}
+
+.dashboard-aluno-container .perk-card-vip .perk-action-btn:hover {
+  background: var(--vip-btn-hover);
+  border-color: var(--vip-btn-hover);
+  color: #ffffff;
   box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
 }
 
@@ -766,20 +833,6 @@
     width: 100%;
   }
 
-  .dashboard-aluno-container .bonus-banner-card {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-
-  .dashboard-aluno-container .bonus-banner-left {
-    flex-direction: column;
-  }
-
-  .dashboard-aluno-container .btn-bonus-banner {
-    width: 100%;
-  }
-
   .dashboard-aluno-container .student-courses-grid-dashboard {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -827,7 +880,7 @@
 
   .dashboard-aluno-container .continue-watching-dashboard {
     padding: 0 16px;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
 
   .dashboard-aluno-container .continue-watching-card-dashboard {
@@ -839,17 +892,23 @@
     font-size: 20px;
   }
 
-  .dashboard-aluno-container .bonus-banner-dashboard {
+  .dashboard-aluno-container .perks-grid-dashboard {
     padding: 0 16px;
+    gap: 16px;
     margin-bottom: 44px;
   }
 
-  .dashboard-aluno-container .bonus-banner-card {
+  .dashboard-aluno-container .perk-card-dashboard {
     padding: 20px;
   }
 
-  .dashboard-aluno-container .bonus-banner-title {
-    font-size: 18px;
+  .dashboard-aluno-container .perk-cover-img {
+    width: 92px;
+    height: 64px;
+  }
+
+  .dashboard-aluno-container .perk-title {
+    font-size: 17px;
   }
 
   .dashboard-aluno-container .student-courses-section-dashboard {

@@ -12,6 +12,8 @@ import {
   LogOut,
   Loader2,
   BookOpen,
+  Gift,
+  ExternalLink,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { studentService } from "../../services/studentService";
@@ -29,6 +31,7 @@ export default function CursoDetalhes() {
 
   const [moduloAberto, setModuloAberto] = useState(null);
   const [curso, setCurso] = useState(null);
+  const [bonusInfo, setBonusInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState(null);
   const [logoErro, setLogoErro] = useState(false);
@@ -68,6 +71,39 @@ export default function CursoDetalhes() {
             descricao: conteudo.descricao || "",
             modulos: conteudo.modulos || [],
           });
+
+          if (conteudo.bonusUrl) {
+            setBonusInfo({
+              title:
+                conteudo.bonusTitle || "Pack de Imagens e Elementos de Edição",
+              description:
+                conteudo.bonusDescription ||
+                "Acesse a pasta oficial no Google Drive com imagens, elementos e recursos extras disponíveis para alunos.",
+              coverUrl: conteudo.bonusCoverUrl || "",
+              url: conteudo.bonusUrl,
+            });
+          } else if (conteudo.bonusUrl === undefined) {
+            const dashFallback = await studentService
+              .getDashboard()
+              .catch(() => null);
+            if (dashFallback?.bonusUrl) {
+              setBonusInfo({
+                title:
+                  dashFallback.bonusTitle ||
+                  "Pack de Imagens e Elementos de Edição",
+                description:
+                  dashFallback.bonusDescription ||
+                  "Acesse a pasta oficial no Google Drive com imagens, elementos e recursos extras disponíveis para alunos.",
+                coverUrl: dashFallback.bonusCoverUrl || "",
+                url: dashFallback.bonusUrl,
+              });
+            } else {
+              setBonusInfo(null);
+            }
+          } else {
+            setBonusInfo(null);
+          }
+
           if (conteudo.modulos?.length > 0) {
             setModuloAberto(conteudo.modulos[0].id);
           }
@@ -128,6 +164,8 @@ export default function CursoDetalhes() {
     `https://ui-avatars.com/api/?name=${encodeURIComponent(
       usuario?.nome || "Aluno"
     )}&background=008BFF&color=fff&bold=true`;
+
+  const bonusAberto = moduloAberto === "modulo-bonus-exclusivo";
 
   return (
     <div
@@ -330,7 +368,7 @@ export default function CursoDetalhes() {
             </h2>
 
             <div className="curriculum-accordion">
-              {listaModulos.length === 0 ? (
+              {listaModulos.length === 0 && !bonusInfo?.url ? (
                 <div className="course-feedback-card glass-card">
                   <div className="empty-module-icon" aria-hidden="true">
                     <BookOpen size={40} />
@@ -349,39 +387,161 @@ export default function CursoDetalhes() {
                   </button>
                 </div>
               ) : (
-                listaModulos.map((modulo, index) => {
-                  const estaAberto = moduloAberto === modulo.id;
-                  const aulasMod = modulo.lessons || [];
-                  const concluidasMod = aulasMod.filter(
-                    (a) => a.concluida
-                  ).length;
-                  const panelId = `modulo-panel-${modulo.id}`;
-                  const headerId = `modulo-header-${modulo.id}`;
+                <>
+                  {listaModulos.map((modulo, index) => {
+                    const estaAberto = moduloAberto === modulo.id;
+                    const aulasMod = modulo.lessons || [];
+                    const concluidasMod = aulasMod.filter(
+                      (a) => a.concluida
+                    ).length;
+                    const panelId = `modulo-panel-${modulo.id}`;
+                    const headerId = `modulo-header-${modulo.id}`;
 
-                  return (
+                    return (
+                      <div
+                        key={modulo.id}
+                        className={`accordion-item glass-card ${
+                          estaAberto ? "open" : ""
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          id={headerId}
+                          className="accordion-header"
+                          aria-expanded={estaAberto}
+                          aria-controls={panelId}
+                          onClick={() => toggleModulo(modulo.id)}
+                        >
+                          <div className="header-info">
+                            <span className="module-index-tag">
+                              Módulo {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <span className="module-title-text">
+                              {modulo.title}
+                            </span>
+                            <span className="module-counter">
+                              {concluidasMod} de {aulasMod.length} aulas concluídas
+                            </span>
+                          </div>
+
+                          <span
+                            className="module-header-icon"
+                            aria-hidden="true"
+                          >
+                            {estaAberto ? (
+                              <ChevronUp size={22} />
+                            ) : (
+                              <ChevronDown size={22} />
+                            )}
+                          </span>
+                        </button>
+
+                        {estaAberto && (
+                          <div
+                            id={panelId}
+                            role="region"
+                            aria-labelledby={headerId}
+                            className="accordion-content"
+                          >
+                            {aulasMod.length === 0 ? (
+                              <p className="empty-lessons-text">
+                                Nenhuma aula publicada neste módulo ainda.
+                              </p>
+                            ) : (
+                              <ul className="lesson-list">
+                                {aulasMod.map((aula) => (
+                                  <li
+                                    key={aula.id}
+                                    className="lesson-list-item"
+                                  >
+                                    <button
+                                      type="button"
+                                      className="lesson-row-btn"
+                                      onClick={() =>
+                                        navigate(
+                                          `/curso/${curso.id}/aula?lessonId=${aula.id}`
+                                        )
+                                      }
+                                    >
+                                      <div className="lesson-row-left">
+                                        {aula.concluida ? (
+                                          <CheckCircle2
+                                            size={19}
+                                            className="icon-completed"
+                                            aria-label="Aula concluída"
+                                          />
+                                        ) : (
+                                          <Circle
+                                            size={19}
+                                            className="icon-pending"
+                                            aria-label="Aula pendente"
+                                          />
+                                        )}
+                                        <span className="lesson-name-text">
+                                          {aula.title}
+                                        </span>
+                                      </div>
+
+                                      <div className="lesson-row-right">
+                                        {aula.duration && (
+                                          <span className="lesson-time">
+                                            {aula.duration} min
+                                          </span>
+                                        )}
+                                        <span className="btn-play-lesson">
+                                          <PlayCircle
+                                            size={16}
+                                            aria-hidden="true"
+                                          />
+                                          Assistir
+                                        </span>
+                                      </div>
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {/* MÓDULO BÔNUS EXCLUSIVO NA GRADE CURRICULAR */}
+                  {bonusInfo?.url && (
                     <div
-                      key={modulo.id}
                       className={`accordion-item glass-card ${
-                        estaAberto ? "open" : ""
+                        bonusAberto ? "open" : ""
                       }`}
+                      style={{
+                        borderColor: "rgba(0, 139, 255, 0.35)",
+                      }}
                     >
                       <button
                         type="button"
-                        id={headerId}
+                        id="modulo-header-bonus"
                         className="accordion-header"
-                        aria-expanded={estaAberto}
-                        aria-controls={panelId}
-                        onClick={() => toggleModulo(modulo.id)}
+                        aria-expanded={bonusAberto}
+                        aria-controls="modulo-panel-bonus"
+                        onClick={() => toggleModulo("modulo-bonus-exclusivo")}
                       >
                         <div className="header-info">
-                          <span className="module-index-tag">
-                            Módulo {String(index + 1).padStart(2, "0")}
+                          <span
+                            className="module-index-tag"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "5px",
+                            }}
+                          >
+                            <Gift size={13} aria-hidden="true" />
+                            Módulo Bônus
                           </span>
                           <span className="module-title-text">
-                            {modulo.title}
+                            {bonusInfo.title}
                           </span>
                           <span className="module-counter">
-                            {concluidasMod} de {aulasMod.length} aulas concluídas
+                            Material complementar exclusivo • Google Drive
                           </span>
                         </div>
 
@@ -389,7 +549,7 @@ export default function CursoDetalhes() {
                           className="module-header-icon"
                           aria-hidden="true"
                         >
-                          {estaAberto ? (
+                          {bonusAberto ? (
                             <ChevronUp size={22} />
                           ) : (
                             <ChevronDown size={22} />
@@ -397,76 +557,80 @@ export default function CursoDetalhes() {
                         </span>
                       </button>
 
-                      {estaAberto && (
+                      {bonusAberto && (
                         <div
-                          id={panelId}
+                          id="modulo-panel-bonus"
                           role="region"
-                          aria-labelledby={headerId}
+                          aria-labelledby="modulo-header-bonus"
                           className="accordion-content"
                         >
-                          {aulasMod.length === 0 ? (
-                            <p className="empty-lessons-text">
-                              Nenhuma aula publicada neste módulo ainda.
-                            </p>
-                          ) : (
-                            <ul className="lesson-list">
-                              {aulasMod.map((aula) => (
-                                <li
-                                  key={aula.id}
-                                  className="lesson-list-item"
-                                >
-                                  <button
-                                    type="button"
-                                    className="lesson-row-btn"
-                                    onClick={() =>
-                                      navigate(
-                                        `/curso/${curso.id}/aula?lessonId=${aula.id}`
-                                      )
-                                    }
-                                  >
-                                    <div className="lesson-row-left">
-                                      {aula.concluida ? (
-                                        <CheckCircle2
-                                          size={19}
-                                          className="icon-completed"
-                                          aria-label="Aula concluída"
-                                        />
-                                      ) : (
-                                        <Circle
-                                          size={19}
-                                          className="icon-pending"
-                                          aria-label="Aula pendente"
-                                        />
-                                      )}
-                                      <span className="lesson-name-text">
-                                        {aula.title}
-                                      </span>
-                                    </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: "16px",
+                              flexWrap: "wrap",
+                              padding: "12px 14px",
+                            }}
+                          >
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "14px",
+                                flex: 1,
+                                minWidth: "240px",
+                              }}
+                            >
+                              {bonusInfo.coverUrl && (
+                                <img
+                                  src={bonusInfo.coverUrl}
+                                  alt={bonusInfo.title}
+                                  style={{
+                                    width: "120px",
+                                    height: "70px",
+                                    borderRadius: "10px",
+                                    objectFit: "cover",
+                                    flexShrink: 0,
+                                    border: "1px solid rgba(56, 189, 248, 0.25)",
+                                  }}
+                                />
+                              )}
+                              <p
+                                style={{
+                                  margin: 0,
+                                  fontSize: "0.95rem",
+                                  lineHeight: 1.5,
+                                  opacity: 0.9,
+                                }}
+                              >
+                                {bonusInfo.description}
+                              </p>
+                            </div>
 
-                                    <div className="lesson-row-right">
-                                      {aula.duration && (
-                                        <span className="lesson-time">
-                                          {aula.duration} min
-                                        </span>
-                                      )}
-                                      <span className="btn-play-lesson">
-                                        <PlayCircle
-                                          size={16}
-                                          aria-hidden="true"
-                                        />
-                                        Assistir
-                                      </span>
-                                    </div>
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
+                            <a
+                              href={bonusInfo.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-primary"
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "8px",
+                                textDecoration: "none",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <span>Acessar no Google Drive</span>
+                              <ExternalLink size={16} aria-hidden="true" />
+                            </a>
+                          </div>
                         </div>
                       )}
                     </div>
-                  );
-                })
+                  )}
+                </>
               )}
             </div>
           </section>

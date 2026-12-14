@@ -17,6 +17,8 @@ import {
   ChevronUp,
   Loader2,
   Clock,
+  Gift,
+  ExternalLink,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { studentService } from "../../services/studentService";
@@ -32,6 +34,7 @@ export default function Aula() {
   const { usuario, temaEscuro, toggleTema, logout, logoUrl } = useAuth();
 
   const [modulos, setModulos] = useState([]);
+  const [bonusInfo, setBonusInfo] = useState(null);
   const [cursoNome, setCursoNome] = useState("Carregando curso...");
   const [aulaAtiva, setAulaAtiva] = useState(null);
   const [moduloAberto, setModuloAberto] = useState(null);
@@ -69,6 +72,37 @@ export default function Aula() {
 
       const listaDeModulos = dados.modulos || [];
       setModulos(listaDeModulos);
+
+      if (dados.bonusUrl) {
+        setBonusInfo({
+          title: dados.bonusTitle || "Pack de Imagens e Elementos de Edição",
+          description:
+            dados.bonusDescription ||
+            "Acesse a pasta oficial no Google Drive com materiais extras.",
+          coverUrl: dados.bonusCoverUrl || "",
+          url: dados.bonusUrl,
+        });
+      } else if (dados.bonusUrl === undefined) {
+        const dashFallback = await studentService
+          .getDashboard()
+          .catch(() => null);
+        if (dashFallback?.bonusUrl) {
+          setBonusInfo({
+            title:
+              dashFallback.bonusTitle ||
+              "Pack de Imagens e Elementos de Edição",
+            description:
+              dashFallback.bonusDescription ||
+              "Acesse a pasta oficial no Google Drive com materiais extras.",
+            coverUrl: dashFallback.bonusCoverUrl || "",
+            url: dashFallback.bonusUrl,
+          });
+        } else {
+          setBonusInfo(null);
+        }
+      } else {
+        setBonusInfo(null);
+      }
 
       if (listaDeModulos.length > 0) {
         let aulaEscolhida = null;
@@ -468,6 +502,8 @@ export default function Aula() {
     ? aulaAtiva.title || aulaAtiva.titulo
     : "Selecione uma aula";
 
+  const bonusAberto = moduloAberto === "modulo-bonus-exclusivo";
+
   return (
     <div
       className={`classroom-container ${
@@ -852,35 +888,135 @@ export default function Aula() {
             </div>
 
             <div className="playlist-container">
-              {listaModulos.length === 0 ? (
+              {listaModulos.length === 0 && !bonusInfo?.url ? (
                 <div className="playlist-empty">
                   <p>Nenhum módulo cadastrado neste curso.</p>
                 </div>
               ) : (
-                listaModulos.map((modulo) => {
-                  const estaAberto = moduloAberto === modulo.id;
-                  const aulasMod = modulo.lessons || [];
-                  const panelId = `playlist-mod-${modulo.id}`;
+                <>
+                  {listaModulos.map((modulo) => {
+                    const estaAberto = moduloAberto === modulo.id;
+                    const aulasMod = modulo.lessons || [];
+                    const panelId = `playlist-mod-${modulo.id}`;
 
-                  return (
-                    <div key={modulo.id} className="module-accordion">
+                    return (
+                      <div key={modulo.id} className="module-accordion">
+                        <button
+                          type="button"
+                          className="module-header"
+                          aria-expanded={estaAberto}
+                          aria-controls={panelId}
+                          onClick={() => toggleModulo(modulo.id)}
+                        >
+                          <div className="module-header-text">
+                            <span className="module-title">
+                              {modulo.title || modulo.titulo}
+                            </span>
+                            <span className="module-stats">
+                              {aulasMod.filter((a) => a.concluida).length}/
+                              {aulasMod.length} aulas
+                            </span>
+                          </div>
+                          {estaAberto ? (
+                            <ChevronUp size={20} aria-hidden="true" />
+                          ) : (
+                            <ChevronDown size={20} aria-hidden="true" />
+                          )}
+                        </button>
+
+                        <div
+                          id={panelId}
+                          className={`module-lessons-list ${
+                            estaAberto ? "open" : ""
+                          }`}
+                        >
+                          {aulasMod.length === 0 ? (
+                            <span className="module-empty-lessons">
+                              Sem aulas neste módulo.
+                            </span>
+                          ) : (
+                            aulasMod.map((aula) => {
+                              const isAtiva = aulaAtiva?.id === aula.id;
+                              return (
+                                <button
+                                  key={aula.id}
+                                  type="button"
+                                  className={`playlist-item ${
+                                    isAtiva ? "active" : ""
+                                  }`}
+                                  aria-current={isAtiva ? "true" : undefined}
+                                  onClick={() => selecionarAula(aula, modulo.id)}
+                                >
+                                  <div className="playlist-item-icon">
+                                    {aula.concluida ? (
+                                      <CheckCircle2
+                                        size={18}
+                                        className="icon-checked"
+                                        aria-label="Concluída"
+                                      />
+                                    ) : (
+                                      <Circle
+                                        size={18}
+                                        className="icon-unchecked"
+                                        aria-label="Não concluída"
+                                      />
+                                    )}
+                                  </div>
+                                  <div className="playlist-item-text">
+                                    <span className="lesson-title">
+                                      {aula.title || aula.titulo}
+                                    </span>
+                                    {aula.duration && (
+                                      <span className="lesson-duration">
+                                        {aula.duration} min
+                                      </span>
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {/* MÓDULO BÔNUS EXCLUSIVO NA PLAYLIST DE AULA */}
+                  {bonusInfo?.url && (
+                    <div
+                      className="module-accordion"
+                      style={{
+                        borderColor: "rgba(0, 139, 255, 0.35)",
+                      }}
+                    >
                       <button
                         type="button"
                         className="module-header"
-                        aria-expanded={estaAberto}
-                        aria-controls={panelId}
-                        onClick={() => toggleModulo(modulo.id)}
+                        aria-expanded={bonusAberto}
+                        aria-controls="playlist-mod-bonus"
+                        onClick={() => toggleModulo("modulo-bonus-exclusivo")}
                       >
                         <div className="module-header-text">
-                          <span className="module-title">
-                            {modulo.title || modulo.titulo}
+                          <span
+                            className="module-title"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "6px",
+                            }}
+                          >
+                            <Gift
+                              size={15}
+                              style={{ color: "#008BFF", flexShrink: 0 }}
+                              aria-hidden="true"
+                            />
+                            <span>Módulo Bônus • {bonusInfo.title}</span>
                           </span>
                           <span className="module-stats">
-                            {aulasMod.filter((a) => a.concluida).length}/
-                            {aulasMod.length} aulas
+                            Material complementar • Google Drive
                           </span>
                         </div>
-                        {estaAberto ? (
+                        {bonusAberto ? (
                           <ChevronUp size={20} aria-hidden="true" />
                         ) : (
                           <ChevronDown size={20} aria-hidden="true" />
@@ -888,61 +1024,65 @@ export default function Aula() {
                       </button>
 
                       <div
-                        id={panelId}
+                        id="playlist-mod-bonus"
                         className={`module-lessons-list ${
-                          estaAberto ? "open" : ""
+                          bonusAberto ? "open" : ""
                         }`}
                       >
-                        {aulasMod.length === 0 ? (
-                          <span className="module-empty-lessons">
-                            Sem aulas neste módulo.
-                          </span>
-                        ) : (
-                          aulasMod.map((aula) => {
-                            const isAtiva = aulaAtiva?.id === aula.id;
-                            return (
-                              <button
-                                key={aula.id}
-                                type="button"
-                                className={`playlist-item ${
-                                  isAtiva ? "active" : ""
-                                }`}
-                                aria-current={isAtiva ? "true" : undefined}
-                                onClick={() => selecionarAula(aula, modulo.id)}
-                              >
-                                <div className="playlist-item-icon">
-                                  {aula.concluida ? (
-                                    <CheckCircle2
-                                      size={18}
-                                      className="icon-checked"
-                                      aria-label="Concluída"
-                                    />
-                                  ) : (
-                                    <Circle
-                                      size={18}
-                                      className="icon-unchecked"
-                                      aria-label="Não concluída"
-                                    />
-                                  )}
-                                </div>
-                                <div className="playlist-item-text">
-                                  <span className="lesson-title">
-                                    {aula.title || aula.titulo}
-                                  </span>
-                                  {aula.duration && (
-                                    <span className="lesson-duration">
-                                      {aula.duration} min
-                                    </span>
-                                  )}
-                                </div>
-                              </button>
-                            );
-                          })
-                        )}
+                        <div
+                          style={{
+                            padding: "12px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "10px",
+                          }}
+                        >
+                          {bonusInfo.coverUrl && (
+                            <img
+                              src={bonusInfo.coverUrl}
+                              alt={bonusInfo.title}
+                              style={{
+                                width: "100%",
+                                height: "96px",
+                                borderRadius: "8px",
+                                objectFit: "cover",
+                                border: "1px solid rgba(56, 189, 248, 0.25)",
+                              }}
+                            />
+                          )}
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: "0.85rem",
+                              lineHeight: 1.45,
+                              opacity: 0.85,
+                            }}
+                          >
+                            {bonusInfo.description}
+                          </p>
+                          <a
+                            href={bonusInfo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-primary"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: "7px",
+                              fontSize: "0.85rem",
+                              padding: "9px 12px",
+                              textDecoration: "none",
+                            }}
+                          >
+                            <span>Acessar no Google Drive</span>
+                            <ExternalLink size={15} aria-hidden="true" />
+                          </a>
+                        </div>
                       </div>
                     </div>
-                  );
-                })
+                  )}
+                </>
               )}
             </div>
           </aside>
